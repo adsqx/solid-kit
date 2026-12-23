@@ -1,7 +1,7 @@
 {
   "name": "@adsq/solid-kit",
-  "version": "0.1.0",
-  "description": "Reusable SolidJS blocks with slots and CSS variables: cards, tables, rows, fields, segments, meters, charts",
+  "version": "0.2.0",
+  "description": "A light, fast and complete set of SolidJS blocks: cards, forms, menus, windows, tables, charts and chat, with slots and CSS variables",
   "type": "module",
   "license": "MIT",
   "repository": {

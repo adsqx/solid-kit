@@ -41,3 +41,21 @@ test("a skin changes only variables that the kit reads", () => {
   const used = readdirSync(new URL("../src/", import.meta.url)).filter(name => name.endsWith(".css") && name !== "skins.css").map(name => read("src/" + name)).join("\n");
   for (const [, name] of read("src/skins.css").matchAll(/[;{\s](--[\w-]+):/g)) assert.ok(used.includes(`var(${name}`) || used.includes(name + ":"), name);
 });
+
+test("the documents name every block and only variables that exist, and their examples compile", async () => {
+  const documents = ["README.md", "CUSTOMIZATION.md"].map(read), text = documents.join("\n"), styles = readdirSync(new URL("../src/", import.meta.url)).filter(name => name.endsWith(".css")).map(name => read("src/" + name)).join("\n");
+  for (const [name] of text.matchAll(/--kit-[a-z-]*[a-z]/g)) assert.ok(styles.includes(`var(${name}`), name);
+  const blocks = [...read("src/index.tsx").matchAll(/export \{([^}]+)\} from/g)].flatMap(match => match[1].split(",").map(name => name.trim())).filter(name => /^[A-Z]/.test(name));
+  assert.deepEqual(blocks.filter(name => name !== "Toast" && !text.includes("`" + name + "`") && !text.includes("`<" + name)), []);
+  const { default: ts } = await import("typescript"), folder = new URL("./", import.meta.url).pathname, files = new Map([[folder + "examples/chat-maker.d.ts", `declare module "@adsq/chat-maker-solid" {
+    export const ChatMaker: (props: { class?: string; fieldModes?: object; template: (message: any) => import("solid-js").JSX.Element }) => import("solid-js").JSX.Element;
+    export const MessageField: (props: { message: unknown; path: string }) => import("solid-js").JSX.Element; }`]]);
+  for (const [index, [, code]] of [...text.matchAll(/```tsx\n([\s\S]*?)```/g)].entries()) files.set(`${folder}examples/${index}.tsx`, code);
+  assert.ok(files.size > 5);
+  const options = { ...ts.parseJsonConfigFileContent(JSON.parse(read("tsconfig.json")), ts.sys, folder + "..").options, noEmit: true, baseUrl: folder + "..", paths: { "@adsq/solid-kit": ["src/index.tsx"], "@adsq/solid-kit/*.css": ["src/*.css"] } };
+  const host = ts.createCompilerHost(options), exists = host.fileExists, load = host.readFile, source = host.getSourceFile;
+  host.fileExists = name => files.has(name) || exists(name); host.readFile = name => files.get(name) ?? load(name);
+  host.getSourceFile = (name, ...rest) => files.has(name) ? ts.createSourceFile(name, files.get(name), ...rest) : source(name, ...rest);
+  const program = ts.createProgram([...files.keys()], options, host);
+  assert.deepEqual([...files.keys()].flatMap(name => [...program.getSemanticDiagnostics(program.getSourceFile(name)), ...program.getSyntacticDiagnostics(program.getSourceFile(name))]).map(error => error.file?.fileName + ": " + ts.flattenDiagnosticMessageText(error.messageText, "\n")), []);
+});

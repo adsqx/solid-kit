@@ -1,64 +1,175 @@
-# Solid Kit customization contract
+# Make it yours
 
-Solid 1 components, native HTML where it keeps useful browser semantics, and ordinary CSS. This package is not a port of Radix or all shadcn recipes. Use the same component in different themes by changing its props and CSS, or compose lower-level surfaces when you need different markup.
+## Four ways, from the smallest
 
-## What you can style and control
-
-| Export | Native props/ref go to | Internal hooks and intentional limits |
-| --- | --- | --- |
-| Card / CardHeader | Card root; CardHeader region via `parts.header` | `as` selects semantic tag; `eyebrow`, title, hint, actions, children and footer slots; `parts` for header/title/hint/actions/footer. Card assigns an accessible label unless supplied. |
-| FoldCard | Native details | `parts.summary`, `parts.body`, badge and content slots. Native toggle behavior remains. |
-| Dialog | Native dialog | `parts.header/heading/body`; widgets manage modal opening, Escape, IDs and focus. To cancel its Escape handling, prevent default in native `onCancel`. |
-| Popover | `rootProps` → anchor wrapper; `panelProps` → surface | Trigger and content slots; historical direct class/style still target panel. Uses viewport-constrained width and an inline anchor, not a portal or a full collision engine. |
-| Notifications | `triggerProps`, `cardProps`, `listProps` | Built from Popover + KitButton + Badge + Card + Rows/Row; icon, title, action/footer and row renderer slots. The disclosure button manages aria-expanded/controls. No polling, notification data source or badge default color required at app level. |
-| Toast | Message container | `parts.content/close`, title, actions and body; close behavior and label managed by Toast. |
-| Field | Label or div if `for` set | Custom control, icon and suffix slots; parts label/box/hint. Use FormField to simplify wired descriptions/errors. |
-| FormField | `parts.root` | Render one native input with the provided id/ARIA props; parts root/label/box/hint/error. Does not replace app validation or call a server. |
-| TextField / TextAreaField / SelectField | Input / textarea / select | Native constraints, name, value, handlers and ref stay on the actual control. TextField covers text-like types; select children are ordinary options. The wrapper's `rootClass` is separate from the control's class. |
-| Segments | Group div | Option label is JSX; `optionProps` for each button. The group manages selected, disabled and activation. Not a tab navigator. |
-| Slider | Label wrapper; `inputProps` for native range | `labelProps` and `outputProps`; managed `onInput(number)` uses native constraints. |
-| Table | Scroll div | Head and body slots; `parts.table/head/body` apply on native elements. Use `parts.table.style` for CSS `table-layout: fixed` when appropriate. Keep native table semantics if columns can stack poorly. |
-| Rows / Row | UL / LI | Row lead/title/note/value/detail/actions; parts lead/main/value/actions. |
-| Facts / Fact | DL / item div | JSX labels/values and Fact term/value parts. |
-| Stat | Metric div | JSX label/value/unit/detail and parts label/value/detail. |
-| Badge, StatusDot, DotStrip, DotMeter, Empty, Message, Wait | Underlying span/div/p | Styling and native passthrough. StatusDot/DotStrip are decorative by default. Meter retains its valid ARIA range; Wait labels are announced politely. |
-| KitButton / KitLink | Button / anchor | Owns look/tone and busy/arrow treatment, native submit/navigation and focus are preserved. |
-| Avatar / Coin | Outer span | Decorative unless explicitly named; CSS size/radius; Coin uses separately served asset path for symbols outside inline glyphs. |
-| LineChart / RingDial | Outer div | `parts.svg`, chart tooltip or ring center. Default stroke/hover behavior stays internal; RingDial can take whole JSX center slot; native pointer/keyboard chart handlers are intentionally reserved. |
-| Tabs / TabsList / TabsTrigger / TabsPanel | Their native root elements | Controlled or uncontrolled value, automatic or manual activation, horizontal/vertical wiring. `aria-label` on list, structure composed by caller. |
-| ActionMenu / Combobox | Root style hooks; combobox `inputProps` for the text input | Custom labels/content/filter/renderers. Listbox options must not nest independent focusable controls. No submenu system, virtualization, multi-select, async source, portal or collision-aware positioning here. |
-| Icons | Native SVG | Native styles/classes/viewBox/ARIA available. Decorative by default; opt into an accessible name explicitly. |
-| Each | No DOM root | `of`, unique keys via `by`, fallback and reactive item accessor. Immutable snapshots still rebuild their key map; unchanged keyed rows keep DOM and do not forward repeated identical records, stable fine-grained lists may use native `For` directly. |
-| coinMarks and exported types | None | Data, not components. |
-
-`class`, `classList`, CSS `style`, `parts` and documented CSS variables are additive. Preserve semantically significant attributes such as label associations and roles unless deliberately changing the pattern. Internal classes are public only where documented; use callbacks/explicit parts for internals that aren't exposed as separate components.
-
-## Example: same notifications in two designs
+1. **A variable** on a block or on any parent: `<Card style={{ "--kit-radius": "4px" }}/>`.
+2. **Your class, style, `ref`, handlers, `data-*`, `aria-*`** on any block. They go to its root element, or to the control itself in form blocks
+   (`TextField` puts them on the `<input>`; the frame takes `rootClass`). A class adds to the built-in one.
+3. **`parts`** for the elements inside: `<Card parts={{ title: { class: "display" }, footer: { style: { "justify-content": "end" } } }}/>`.
+4. **Slots and smaller blocks.** Every text is a slot that takes JSX. Lists take a `renderOption` or a function. When the arrangement itself is
+   different, build it from the pieces the kit uses: `CardHeader`, `Fold`, `FormField`, `InputGroup`, `Popover`, `createWindow`.
 
 ```tsx
-<Notifications
-  label="Notifications"
-  unreadLabel={(n) => `Notifications, ${n} unread`}
-  items={notifications()}
-  empty="You're caught up."
+import { Notifications, Row, type Notice } from "@adsq/solid-kit";
+
+export const Bell = (props: { items: Notice[]; terminal: boolean }) => <Notifications label="Notifications" items={props.items} empty="Nothing new"
   triggerProps={{ class: "toolbar-bell" }}
-  cardProps={{
-    classList: { monochrome: terminalMode() },
-    style: { "--kit-radius": terminalMode() ? "4px" : "22px" },
-  }}
-  renderRow={(notice) => (
-    <Row
-      lead={notice.lead}
-      title={notice.title}
-      note={notice.note}
-      parts={{ main: { class: "notification-copy" } }}
-    />
-  )}
-/>
+  cardProps={{ classList: { monochrome: props.terminal }, style: { "--kit-radius": props.terminal ? "0" : "22px" } }}
+  renderRow={notice => <Row lead={notice.lead} title={notice.title} note={notice.note} parts={{ main: { class: "notification-copy" } }}/>}/>;
 ```
 
-For a marked-up form, set native `required`, `name`, `disabled`, `onInput` and submit with a form. Use individual `error` slots after validation and an application-owned error summary when handling multiple invalid inputs.
+Two things to know:
 
-## Remaining release gates
+- **An icon that a list keeps is a function**, `icon: () => <HomeIcon/>`, when it shows in more than one place. JSX makes one real element, and one element
+  can only be in one place at a time.
+- **Handlers run before the kit's own.** `event.preventDefault()` in yours stops what the kit would do, where the browser event allows it (`onKeyDown`, `onCancel`).
 
-The examples verify the covered patterns on Chromium desktop and phone emulation; they do not prove a full catalog port. Missing or partial patterns include a resizable panel, a calendar/date picker, nested/checkbox menus, drawer/sheet variants, async multi-select with search and an accessible virtualized command palette. Validate VoiceOver/NVDA, Firefox/Safari, physical mobile, SSR/hydration, high zoom and RTL across the whole kit before claiming parity. A portal that changes server markup or positioning should land in its own reviewed change.
+## Variables
+
+Colours and surfaces are in [`src/tokens.css`](src/tokens.css): `--background`, `--sheet`, `--ink`, `--muted`, `--accent`, `--positive`, `--negative`, `--border`,
+`--control`, `--control-active`, `--field-bg`, `--card-fill`, `--card-line`, `--card-corner`, `--card-shadow`. The kit has no other colours of its own.
+
+| For | Variables |
+|---|---|
+| Any surface | `--kit-pad`, `--kit-gap`, `--kit-radius`, `--kit-fill`, `--kit-line`, `--kit-shadow`, `--kit-tint`, `--kit-focus` |
+| Controls | `--kit-control-radius`, `--kit-control-height`, `--kit-field-radius`, `--kit-button-radius`, `--kit-button-line`, `--kit-active-fill`, `--kit-choice-size`, `--kit-choice-radius`, `--kit-choice-fill`, `--kit-switch-knob`, `--kit-segment-radius` |
+| Panels and windows | `--kit-popup-fill`, `--kit-popup-radius`, `--kit-popup-max-height`, `--kit-panel-width`, `--kit-panel-height`, `--kit-item-height`, `--kit-item-radius`, `--kit-dialog-width`, `--kit-dialog-pad`, `--kit-sheet-radius`, `--kit-backdrop`, `--kit-tooltip-fill`, `--kit-tooltip-ink`, `--kit-tooltip-radius`, `--kit-toaster-width` |
+| Data | `--kit-lead`, `--kit-row-about`, `--kit-table-head`, `--kit-progress`, `--kit-progress-fill`, `--kit-bar`, `--kit-bar-fill`, `--kit-spark`, `--kit-height`, `--kit-ring-size` |
+| Chat | `--kit-bubble`, `--kit-bubble-pad`, `--kit-bubble-radius`, `--kit-code-fill`, `--kit-code-height`, `--kit-mono` |
+| The rest | `--kit-avatar`, `--kit-coin`, `--kit-day`, `--kit-day-radius`, `--kit-code`, `--kit-slide`, `--kit-sidebar`, `--kit-sidebar-height`, `--kit-command-height`, `--kit-skeleton-radius` |
+
+A skin is a set of these under one attribute. [`src/skins.css`](src/skins.css) has `neutral` (close to shadcn's default), `terminal` and `soft`: copy one and change the values.
+
+## With Tailwind 4
+
+Plain styles win over the ones in a layer, so a utility on a block would do nothing. The plugin puts the kit's styles in a layer of their own:
+
+```js
+// vite.config.js
+import { solidKitLayer } from "@adsq/solid-kit/vite";
+export default { plugins: [solidKitLayer(), tailwindcss(), solid()] };
+```
+
+```css
+@layer theme, base, kit, components, utilities;
+@import "tailwindcss";
+```
+
+Then `<Card class="rounded-none p-10 bg-red-500">` does what it says.
+
+## With any state
+
+Blocks take a value and say when it should change. Read the value in JSX, and only the text that shows it moves.
+
+```tsx
+import { createSolidStore } from "@adsq/solid-signal-store";
+import { DataTable, Select, TextField } from "@adsq/solid-kit";
+
+type Order = { id: string; name: string; total: number };
+const { store } = createSolidStore({ query: "", city: null as string | null, orders: [] as Order[] }, "orders");
+
+export const Orders = () => <>
+  <TextField label="Find" type="search" value={store.query()} onInput={event => { store.$draft.query = event.currentTarget.value; }}/>
+  <Select label="City" options={[{ value: "waw", label: "Warsaw" }]} value={store.city()} onValueChange={city => { store.$draft.city = city; }}/>
+  <DataTable label="Orders" rows={store.orders()} by={order => order.id} height="60vh" columns={[
+    { id: "name", head: "Name", cell: order => order().name, sort: order => order.name },
+    { id: "total", head: "Total", cell: order => order().total, sort: order => order.total },
+  ]}/>
+</>;
+```
+
+The same with Solid's own `createStore` or signals. For data that changes many times a second:
+
+- change records in place (`setOrders(3, "total", 12)`) or give new ones; `DataTable`, `VirtualList` and `Each` keep the row by its key either way;
+- put several changes from one message in one `batch()`;
+- give a long table a `height`, so it mounts only the rows in view. This matters more than anything else on this list;
+- do not sort by a value that moves on every tick, unless the order has to follow.
+
+## A chat
+
+`ChatLog`, `Bubble`, `Trace`, `CodeBlock` and `ChatInput` know no protocol. Give them text and states from any source.
+
+```tsx
+import { For, createSignal } from "solid-js";
+import { Bubble, ChatInput, ChatLog, Prose, Trace, TraceStep, type StepState } from "@adsq/solid-kit";
+
+type Call = { name: string; state: StepState; input: string; output?: string; ms?: number };
+type Message = { id: string; mine: boolean; text: string; calls: Call[]; writing: boolean };
+
+export function Talk(props: { messages: Message[]; onSend: (text: string) => void; onStop: () => void }) {
+  const [text, setText] = createSignal(""), busy = () => props.messages.at(-1)?.writing;
+  return <>
+    <ChatLog label="Conversation"><For each={props.messages}>{message =>
+      <Bubble from={message.mine ? "me" : "plain"} busy={message.writing}>
+        <Trace title="Steps" open={message.writing}><For each={message.calls}>{call =>
+          <TraceStep title={call.name} state={call.state} input={call.input} output={call.output} note={call.ms && `${call.ms} ms`}/>}</For></Trace>
+        <Prose>{message.text}</Prose>
+      </Bubble>}</For></ChatLog>
+    <ChatInput label="Write a message" value={text()} onInput={setText} busy={busy()} onStop={props.onStop} onSend={value => { setText(""); props.onSend(value); }}/>
+  </>;
+}
+```
+
+### With Chat Maker
+
+[Chat Maker](https://github.com/adsqx/solid-chat-maker) reads the stream and draws the Markdown, the kit gives the look. No adapter is needed:
+
+```tsx
+import { For, Show } from "solid-js";
+import { ChatMaker, MessageField } from "@adsq/chat-maker-solid";
+import { Bubble, ChatLog, Prose, Trace, TraceStep, type StepState } from "@adsq/solid-kit";
+
+type Step = { name: string; state: StepState; input?: string };
+
+export const Assistant = () => <ChatLog label="Conversation">
+  <ChatMaker class="kit-chat-list" fieldModes={{ steps: "snapshot" }} template={message =>
+    <Bubble from={message.role === "user" ? "me" : "them"} busy={message.role !== "user" && !message.complete}>
+      <Show when={message.steps?.length}><Trace title="Steps"><For each={message.steps as Step[]}>{step =>
+        <TraceStep title={step.name} state={step.state} input={step.input}/>}</For></Trace></Show>
+      <Prose><MessageField message={message} path="content"/></Prose>
+    </Bubble>}/>
+</ChatLog>;
+```
+
+## From shadcn/ui
+
+| shadcn/ui | Here |
+|---|---|
+| Accordion, Collapsible | `Accordion`, `Fold`, `FoldCard` |
+| Alert, Alert Dialog | `Alert`, `Message`; `AlertDialog` |
+| Aspect Ratio, Resizable, Scroll Area, Separator, Carousel | `AspectRatio`, `Split`, `ScrollArea`, `Separator`, `Carousel` |
+| Avatar, Badge, Kbd, Skeleton, Spinner, Progress, Empty | the same names |
+| Attachment, Bubble, Message, Message Scroller, Marker | `Attachment`, `Bubble`, `ChatLog`; Marker is `<Separator label="Today"/>` |
+| Breadcrumb, Pagination, Navigation Menu, Sidebar, Tabs | `Breadcrumb`, `Pagination`, `NavMenu` with `Popover`, `Sidebar`, `Tabs` with `TabsList`, `TabsTrigger`, `TabsPanel` |
+| Button, Button Group, Toggle, Toggle Group | `KitButton` and `KitLink`, `ButtonGroup`, `Toggle`, `ToggleGroup` or `Segments` |
+| Calendar, Date Picker | `Calendar`, `DatePicker` (one day, a range, several months) |
+| Card, Item | `Card`; `Rows` and `Row` |
+| Chart | `LineChart`, `BarChart`, `Sparkline`, `RingDial` |
+| Checkbox, Radio Group, Switch, Slider, Input OTP | `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `CodeField` |
+| Combobox, Select, Native Select | `Combobox` and `Select` (one or many, groups), `SelectField` |
+| Command | `Command`, `CommandDialog` |
+| Context Menu, Dropdown Menu, Menubar | `ContextMenu`, `ActionMenu` with `MenuItem`, `SubMenu`, `MenuCheck`, `MenuLabel`, `MenuLine`; `Menubar` |
+| Data Table | `DataTable`: sorting, choosing rows, pages, a window over many rows. shadcn/ui builds this from TanStack Table |
+| Dialog, Drawer, Sheet, Popover, Hover Card, Tooltip | `Dialog`; `Sheet`, with `side="bottom"` for a drawer; `Popover`, `HoverCard`, `Tooltip` |
+| Field, Form, Input, Input Group, Label, Textarea | `TextField`, `TextAreaField`, `FormField`, `Field`, `InputGroup`. Checking the values stays with the page |
+| Sonner | `Toaster` and `toast()`, `toast.promise()` |
+| Table, Typography | `Table`; `Prose` |
+
+And what shadcn/ui does not have: `Notifications`, `Questionnaire`, `Stat`, `Facts`, `DotMeter`, `Coin`, `Each`, `VirtualList`.
+
+**Not here:** area, radar and stacked charts, a slider with two thumbs, a direction provider (the layout follows `dir`, but the keys of menus and sliders are not
+tested right to left), and a CLI that copies files. Import the block, or copy its two files from `src/`.
+
+## From 0.1 to 0.2
+
+Every name exported by 0.1 is still there. What can show in your page:
+
+- `Row` lays itself out with flex, no longer with a grid. Your own `grid-template-columns` on it has no effect; `parts` and `--kit-lead` do.
+- Panels (`Popover`, menus, lists) open in the browser's top layer. Nothing cuts them off, and your `z-index` for them is not needed. They are opaque by default.
+- The classes `.kit-count` and `.kit-shares` are gone.
+- `@adsq/solid-signal-store` is no longer a peer dependency. If your page uses it, install it.
+
+## What is checked, and what is not
+
+Checked in Chromium, at a desktop and a phone size: every block with its slots, own attributes, listeners and leftovers; keys, focus and layers; live tables;
+a server render and hydration. **Not checked:** Firefox, Safari, real phones, VoiceOver, NVDA, and pages from right to left.
