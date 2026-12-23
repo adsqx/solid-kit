@@ -48,6 +48,16 @@ export function Card(props: CardProps) {
   </Dynamic>;
 }
 
+/** A list whose rows stay: `by` names a row, and the row reads its newest data. <For> over new objects builds every row
+ * again at each price, and then a click that began on the old button is lost and the keyboard loses its place. */
+export function Each<T>(props: { of: readonly T[]; by: (item: T) => string | number; fallback?: Slot; children: (item: () => T) => Slot }) {
+  const items = createMemo(() => new Map(props.of.map(item => [props.by(item), item] as const)));
+  return <For each={[...items().keys()]} fallback={props.fallback}>{key => {
+    let last = items().get(key)!;  // what a row still shows in the moment it goes away
+    return props.children(() => last = items().get(key) ?? last);
+  }}</For>;
+}
+
 /** A card whose body folds under its title (native details: keyboard and find-in-page work). */
 export function FoldCard(props: Look & { title: Slot; badge?: Slot; open?: boolean; children?: Slot; tone?: CardProps["tone"]; ref?: (el: HTMLDetailsElement) => void }) {
   return <details class={"kit-card kit-fold " + (props.class ?? "")} style={props.style} data-tone={props.tone ?? "plain"} open={props.open} ref={props.ref}>

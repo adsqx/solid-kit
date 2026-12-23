@@ -33,6 +33,7 @@ import { Card, Badge, Stat, KitButton } from "@adsq/solid-kit";
 | `Toast` | What has just happened, floating over any page, with a slot for actions |
 | `Field`, `Segments`, `Slider` | Label and hint around any control; one choice of a few; a number picked by dragging |
 | `KitButton`, `KitLink` | solid, soft, quiet, icon, chip, tile, text |
+| `Each` | A list of live data: `by` names a row, the row stays in the page and only its numbers change, so a press or the focus is never lost |
 | `Table`, `Rows` / `Row`, `Facts` / `Fact` | Records that lay themselves out by their own width (container queries), not by the window |
 | `Stat`, `Badge`, `StatusDot`, `Message`, `Empty`, `Wait` | Values and states |
 | `DotMeter`, `DotStrip` | Dotted meter: progress, two sides, or a place in a range |
