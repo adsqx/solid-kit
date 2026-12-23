@@ -1,0 +1,22 @@
+@import "tailwindcss" source(none);
+@source "./";
+@custom-variant dark (&:is(.dark *));
+@theme inline {
+  --color-background: var(--surface);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-muted-foreground: var(--soft);
+  --color-border: var(--stroke);
+  --color-input: var(--stroke);
+  --color-primary: var(--text);
+  --color-primary-foreground: var(--surface);
+  --color-accent: var(--surface);
+  --color-accent-foreground: var(--text);
+  --color-ring: var(--accent);
+}
+@layer base {
+  * {
+    @apply border-border;
+  }
+}

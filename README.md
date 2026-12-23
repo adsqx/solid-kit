@@ -65,3 +65,17 @@ npm test       # types, assets and styles, build of the demo
 ```
 
 MIT. Coin marks have their own licences, see `coins/LICENSE.txt`.
+
+
+### Native text fields
+
+`TextField` is a labeled native input for text/search/email/password/tel/URL.
+`hint` and `error` are linked to the input automatically, including when either changes; caller-provided `aria-describedby` is preserved.
+Pass native props (including `ref`, `class`, `style`, `required`, and `onInput`) to the input and `rootClass` for the field wrapper. The base `Field` remains available for custom controls.
+
+```tsx
+<TextField label="Filter accounts" type="search" value={query()}
+  hint="Enter a city name." onInput={e => setQuery(e.currentTarget.value)} />
+```
+
+[Dashboard comparison lab](bench/dashboards/README.md): build the same analytics and operations workflows with Solid Kit or React + shadcn/ui, switch skins, and replay the browser checks.

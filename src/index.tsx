@@ -257,3 +257,5 @@ export { Avatar, Coin } from "./Coin";
 export { drawn as coinMarks } from "./coins";
 export { LineChart, type ChartPoint } from "./LineChart";
 export { RingDial, type Share } from "./RingDial";
+
+export { TextField, type TextFieldProps } from "./TextField";
