@@ -18,7 +18,8 @@ export function Rows(props: Look & { label?: string; children: Slot }) {
 }
 /** One record: picture or badge, name with a note, value with a note, actions. */
 export function Row(props: Look & { lead?: Slot; title: Slot; note?: Slot; value?: Slot; detail?: Slot; tone?: string; actions?: Slot; busy?: boolean }) {
-  return <li class={"kit-row " + (props.class ?? "")} style={props.style} aria-busy={props.busy || undefined}>
+  // Without a value there is room for the actions beside the title, also in a narrow list. `in`: reading a slot would build it.
+  return <li class={"kit-row " + (props.class ?? "")} style={props.style} aria-busy={props.busy || undefined} data-slim={"value" in props ? undefined : ""}>
     <span class="kit-row-lead">{props.lead}</span>
     <div class="kit-row-main"><strong>{props.title}</strong><Show when={props.note}><small>{props.note}</small></Show></div>
     <div class="kit-row-value"><strong>{props.value}</strong><Show when={props.detail}><small data-tone={props.tone}>{props.detail}</small></Show></div>
