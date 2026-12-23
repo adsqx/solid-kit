@@ -1,0 +1,25 @@
+/* One row for everything that is chosen from a list: menus, options, commands, places in a sidebar. */
+.kit-choice-root {display:inline-block;position:relative;max-width:100%;min-width:0;} .kit-choice-root:is(.kit-combobox,.kit-select) {display:block;}
+.kit-choice-popup.kit-card {--kit-pad:.3rem;--kit-panel-height:var(--kit-popup-max-height,min(20rem,65dvh));width:max-content;min-width:max(var(--kit-anchor,0px),9rem);max-width:min(24rem,calc(100vw - 1rem));border-radius:var(--kit-popup-radius,var(--kit-control-radius,.85rem));}
+.kit-choice-item {
+  display:flex;align-items:center;gap:.6rem;width:100%;box-sizing:border-box;min-height:var(--kit-item-height,2.3rem);margin:0;padding:.35rem .65rem;border:0;border-radius:var(--kit-item-radius,.55rem);
+  background:none;color:inherit;font:inherit;font-size:.86rem;line-height:1.35;text-align:start;text-decoration:none;cursor:pointer;outline-offset:-2px;
+}
+.kit-choice-item > span {flex:1;min-width:0;} .kit-choice-item > :is(svg,.kit-nav-icon) {flex:none;color:var(--muted);} .kit-choice-item > small {display:flex;flex:none;color:var(--muted);font-size:.74rem;font-variant-numeric:tabular-nums;}
+.kit-choice-item:is(:hover,:focus-visible,[data-active],[aria-expanded=true]):not(:disabled,[aria-disabled=true]) {background:var(--kit-active-fill,color-mix(in srgb,currentColor 10%,transparent));}
+.kit-choice-item[data-tone=down] {color:var(--negative);} .kit-choice-item[data-tone=up] {color:var(--positive);} .kit-choice-item[data-tone] > svg {color:inherit;}
+.kit-choice-item:is(:disabled,[aria-disabled=true]) {opacity:.5;cursor:not-allowed;}
+.kit-choice-item:focus-visible {outline:2px solid var(--kit-focus,var(--accent));} .kit-action-menu .kit-choice-item:focus {background:var(--kit-active-fill,color-mix(in srgb,currentColor 10%,transparent));outline:0;}
+.kit-choice-item[role=option][aria-selected=true] {font-weight:600;} .kit-choice-item[role=option][aria-selected=true]::after {content:"";flex:none;width:.55rem;height:.28rem;margin:-.15rem .15rem 0 auto;border:solid var(--accent);border-width:0 0 2px 2px;transform:rotate(-45deg);}
+/* Thousands of options: the ones out of view are neither laid out nor painted. */
+.kit-choice-item[role=option] {content-visibility:auto;contain-intrinsic-size:auto 2.3rem;}
+.kit-choice-label {padding:.55rem .65rem .25rem;color:var(--muted);font-size:.72rem;font-weight:560;} .kit-choice-line {height:1px;margin:.3rem .2rem;border:0;background:var(--border);} .kit-choice-empty {padding:.7rem .65rem;color:var(--muted);font-size:.84rem;}
+@media (pointer:coarse) {.kit-choice-item {min-height:44px;}}
+.kit-select .kit-select-button::after {content:"";flex:none;width:.42rem;height:.42rem;margin:-.2rem .15rem 0 0;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);}
+.kit-combobox {--kit-field-radius:var(--kit-radius,var(--kit-control-radius,.8rem));} .kit-combobox .kit-field-box {flex-wrap:wrap;} .kit-combobox .kit-field-box:has(.kit-chip) {gap:.3rem;padding-inline-start:.4rem;} .kit-combobox .kit-field-box:has(.kit-chip) > input {width:4rem;}
+.kit-field-clear {flex:none;order:1;} .kit-chip > button {display:grid;margin:0 -.3rem 0 0;padding:.2rem;border:0;border-radius:50%;background:none;color:inherit;font-size:.6rem;cursor:pointer;}
+.kit-command {display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;} .kit-command > .kit-field-box {border-width:0 0 1px;border-radius:0;background:none;box-shadow:none;} .kit-command > .kit-choice-list {max-height:var(--kit-command-height,20rem);overflow:auto;overscroll-behavior:contain;padding:.3rem;}
+.kit-command-dialog {--kit-dialog-width:34rem;} .kit-command-dialog > .kit-dialog-head {position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);} .kit-command-dialog > .kit-dialog-body {padding:0;grid-row:1 / -1;}
+@media (forced-colors:active) {.kit-choice-item:is(:focus,[data-active]):not(#kit) {outline:2px solid Highlight;}}
+.kit-context {-webkit-touch-callout:none;}
+.kit-menubar {display:inline-flex;gap:.15rem;padding:.25rem;border:1px solid var(--border);border-radius:var(--kit-control-radius,.85rem);} .kit-menubar .kit-menu-trigger[aria-expanded=true] {background:var(--control-active);color:var(--ink);}

@@ -1,6 +1,7 @@
 /* The colours and surfaces the blocks read. Set your own on any element: everything inside follows.
    Dark is the default; data-theme="light" on the page or on a part of it turns it light. */
 :root,[data-theme=dark] {
+  --kit-dark:initial;--kit-light: ;
   color-scheme:dark;
   --background:#000; --sheet:#151515; --ink:#f4f4f5; --muted:#aeafb5; --accent:#c0a9ef;
   --positive:#55e3ae; --negative:#ff899e;
@@ -9,6 +10,7 @@
   --card-shadow:0 6px 21px #0003,inset 0 1px #ffffff04;
 }
 [data-theme=light] {
+  --kit-dark: ;--kit-light:initial;
   color-scheme:light;
   --background:#f1f2ef; --sheet:#fff; --ink:#201f32; --muted:#5e5c76; --accent:#5d38b3;
   --positive:#087555; --negative:#b4254b;

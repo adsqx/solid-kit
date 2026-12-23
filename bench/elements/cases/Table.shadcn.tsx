@@ -1,0 +1,3 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/new-york-v4/ui/table";
+export const Frame = ({ children }: { children: any }) => <Table aria-label="Accounts"><TableHeader><TableRow><TableHead>Account</TableHead><TableHead>Units</TableHead><TableHead>Change</TableHead><TableHead>Region</TableHead></TableRow></TableHeader><TableBody>{children}</TableBody></Table>;
+export default ({ row }: { row: any }) => <TableRow><TableCell>{row.name}</TableCell><TableCell>{row.value}</TableCell><TableCell className={row.on ? "text-primary" : "text-destructive"}>{row.change}</TableCell><TableCell>{row.note}</TableCell></TableRow>;

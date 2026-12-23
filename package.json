@@ -1,7 +1,7 @@
 {
   "name": "@adsq/solid-kit",
-  "version": "0.1.0",
-  "description": "Reusable SolidJS blocks with slots and CSS variables: cards, tables, rows, fields, segments, meters, charts",
+  "version": "0.2.0",
+  "description": "A light, fast and complete set of SolidJS blocks: cards, forms, menus, windows, tables, charts and chat, with slots and CSS variables",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -18,11 +18,18 @@
       "default": "./src/index.tsx"
     },
     "./tokens.css": "./src/tokens.css",
+    "./skins.css": "./src/skins.css",
+    "./vite": {
+      "types": "./vite.d.ts",
+      "default": "./vite.js"
+    },
     "./coins/*": "./coins/*",
     "./package.json": "./package.json"
   },
   "files": [
     "src",
+    "vite.js",
+    "vite.d.ts",
     "coins",
     "README.md",
     "LICENSE",
@@ -31,11 +38,11 @@
   "scripts": {
     "demo": "vite demo",
     "typecheck": "tsc --noEmit",
-    "test": "tsc --noEmit && node --experimental-strip-types --test test/*.test.mjs && vite build demo"
+    "test": "tsc --noEmit && node --experimental-strip-types --test test/*.test.mjs && vite build demo",
+    "test:browser": "node test/catalog.browser.mjs && node test/blocks.browser.mjs && node test/edges.browser.mjs && node test/interactive.browser.mjs && node test/server.browser.mjs"
   },
   "peerDependencies": {
-    "solid-js": "^1.9.0",
-    "@adsq/solid-signal-store": "^0.2.0"
+    "solid-js": "^1.9.0"
   },
   "devDependencies": {
     "@adsq/solid-signal-store": "git+https://github.com/adsqx/solid-signal-store.git#9df3bd5",

@@ -1,83 +1,79 @@
 # Solid Kit
 
-Reusable SolidJS blocks: slots for the content, CSS variables for the look. No class names to learn, no theme object,
-no runtime styling. One stylesheet, plain elements, keyboard and screen reader support built in.
+A complete set of SolidJS blocks for apps, dashboards and chats. It covers what shadcn/ui covers and needs only Solid:
+no Radix, no Tailwind, no icon package. Slots for the content, CSS variables for the look, plain elements underneath.
 
-![Every block on one page](docs/dark.png)
+![The demo page](docs/dark.png)
+
+- **Light.** You load what you name: a `Card` is 5 kB of script, a `Select` 10 kB, all of it 39 kB and 12 kB of styles (gzip, without Solid).
+  A page with 23 common blocks weighs 36 kB with its framework, the same page 85 kB with SolidUI and 194 kB with shadcn/ui.
+- **Fast.** A slot is built once, a change of one number moves one text node, long lists and tables mount what is in view.
+  [Measured block by block](bench/elements/RESULTS.md): built in half the time shadcn/ui needs, opened in a third. The page also says where the kit loses.
+- **One set of parts.** The bell opens a `Popover` with a `Card` with `Row`s. A chat bubble is a `Card`. A date field is a `Field`, a `Popover` and a `Calendar`.
+- **Yours.** Every block takes your class, style, `ref`, handlers and `data-*`; inner elements take them through `parts`. Four looks are ready, a new one is a handful of variables.
+- **Any state.** Blocks take values and functions: signals, `createStore`, [Solid Signal Store](https://github.com/adsqx/solid-signal-store) or a query library. None is required.
 
 ## Install
 
 ```sh
-npm install 'git+https://github.com/adsqx/solid-kit.git' 'git+https://github.com/adsqx/solid-signal-store.git' solid-js
+npm install 'git+https://github.com/adsqx/solid-kit.git' solid-js
 ```
 
-The package ships its TSX source, so the page compiles it with its own `vite-plugin-solid` (also for SSR).
+The package ships its TSX source, so the page compiles it with its own `vite-plugin-solid` (also for a server and hydration).
 
 ```tsx
 import "@adsq/solid-kit/tokens.css";  // or define the same variables yourself
-import { Card, Badge, Stat, KitButton } from "@adsq/solid-kit";
+import { Badge, Card, KitButton, Stat } from "@adsq/solid-kit";
 
-<Card eyebrow="Account" title="Balance" actions={<Badge tone="up">+3.1%</Badge>} footer="Updated a second ago">
+export const Balance = () => <Card eyebrow="Account" title="Balance" actions={<Badge tone="up">+3.1%</Badge>} footer="Updated a second ago">
   <Stat label="Total" value="28,570" unit="USDT" size="l"/>
   <KitButton look="solid">Add money</KitButton>
-</Card>
+</Card>;
 ```
 
 ## Blocks
 
-| Block | What it is for |
+| For | Blocks |
 |---|---|
-| `Card`, `CardHeader`, `FoldCard` | A surface with slots: `eyebrow`, `title`, `hint`, `actions`, `footer`. Tones: plain, raised, glass, ghost, accent |
-| `Popover` | A panel anchored to its trigger; Escape, outside press and lost focus close it, focus goes back |
-| `Dialog` | A window over the page on the native `<dialog>`; Escape closes it, focus goes back, on a phone it rises from the bottom edge |
-| `Toast` | What has just happened, floating over any page, with a slot for actions |
-| `Field`, `Segments`, `Slider` | Label and hint around any control; one choice of a few; a number picked by dragging |
-| `KitButton`, `KitLink` | solid, soft, quiet, icon, chip, tile, text |
-| `Each` | A list of live data: `by` names a row, the row stays in the page and only its numbers change, so a press or the focus is never lost |
-| `Table`, `Rows` / `Row`, `Facts` / `Fact` | Records that lay themselves out by their own width (container queries), not by the window |
-| `Stat`, `Badge`, `StatusDot`, `Message`, `Empty`, `Wait` | Values and states |
-| `DotMeter`, `DotStrip` | Dotted meter: progress, two sides, or a place in a range |
-| `LineChart` | SVG line with an area, base line, crosshair, arrow keys and a readout |
-| `RingDial` | Thin ring with one arc per share and a slot in the middle |
-| `Coin`, `Avatar` | Round marks. Serve the `coins` folder of this package under `/coins/`, or pass `path` |
+| Surfaces | `Card`, `CardHeader`, `FoldCard`, `Fold`, `Accordion`, `Separator`, `AspectRatio`, `ScrollArea`, `Split`, `Carousel`, `Prose` |
+| Over the page | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `Toaster` with `toast()`, `Notifications` |
+| Actions | `KitButton`, `KitLink`, `ButtonGroup`, `Toggle`, `ToggleGroup`, `ActionMenu`, `SubMenu`, `ContextMenu`, `Menubar`, `Command`, `CommandDialog` |
+| Forms | `TextField`, `TextAreaField`, `SelectField`, `Select`, `Combobox`, `DatePicker`, `Calendar`, `Checkbox`, `Switch`, `RadioGroup`, `Segments`, `Slider`, `CodeField`, `InputGroup`, `Field`, `FormField`, `Questionnaire` |
+| Data | `DataTable`, `VirtualList`, `Table`, `Rows`, `Row`, `Facts`, `Fact`, `Stat`, `Each`, `Pagination` |
+| Charts | `LineChart`, `BarChart`, `Sparkline`, `RingDial`, `DotMeter`, `DotStrip` |
+| Chat | `ChatLog`, `Bubble`, `ChatInput`, `Trace`, `TraceStep`, `CodeBlock`, `Attachment` |
+| Ways around | `Sidebar`, `NavMenu`, `NavItem`, `NavGroup`, `Tabs`, `Breadcrumb` |
+| Values and states | `Badge`, `StatusDot`, `Kbd`, `Avatar`, `Coin`, `Alert`, `Message`, `Empty`, `Progress`, `Spinner`, `Skeleton`, `Wait` |
+
+`npm run demo` shows every one of them. [CUSTOMIZATION.md](CUSTOMIZATION.md) has the table from shadcn/ui names to these, the
+variables, and recipes for Tailwind, a store and Chat Maker.
+
+`Coin` reads its pictures from the page: serve the `coins` folder of this package under `/coins/`, or pass `path`.
 
 ## Look
 
-Colours come from the page. `src/tokens.css` lists them all (`--ink`, `--muted`, `--accent`, `--sheet`, `--card-fill` …) with
-a dark and a light set; `data-theme="light"` works on the whole page or on a part of it. One block is changed with its own
-variables, on the block or on any parent:
-
 ```tsx
-<Card style={{ "--kit-radius": "8px", "--kit-pad": "2rem" }} title="Sharper"/>
+import "@adsq/solid-kit/tokens.css";
+import "@adsq/solid-kit/skins.css";  // neutral, terminal, soft
+import { Card } from "@adsq/solid-kit";
+
+export const Page = () => <main data-theme="light" data-skin="neutral">
+  <Card title="Sharper" style={{ "--kit-radius": "4px", "--kit-pad": "2rem" }}/>
+</main>;
 ```
 
-`--kit-pad`, `--kit-gap`, `--kit-radius`, `--kit-fill`, `--kit-line`, `--kit-shadow`, `--kit-tint`, `--kit-ring-size`,
-`--kit-coin`, `--kit-avatar`, `--kit-field-radius`, `--kit-height`.
-
-Dates in `LineChart` follow `<html lang>`.
+`data-theme` and `data-skin` work on the page or on any part of it. A variable set on any element holds for everything inside.
 
 ## Development
 
 ```sh
 npm install
-npm run demo   # every block on one page
-npm test       # types, assets and styles, build of the demo
+npm run demo          # every block on one page
+npm test              # types, styles, the examples in these files, build of the demo
+npm run test:browser  # every block in Chromium, desktop and phone, and the server with hydration
 ```
+
+`CHROMIUM_PATH` picks a browser that is already there. The [element bench](bench/elements/README.md) measures each block alone and next to
+shadcn/ui and SolidUI; the [dashboard lab](bench/dashboards/README.md) measures whole pages.
 
 MIT. Coin marks have their own licences, see `coins/LICENSE.txt`.
-
-
-### Native text fields
-
-`TextField` is a labeled native input for text/search/email/password/tel/URL.
-`hint` and `error` are linked to the input automatically, including when either changes; caller-provided `aria-describedby` is preserved.
-Pass native props (including `ref`, `class`, `style`, `required`, and `onInput`) to the input and `rootClass` for the field wrapper. The base `Field` remains available for custom controls.
-
-```tsx
-<TextField label="Filter accounts" type="search" value={query()}
-  hint="Enter a city name." onInput={e => setQuery(e.currentTarget.value)} />
-```
-
-[Dashboard comparison lab](bench/dashboards/README.md): build the same analytics and operations workflows with Solid Kit or React + shadcn/ui, switch skins, and replay the browser checks.
-
-See [native props, part hooks, recipes and limits](CUSTOMIZATION.md) for reuse across themes.

@@ -1,0 +1,2 @@
+export const Frame = (props: { children: any }) => <ul class="rows" aria-label="Accounts">{props.children}</ul>;
+export default (props: { row: any }) => <li><span><span class="avatar" aria-hidden="true">{props.row.mark}</span></span><div><strong>{props.row.name}</strong><small>{props.row.note}</small></div><div><strong>{props.row.value}</strong><small class={props.row.tone}>{props.row.change}</small></div></li>;

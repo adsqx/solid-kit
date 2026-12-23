@@ -1,0 +1,31 @@
+/* The plain arm: what one would write by hand for the same picture, one short rule for each kind of box. */
+:root{--line:#ddd;--soft:#667;--ink:#223;--main:#53b}
+body{color:var(--ink)}
+.button{padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;font:inherit}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;background:#eee;font-size:12px}
+.up{color:#075}.down{color:#b24}
+.card{padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.card h3,.dialog h2{margin:0;font-size:15px}
+.card footer{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.soft,.rows small,.stat small,.stat span{color:var(--soft);font-size:12px}
+.avatar{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#eee;font-size:12px}
+.rows{margin:0;padding:0;list-style:none}
+.rows li{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.rows li>div{display:grid}.rows li>div:nth-child(2){flex:1}.rows li>div:last-child{text-align:right}
+.stat{display:grid;gap:3px}.stat strong{font-size:18px}
+.option{display:flex;align-items:center;gap:9px}
+.field{display:grid;gap:5px}.field :is(input,textarea,button){padding:8px 12px;border:1px solid var(--line);border-radius:10px;width:100%;box-sizing:border-box;background:#fff;color:inherit;font:inherit;text-align:left}
+.line{height:1px;background:var(--line)}.line.upright{width:1px;height:20px}
+.bar{height:6px;overflow:hidden;border-radius:3px;background:#eee}.bar::after{content:"";display:block;height:100%;background:var(--main);transform:scaleX(var(--at));transform-origin:0 50%}
+.shade{height:16px;border-radius:8px;background:#eee}
+.folds details{border-top:1px solid var(--line)}.folds summary{padding:12px 0}
+.tabs [role=tablist]{display:flex;gap:4px}.tabs [role=tab]{padding:6px 12px;border:0;background:none;color:var(--soft);font:inherit}.tabs [aria-selected=true]{border-bottom:2px solid var(--main);color:var(--ink)}
+.table{width:100%;border-collapse:collapse}.table :is(th,td){padding:9px 8px;border-top:1px solid var(--line);text-align:right}.table :is(th,td):first-child{text-align:left}
+.scroll{height:600px;overflow:auto}
+.over{position:relative}.over.short{display:inline-flex}
+.panel{position:absolute;z-index:9;top:100%;left:0;min-width:180px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 12px 30px -12px #0004}
+.panel p{margin:0}
+.list{display:grid}.list>*{padding:7px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.dialog{width:480px;padding:20px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.dialog header{display:flex;justify-content:space-between}
+.talk{display:grid;gap:14px;padding:16px}.talk article{max-width:86%}.talk .me{justify-self:end}.talk p{margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:18px;background:#fff}

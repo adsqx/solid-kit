@@ -1,0 +1,51 @@
+.kit-stat {display:grid;align-content:start;gap:.2rem;min-width:0;}
+.kit-stat-label {color:var(--muted);font-size:.76rem;}
+.kit-stat-value {font-size:1.15rem;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.kit-stat-value > small {display:inline-block;margin-left:.35em;white-space:nowrap;color:var(--muted);font-size:max(.72rem,.42em);font-weight:500;letter-spacing:0;}
+.kit-stat[data-size=s] .kit-stat-value {font-size:.95rem;}
+.kit-stat[data-size=l] .kit-stat-value {font-size:clamp(1.6rem,2.4vw,2.1rem);letter-spacing:-.04em;line-height:1.1;}
+.kit-stat-detail {color:var(--muted);font-size:.75rem;}
+:is(.kit-stat-value,.kit-badge)[data-tone=up] {color:var(--positive);} :is(.kit-stat-value,.kit-badge)[data-tone=down] {color:var(--negative);}
+
+.kit-badge {display:inline-flex;align-items:center;gap:.3rem;padding:.12rem .55rem;border-radius:1rem;background:color-mix(in srgb,currentColor 8%,transparent);color:var(--muted);font-size:.72rem;font-weight:560;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.kit-badge[data-tone=accent] {color:var(--accent);}
+
+.kit-dot {display:inline-block;flex:none;width:.5rem;height:.5rem;border-radius:50%;background:var(--muted);}
+.kit-dot[data-status=online] {background:var(--positive);}
+.kit-dot[data-status=busy] {background:var(--accent);animation:kit-pulse 1.4s ease-in-out infinite;}
+.kit-dot[data-status=offline] {background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted);}
+@keyframes kit-pulse {50% {opacity:.35;}}
+
+.kit-dots {position:relative;height:12px;overflow:hidden;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 42%,transparent) 1px,transparent 1px) 0 0 / 4px 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);}
+.kit-dots::after {content:"";position:absolute;inset:0;opacity:0;transform:scaleX(0);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 75%,transparent),transparent);transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .6s cubic-bezier(.22,1,.36,1);}
+.kit-dots[data-busy]::after {opacity:1;transform:none;animation:kit-sweep 1.5s cubic-bezier(.22,1,.36,1) infinite;}
+@keyframes kit-sweep {from {transform:scaleX(0);opacity:1;} to {transform:scaleX(1);opacity:0;}}
+
+.kit-empty {display:grid;justify-items:center;gap:.5rem;padding:1.6rem 1rem;color:var(--muted);font-size:.85rem;text-align:center;}
+.kit-empty > strong {color:var(--ink);font-weight:600;}
+.kit-meter {--dot:6px;--on:var(--accent);--off:color-mix(in srgb,var(--ink) 20%,transparent);height:calc(var(--dot) * 3);
+  background:linear-gradient(90deg,var(--on) var(--at),var(--off) var(--at));transition:--at .4s;
+  -webkit-mask:radial-gradient(circle at center,#000 1.6px,transparent 2px) 0 0 / var(--dot) var(--dot) round repeat;mask:radial-gradient(circle at center,#000 1.6px,transparent 2px) 0 0 / var(--dot) var(--dot) round repeat;}
+.kit-meter[data-split] {--on:var(--positive);--off:var(--negative);}
+.kit-meter[data-at] {background:radial-gradient(circle calc(var(--dot) * 5) at var(--at) 50%,var(--ink) 30%,transparent) , linear-gradient(90deg,color-mix(in srgb,var(--negative) 75%,transparent),var(--off) 50%,color-mix(in srgb,var(--positive) 75%,transparent));}
+/* Nothing measured yet: grey, never a colour that means something. */
+.kit-meter[data-empty] {background:color-mix(in srgb,var(--ink) 20%,transparent);}
+.kit-wait {height:2.6rem;border-radius:.8rem;background:linear-gradient(90deg,transparent,var(--accent),transparent) -60% 0 / 50% 100% no-repeat,color-mix(in srgb,var(--ink) 16%,transparent);-webkit-mask:radial-gradient(circle,#000 1px,transparent 1.3px) 0 0 / 6px 6px;mask:radial-gradient(circle,#000 1px,transparent 1.3px) 0 0 / 6px 6px;opacity:0;animation:kit-wait 1.6s ease-in-out infinite,kit-late .3s .35s ease-out forwards;}
+/* A short wait shows nothing: a block that appears for 0.1 s reads as flicker. */
+@keyframes kit-late {to {opacity:1;}}
+@keyframes kit-wait {to {background-position:160% 0,0 0;}}
+.kit-message {--tone:var(--accent);margin:0;padding:.65rem .8rem;border:1px solid color-mix(in srgb,var(--tone) 28%,transparent);border-radius:var(--kit-control-radius,.8rem);background:color-mix(in srgb,var(--tone) 9%,transparent);color:var(--ink);font-size:.82rem;line-height:1.45;}
+.kit-message[data-tone=up] {--tone:var(--positive);} .kit-message[data-tone=down] {--tone:var(--negative);}
+.kit-waiting {display:grid;gap:.8rem;color:var(--muted);font-size:.84rem;}
+.kit-dot[data-tone=up] {background:var(--positive);} .kit-dot[data-tone=down] {background:var(--negative);}
+.kit-badge > svg {width:.9em;height:.9em;} .kit-empty > svg {width:1.6rem;height:1.6rem;}
+.kit-kbd {display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;box-sizing:border-box;padding:0 .35rem;border:1px solid var(--border);border-bottom-width:2px;border-radius:.4rem;background:var(--control);color:var(--muted);font:600 .68rem/1 inherit;font-family:inherit;}
+.kit-alert {display:flex;align-items:flex-start;gap:.7rem;} .kit-alert > div {flex:1;min-width:0;} .kit-alert > div > strong:first-child {display:block;font-weight:620;} .kit-alert > div > strong + div {margin-top:.15rem;color:var(--muted);} .kit-alert-icon {display:grid;padding-top:.1rem;color:var(--tone);} .kit-alert-icon > svg {width:1.1rem;height:1.1rem;}
+/* The bar is scaled, not resized: no layout while it moves. */
+.kit-progress {position:relative;height:var(--kit-progress,.4rem);overflow:hidden;border-radius:1rem;background:color-mix(in srgb,var(--ink) 14%,transparent);}
+.kit-progress::after {content:"";position:absolute;inset:0;border-radius:inherit;background:var(--kit-progress-fill,var(--accent));transform:scaleX(var(--at));transform-origin:0 50%;transition:transform .3s;} [dir=rtl] .kit-progress::after {transform-origin:100% 50%;}
+.kit-progress[data-busy]::after {width:40%;transform:translateX(-100%);animation:kit-load 1.3s ease-in-out infinite;} @keyframes kit-load {to {transform:translateX(250%);}}
+.kit-spinner {display:inline-block;flex:none;width:1em;height:1em;box-sizing:border-box;border:.14em solid color-mix(in srgb,currentColor 22%,transparent);border-top-color:currentColor;border-radius:50%;animation:kit-spin .8s linear infinite;} @keyframes kit-spin {to {transform:rotate(1turn);}}
+.kit-skeleton {min-height:1rem;border-radius:var(--kit-skeleton-radius,.5rem);background:color-mix(in srgb,var(--ink) 10%,transparent);animation:kit-pulse 1.8s ease-in-out infinite;}
+.kit-skeleton[data-lines] {height:calc(var(--lines) * 1.4rem - .6rem);border-radius:0;background:repeating-linear-gradient(color-mix(in srgb,var(--ink) 12%,transparent) 0 .8rem,transparent .8rem 1.4rem);}
+@media (prefers-reduced-motion:reduce) {.kit-dot,.kit-dots::after,.kit-skeleton {animation:none;transition:none;} .kit-wait {animation:none!important;opacity:1;} .kit-spinner {animation-duration:2.4s;}}

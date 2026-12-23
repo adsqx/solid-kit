@@ -1,0 +1,3 @@
+.kit-notification-trigger {position:relative;}
+.kit-notification-count {position:absolute;inset:auto .1rem 52% auto;pointer-events:none;min-width:1.13rem;min-height:1.13rem;padding:0 .24rem;justify-content:center;line-height:1.1;background:var(--kit-notification-fill,var(--accent));color:var(--kit-notification-ink,var(--sheet));}
+.kit-row[data-unread] > .kit-row-main > strong::after {content:"";display:inline-block;width:.42rem;height:.42rem;margin-inline-start:.4rem;border-radius:50%;background:var(--kit-notification-fill,var(--accent));vertical-align:.12em;}

@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 import { render } from "solid-js/web";
-import { ActionMenu, Combobox, Tabs, TabsList, TabsPanel, TabsTrigger, Card, Rows, Row, Notifications, TextAreaField, SelectField, Wait } from "../src/index";
+import { ActionMenu, Combobox, Tabs, TabsList, TabsPanel, TabsTrigger, Card, Row, Notifications, TextAreaField, SelectField, Wait } from "../src/index";
 const [status, setStatus] = createSignal("");
 const [value, setValue] = createSignal<string | null>(null);
 const options = [
