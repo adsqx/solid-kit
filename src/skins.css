@@ -1,0 +1,25 @@
+/* Ready looks. Put data-skin on the page or on any part of it, together with data-theme. Each is only a handful of the
+   variables that every block reads: copy one, change the values, and it is yours. */
+[data-skin=neutral] {
+  --card-corner:.75rem;--kit-control-radius:.5rem;--kit-control-height:2.25rem;--kit-segment-radius:.4rem;--kit-item-radius:.35rem;--kit-dialog-pad:1.25rem;--kit-day-radius:.4rem;--kit-bubble-radius:.9rem;
+  --background:#0a0a0a;--sheet:#171717;--ink:#fafafa;--muted:#a1a1a1;--accent:#e5e5e5;--border:#ffffff1f;--control:#ffffff0a;--control-active:#ffffff17;--field-bg:#ffffff0a;
+  --card-fill:#171717;--card-line:#ffffff1a;--card-shadow:0 1px 2px #0004;--positive:#4ade80;--negative:#ff6467;
+}
+[data-skin=neutral][data-theme=light],[data-theme=light] [data-skin=neutral] {
+  --background:#fff;--sheet:#fff;--ink:#0a0a0a;--muted:#6b6b6b;--accent:#171717;--border:#e5e5e5;--control:#fff;--control-active:#f3f3f3;--field-bg:#fff;
+  --card-fill:#fff;--card-line:#e5e5e5;--card-shadow:0 1px 3px #0000000f;--positive:#15803d;--negative:#dc2626;
+}
+[data-skin=terminal] {
+  --card-corner:0;--kit-control-radius:0;--kit-segment-radius:0;--kit-item-radius:0;--kit-choice-radius:0;--kit-day-radius:0;--kit-bubble-radius:0;--kit-tooltip-radius:0;--kit-sheet-radius:0;--kit-control-height:2rem;--kit-item-height:1.9rem;--kit-pad:.9rem;
+  --background:#050807;--sheet:#0a100e;--ink:#d8f5e6;--muted:#7fa694;--accent:#4df0a4;--border:#1f3a2f;--control:#4df0a40a;--control-active:#4df0a41f;--field-bg:#050807;
+  --card-fill:#0a100e;--card-line:#1f3a2f;--card-shadow:none;--positive:#4df0a4;--negative:#ff7a7a;color-scheme:dark;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+[data-skin=soft] {
+  --card-corner:1.8rem;--kit-control-radius:1.4rem;--kit-control-height:2.8rem;--kit-item-radius:1rem;--kit-day-radius:50%;--kit-bubble-radius:1.5rem;--kit-sheet-radius:2rem;--kit-pad:1.5rem;--kit-tooltip-radius:.9rem;
+  --background:#1b1720;--sheet:#28222f;--ink:#fbf5ff;--muted:#bfb2cb;--accent:#ffb38a;--border:#ffffff17;--control:#ffffff0d;--control-active:#ffffff1c;--field-bg:#ffffff0a;
+  --card-fill:#28222f;--card-line:transparent;--card-shadow:0 18px 40px -22px #000a;--positive:#8fe3b4;--negative:#ff9d9d;
+}
+[data-skin=soft][data-theme=light],[data-theme=light] [data-skin=soft] {
+  --background:#f6efe9;--sheet:#fffaf6;--ink:#3a2c27;--muted:#7a665d;--accent:#a8481f;--border:#eadfd6;--control:#fff;--control-active:#f7e4d8;--field-bg:#fff;
+  --card-fill:#fffaf6;--card-line:transparent;--card-shadow:0 14px 34px -22px #a4684680;--positive:#1f7a4d;--negative:#b3322f;
+}

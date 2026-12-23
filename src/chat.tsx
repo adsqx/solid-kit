@@ -3,7 +3,7 @@ import { Show, createMemo, createSignal, onCleanup, onMount, splitProps, type JS
 import { KitButton } from "./button";
 import { Card, Fold, type CardProps } from "./card";
 import { InputGroup } from "./field";
-import { AlertIcon, CheckIcon, CloseIcon, CopyIcon, DownIcon, SendIcon } from "./icons";
+import { CheckIcon, CloseIcon, CopyIcon, DownIcon, SendIcon } from "./icons";
 import { bag, cls, give, has, invoke, once, part, root, slot, type Part, type Slot } from "./presentation";
 import { Spinner } from "./values";
 import "./chat.css";
@@ -30,31 +30,31 @@ export type BubbleProps = Omit<CardProps, "as" | "title" | "eyebrow" | "hint"> &
 };
 /** One message: a Card with a side. Tools, pictures and a Trace go inside like in any card. */
 export function Bubble(props: BubbleProps) {
-  const [own, card] = splitProps(props, ["from", "author", "time", "lead", "busy", "rootProps", "class", "children"]), [, rest] = splitProps(bag(own, "rootProps"), []), attrs = root("kit-bubble", rest);
+  const [own, card] = splitProps(props, ["from", "author", "time", "lead", "busy", "rootProps", "class", "children"]), [, rest] = splitProps(bag(own, "rootProps"), []), attrs = root("kit-bubble", rest), author = once(own, "author"), time = once(own, "time");
   return <article {...attrs} data-from={own.from ?? "them"} aria-busy={own.busy || undefined}>
     {slot(own, "lead", lead => <span class="kit-bubble-lead">{lead()}</span>)}
-    <div>{(own.author || own.time) && <div class="kit-bubble-by">{own.author}<Show when={own.time}><small>{own.time}</small></Show></div>}
+    <div><Show when={has(author()) || has(time())}><div class="kit-bubble-by">{author()}<Show when={has(time())}><small>{time()}</small></Show></div></Show>
       <Card {...card} as="div" tone={card.tone ?? (own.from === "me" ? "accent" : own.from === "plain" ? "ghost" : "plain")} class={cls("kit-bubble-card", own.class)}>{own.children}</Card></div></article>;
 }
 
 export type StepState = "waiting" | "running" | "done" | "failed";
-const marks: Record<StepState, () => Slot> = { waiting: () => <span class="kit-dot" data-status="offline"/>, running: () => <Spinner/>, done: () => <CheckIcon/>, failed: () => <AlertIcon/> };
+const marks: Record<StepState, () => Slot> = { waiting: () => <span class="kit-dot" data-status="offline"/>, running: () => <Spinner/>, done: () => <CheckIcon/>, failed: () => <CloseIcon/> };
 const said: Record<StepState, string> = { waiting: "waiting", running: "running", done: "done", failed: "failed" };
 /** What a model did on the way: calls of functions, searches, thoughts. A fold with TraceSteps in it. */
 export function Trace(props: Omit<Parameters<typeof Fold>[0], "badge"> & { state?: StepState; note?: Slot }) {
   const [own, rest] = splitProps(props, ["state", "note", "title", "class", "children"]);
-  return <Fold {...rest} class={cls("kit-trace", own.class)} title={<>{own.state && <Mark state={own.state}/>}{own.title}</>} badge={own.note === undefined ? undefined : <small>{own.note}</small>}><ol>{own.children}</ol></Fold>;
+  return <Fold {...rest} class={cls("kit-trace", own.class)} title={<>{own.state && <Mark state={own.state}/>}{own.title}</>} badge={slot(own, "note", note => <small>{note()}</small>)}><ol>{own.children}</ol></Fold>;
 }
 const Mark = (props: { state: StepState; labels?: Partial<Record<StepState, string>> }) => <span class="kit-trace-mark" data-state={props.state} role="img" aria-label={props.labels?.[props.state] ?? said[props.state]}>{marks[props.state]()}</span>;
-/** One step. With `input`, `output` or children it opens; without them it is a line. */
-export function TraceStep(props: Omit<Part<HTMLLIElement>, "title"> & { title: Slot; state?: StepState; /** How long it took, what it cost. */ note?: Slot; icon?: Slot; input?: Slot; output?: Slot; inputLabel?: Slot; outputLabel?: Slot; open?: boolean; labels?: Partial<Record<StepState, string>> }) {
-  const [own, rest] = splitProps(props, ["title", "state", "note", "icon", "input", "output", "inputLabel", "outputLabel", "open", "labels", "children"]), attrs = root("kit-step", rest);
+/** One step. With `input`, `output` or children it opens; without them it is a line, and with `href` a link. */
+export function TraceStep(props: Omit<Part<HTMLLIElement>, "title"> & { title: Slot; href?: string; state?: StepState; /** How long it took, what it cost. */ note?: Slot; icon?: Slot; input?: Slot; output?: Slot; inputLabel?: Slot; outputLabel?: Slot; open?: boolean; labels?: Partial<Record<StepState, string>> }) {
+  const [own, rest] = splitProps(props, ["title", "href", "state", "note", "icon", "input", "output", "inputLabel", "outputLabel", "open", "labels", "children"]), attrs = root("kit-step", rest);
   const input = once(own, "input"), output = once(own, "output"), more = once(own, "children"), folds = createMemo(() => has(input()) || has(output()) || has(more()));
   const head = () => <><Show when={own.icon} fallback={<Mark state={own.state ?? "done"} labels={own.labels}/>}>{icon => <span class="kit-trace-mark" data-state={own.state ?? "done"}>{icon()}</span>}</Show>{own.title}</>;
   const code = (label: Slot, body: Slot) => typeof body === "string" ? <CodeBlock title={label}>{body}</CodeBlock> : body;
   return <li {...attrs} aria-busy={own.state === "running" || undefined}>
-    <Show when={folds()} fallback={<div class="kit-step-line"><span class="kit-title">{head()}</span>{slot(own, "note", note => <small>{note()}</small>)}</div>}>
-      <Fold open={own.open} title={head()} badge={own.note === undefined ? undefined : <small>{own.note}</small>}>
+    <Show when={folds()} fallback={<div class="kit-step-line"><span class="kit-title"><Show when={own.href} fallback={head()}><a href={own.href}>{head()}</a></Show></span>{slot(own, "note", note => <small>{note()}</small>)}</div>}>
+      <Fold open={own.open} title={head()} badge={slot(own, "note", note => <small>{note()}</small>)}>
         <Show when={has(input())}>{code(own.inputLabel ?? "Input", input())}</Show><Show when={has(output())}>{code(own.outputLabel ?? "Output", output())}</Show>{more()}</Fold></Show></li>;
 }
 

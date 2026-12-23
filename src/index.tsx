@@ -23,6 +23,7 @@ export { Fact, Facts, Row, Rows, Table, type RowProps, type TableProps } from ".
 export { DataTable, VirtualList, createWindow, type Column, type DataTableProps, type Sort } from "./window";
 export { Notifications, type Notice, type NotificationsProps } from "./Notifications";
 export { Attachment, Bubble, ChatInput, ChatLog, CodeBlock, Trace, TraceStep, type BubbleProps, type StepState } from "./chat";
+export { Questionnaire, type Answer, type Question } from "./questionnaire";
 export { Avatar, Coin } from "./Coin";
 export { drawn as coinMarks } from "./coins";
 export { LineChart, type ChartPoint } from "./LineChart";

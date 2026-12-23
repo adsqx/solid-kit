@@ -17,7 +17,7 @@
 .kit-card[data-tone=accent] {background:linear-gradient(140deg,rgb(var(--kit-tint,167 139 250) / .2),transparent 62%),var(--card-fill);border-color:rgb(var(--kit-tint,167 139 250) / .3);}
 
 .kit-card-head {display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;margin-bottom:var(--kit-gap,.9rem);}
-.kit-card-head > div:first-child {min-width:0;}
+.kit-card-head:not([data-hint]) {align-items:center;} .kit-card-head > div:first-child {min-width:0;}
 /* On a phone the hint gets the whole width under the title, not a narrow column beside the badges. */
 @media (max-width:620px) {
   .kit-card-head {flex-wrap:wrap;} .kit-card-head > div:first-child {flex:1 1 11rem;}

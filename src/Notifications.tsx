@@ -42,5 +42,5 @@ export function Notifications(props: NotificationsProps) {
     <Card {...props.cardProps} tone="ghost" title={props.title ?? props.label} actions={props.actions} footer={props.footer}>
       <Show when={props.items.length} fallback={<Empty title={props.empty}/>}>
         <Rows {...props.listProps} label={props.label}><Each of={props.items} by={notice => notice.id}>{notice => props.renderRow
-          ? <>{props.renderRow(notice())}</> : <Row title={notice().title} note={notice().note} lead={notice().lead}/>}</Each></Rows></Show></Card></Popover>;
+          ? <>{props.renderRow(notice())}</> : <Row data-unread={notice().unread || undefined} title={notice().title} note={notice().note} lead={notice().lead}/>}</Each></Rows></Show></Card></Popover>;
 }

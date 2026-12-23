@@ -60,7 +60,7 @@ function OpenDialog(props: DialogProps) {
     <header {...bar}><div><h2 {...named} ref={element => { heading = element; give(head.ref, element); }} tabindex="-1" id={id}>{own.title}</h2>
       <Show when={has(described())}><p class="kit-hint" id={id + "-about"}>{described()}</p></Show></div>
       <Show when={onClose() && own.closeLabel}><KitButton look="icon" aria-label={own.closeLabel} onClick={close}><CloseIcon/></KitButton></Show></header>
-    <div {...body}>{own.children}</div>
+    {"children" in own && <div {...body}>{own.children}</div>}
     {slot(own, "footer", footer => { const foot = part("kit-dialog-foot", own, "footer"); return <footer {...foot}>{footer()}</footer>; })}
   </dialog>;
 }

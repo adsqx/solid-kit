@@ -29,10 +29,11 @@ export type RowProps = Omit<Part<HTMLLIElement>, "title" | "children"> & {
 export function Row(props: RowProps) {
   const [own, rest] = splitProps(props, ["lead", "title", "note", "value", "detail", "tone", "actions", "busy", "parts"]);
   const attrs = root("kit-row", rest), lead = part("kit-row-lead", own, "lead"), main = part("kit-row-main", own, "main"), value = part("kit-row-value", own, "value");
-  return <li {...attrs} data-slim={"value" in own ? undefined : ""} aria-busy={own.busy || attrs["aria-busy"]}>
-    <span {...lead}>{own.lead}</span>
+  const valued = "value" in own || "detail" in own;
+  return <li {...attrs} data-slim={valued ? undefined : ""} aria-busy={own.busy || attrs["aria-busy"]}>
+    {"lead" in own && <span {...lead}>{own.lead}</span>}
     <div {...main}><strong>{own.title}</strong>{slot(own, "note", note => <small>{note()}</small>)}</div>
-    <div {...value}><strong>{own.value}</strong>{slot(own, "detail", detail => <small data-tone={own.tone}>{detail()}</small>)}</div>
+    {valued && <div {...value}><strong>{own.value}</strong>{slot(own, "detail", detail => <small data-tone={own.tone}>{detail()}</small>)}</div>}
     {slot(own, "actions", actions => { const attrs = part("kit-row-actions", own, "actions"); return <div {...attrs}>{actions()}</div>; })}
   </li>;
 }

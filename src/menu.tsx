@@ -51,7 +51,7 @@ export function MenuItem(props: MenuItemProps & { role?: "menuitem" | "menuitemc
     {own.icon}<span>{own.children ?? own.label}</span>{slot(own, "note", note => <small>{note()}</small>)}</button>;
 }
 /** An item that is on or off; as `radio` it is one of a few. */
-export function MenuCheck(props: Omit<MenuItemProps, "onSelect" | "icon"> & { checked: boolean; onChange: (checked: boolean) => void; radio?: boolean }) {
+export function MenuCheck(props: Omit<MenuItemProps, "onSelect" | "icon" | "onChange"> & { checked: boolean; onChange: (checked: boolean) => void; radio?: boolean }) {
   const [own, rest] = splitProps(props, ["checked", "onChange", "radio"]);
   return <MenuItem keep {...rest} role={own.radio ? "menuitemradio" : "menuitemcheckbox"} aria-checked={own.checked} onSelect={() => own.onChange(own.radio || !own.checked)}
     icon={<CheckIcon style={{ visibility: own.checked ? "visible" : "hidden" }}/>}/>;

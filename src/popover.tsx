@@ -60,8 +60,8 @@ export function Panel(props: Look & {
     layer({ inside: node => panel.contains(node) || Boolean(props.inside?.(node)), close: why => props.onClose(why) });
     float(panel, props.anchor, props.placement);
   });
-  return <div {...rest} ref={element => { panel = element; give(own.ref, element); }} id={props.id ?? rest.id} class={cls(cls("kit-popover-panel kit-card", own.class), props.class)}
-    classList={props.classList ?? own.classList} style={props.style ?? own.style} data-tone="glass" role={props.role ?? "dialog"} aria-label={props.label}>{props.children}</div>;
+  return <div data-tone="raised" {...rest} ref={element => { panel = element; give(own.ref, element); }} id={props.id ?? rest.id} class={cls(cls("kit-popover-panel kit-card", own.class), props.class)}
+    classList={props.classList ?? own.classList} style={props.style ?? own.style} role={props.role ?? "dialog"} aria-label={props.label}>{props.children}</div>;
 }
 
 let last = 0;

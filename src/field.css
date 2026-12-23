@@ -27,7 +27,7 @@
 .kit-select-button > span {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .kit-placeholder {color:var(--muted);} .kit-select-button > svg {flex:none;color:var(--muted);}
 @media (pointer:coarse) {.kit-select-button {min-height:44px;font-size:1rem;}}
 /* One input under a row of boxes. */
-.kit-code .kit-field-box {position:relative;width:fit-content;border:0;background:none;box-shadow:none;}
+.kit-code .kit-field-box {position:relative;width:fit-content;max-width:100%;border:0;background:none;box-shadow:none;}
 .kit-code .kit-field-box:is(#kit,.kit-field-box) > input {position:absolute;inset:0;z-index:1;height:100%;opacity:0;cursor:text;}
-.kit-code-boxes {display:flex;gap:.45rem;} .kit-code-boxes > i {display:grid;place-items:center;width:var(--kit-code,2.6rem);height:calc(var(--kit-code,2.6rem) * 1.15);border:1px solid var(--border);border-radius:var(--kit-field-radius,var(--kit-control-radius,.8rem));background:var(--field-bg);font-size:1.15rem;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;}
+.kit-code-boxes {display:flex;gap:.45rem;min-width:0;} .kit-code-boxes > i {display:grid;place-items:center;flex:0 1 var(--kit-code,2.6rem);width:var(--kit-code,2.6rem);min-width:0;box-sizing:border-box;height:calc(var(--kit-code,2.6rem) * 1.15);border:1px solid var(--border);border-radius:var(--kit-field-radius,var(--kit-control-radius,.8rem));background:var(--field-bg);font-size:1.15rem;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;}
 .kit-code input:focus ~ .kit-code-boxes > [data-at] {border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);} .kit-code [aria-invalid=true] ~ .kit-code-boxes > i {border-color:var(--negative);}

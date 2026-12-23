@@ -6,7 +6,7 @@
   font-size:.88rem;animation:kit-toast .22s ease-out;
 }
 .kit-toast strong {display:block;} .kit-toast p {margin:.1rem 0 0;color:var(--muted);font-size:.8rem;}
-.kit-toast > .kit-dot {background:var(--accent);}
+.kit-toast > .kit-dot[data-tone=flat] {background:var(--accent);}
 @keyframes kit-toast {from {opacity:0;transform:translateY(var(--from,-8px));}}
 /* The stack: every toast is in the flow of a box in the top layer. */
 .kit-toaster {--gap:max(.9rem,env(safe-area-inset-bottom,0px));position:fixed;inset:auto var(--gap) var(--gap) auto;margin:0;padding:0;border:0;width:min(var(--kit-toaster-width,24rem),calc(100vw - 1.8rem));overflow:visible;background:none;color:inherit;}

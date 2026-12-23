@@ -32,3 +32,4 @@ a.kit-button {text-decoration:none;}
 @media (pointer:coarse) {.kit-button,.kit-button:is([data-look=quiet],[data-look=icon],[data-look=chip],[data-look=text]) {min-height:44px;} .kit-button[data-look=icon] {width:44px;}}
 @media (max-width:620px) {.kit-button[data-look=chip] {min-height:36px;}}
 @media (prefers-reduced-motion:reduce) {.kit-button {transition:none;} .kit-button[aria-busy]::after {animation:none!important;}}
+.kit-button[data-tone=up]:not([data-look=solid],[data-look=chip]) {color:var(--positive);} .kit-button[data-tone=down]:not([data-look=solid],[data-look=chip]) {color:var(--negative);}
