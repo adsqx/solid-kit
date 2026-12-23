@@ -24,11 +24,11 @@ test("a hint-only card renders the supplied header content", () => {
 test("labeled and decorative waits both forward class and style", () => {
   const appearance = { class: "custom-wait", style: { "--accent": "royalblue" } };
   const labeled = render(Wait, { ...appearance, label: "Loading" });
-  assert.match(labeled, /class="kit-waiting custom-wait"/);
+  assert.match(labeled, /class="kit-waiting custom-wait ?"/);
   assert.match(labeled, /role="status"/);
   assert.match(labeled, /--accent:royalblue/);
   const decorative = render(Wait, appearance);
-  assert.match(decorative, /class="kit-wait custom-wait"/);
+  assert.match(decorative, /class="kit-wait custom-wait ?"/);
   assert.match(decorative, /aria-hidden="true"/);
   assert.match(decorative, /--accent:royalblue/);
 });

@@ -2,6 +2,33 @@
 
 This is a deliberately different workload from the original **ID-ordered** benchmark. Do not combine its timings with the earlier results.
 
+Everything below **Version 0.2** was measured on version 0.1 of the kit and led to the table fix that 0.2 has.
+
+## Version 0.2 of the kit
+
+[50 warm visits and 10 focus checks](results/rank-replay-v2.json), five rotated blocks per profile, Chromium 159, a Linux server with 4 cores, nothing else running. `solid-0.1` is the same dashboard with the
+library at `7b19fa6`. This is another machine than below: compare the arms with each other, not with the older tables.
+
+```text
+profile | arm | p95 frame ms | main-task ms | script ms | layout ms | recalc style ms
+desktop | solid-0.1 | 33.3 | 495.4 | 126.7 | 146.0 | 65.0
+desktop | solid | 16.7 | 313.1 | 67.6 | 92.1 | 33.8
+desktop | react | 16.7 | 421.0 | 81.9 | 121.6 | 71.3
+desktop | svelte | 16.7 | 249.3 | 73.7 | 64.8 | 17.5
+desktop | solidui | 16.7 | 323.9 | 74.1 | 87.9 | 45.9
+phone | solid-0.1 | 16.7 | 473.3 | 98.3 | 116.0 | 45.7
+phone | solid | 16.7 | 421.9 | 78.2 | 104.9 | 40.1
+phone | react | 24.2 | 512.6 | 93.9 | 135.5 | 78.9
+phone | svelte | 16.7 | 340.1 | 86.4 | 76.0 | 20.5
+phone | solidui | 16.7 | 441.5 | 82.7 | 103.9 | 54.0
+```
+
+- Against 0.1 the kit needs 37 % less main-thread time on the desktop and 11 % less on the phone.
+- **Svelte needs the least here**, on both screens: it moves a third fewer rows (1,296 against 1,968) and spends half the time on styles. The kit is second.
+- No arm lost the focus after any of the 32 changes of order.
+
+## How it is measured
+
 1. Load and warm an independent production build, switch to descending Units order, and focus the same key before replay. The 240-account fixture holds 40 changing values. Each tick adds or subtracts 173 from those values, alternating to create upward and downward crossings. Exactly 202 out of 240 positions change on each of 32 ticks. No other fields or records change, and the same input is fed to legacy Solid, tuned Solid Kit, React/shadcn, Svelte, and legacy official SolidUI with shared Solid state.
 2. Untimed checks compare all 240 IDs **and values at every tick**, confirm the focused row button is the original element, and assert focus by ID after each commit. When testing the fixed app, they verify pressing Enter still opens the details for that same ID, Escape restores that focus, and focusing the regular search input is respected on the next rank update. The timed stage uses the same workload without per-tick DOM inspection, and still checks the final state and focus.
 3. Per-replay p95 is reported as the median over warm visits. Five rotated blocks per profile. Renderer task, scripting, layout, and style are CDP cumulative time deltas; there is no SSR, external data, virtual list, or physical phone in this fixture.
@@ -20,7 +47,7 @@ Moving a keyed DOM node can drop keyboard focus even though its element and reco
 
 [Before](results/rank-focus-before.json) · [After](results/rank-focus-after-phone.json) · [Timed runs and companion diagnostics](results/rank-replay.json)
 
-The fix is shared by the demo dashboards, not made a general guarantee of Kit’s `Each` or Solid’s `For`. It restores the original connected control with `preventScroll` only if a sorted live update left focus on `body`. It never overrides focus on another control or restores a removed element. This does not suppress native blur events or manage off-screen focus in a virtualized grid. The instrumented numeric accessor counts from the ID-ordered replay are not a count of **all** reads or derived work.
+The fix is shared by the demo dashboards, which list their rows with Solid’s `For`. Since 0.2 the kit’s own `Each` does the same for its lists; `For` does not. It restores the original connected control with `preventScroll` only if a sorted live update left focus on `body`. It never overrides focus on another control or restores a removed element. This does not suppress native blur events or manage off-screen focus in a virtualized grid. The instrumented numeric accessor counts from the ID-ordered replay are not a count of **all** reads or derived work.
 
 ## Reproduce
 
@@ -111,4 +138,4 @@ All four pairs per profile improved both p95 frame interval and renderer task ti
 
 Strict types and five production builds passed. Chromium desktop and phone-emulation tests verify that a fitting table has no mask, narrowing the space/expanding the table re-enables the existing fade, horizontal scrolling and keyboard focus still work, both native refs work, and fitting the content again removes the mask. All five ID-ordered apps passed their 20-visit smoke; after applying the mask fix, the exact new Kit build passed another four cold/warm ID-ordered visits. No startup or SSR performance gains are claimed.
 
-To reproduce the paired source fix, make a disposable checkout of this branch. Build the dashboard with just `src/data.tsx` and `src/kit.css` taken from the base main commit `7b19fa6`; keep the current dashboard files and focus helper. Save the resulting `dist/solid` as `dist/solid-before`. Restore those two files to the follow-up revision and rebuild. Run `ARMS=solid-before,solid BLOCKS=4 REQUIRE_FOCUS=1 FOCUS_IDS=85 RESULT=results/rank-table-fade.json node profile-ranks.mjs`.
+To reproduce the paired source fix, make a disposable checkout of `61bbdfa` (the styles have been split into modules since). Build the dashboard with just `src/data.tsx` and `src/kit.css` taken from the base main commit `7b19fa6`; keep the current dashboard files and focus helper. Save the resulting `dist/solid` as `dist/solid-before`. Restore those two files to the follow-up revision and rebuild. Run `ARMS=solid-before,solid BLOCKS=4 REQUIRE_FOCUS=1 FOCUS_IDS=85 RESULT=results/rank-table-fade.json node profile-ranks.mjs`.
