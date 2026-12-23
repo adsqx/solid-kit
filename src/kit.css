@@ -216,7 +216,7 @@ a.kit-button {text-decoration:none;}
 /* A table wider than its card fades at the right edge until it is scrolled to the end. */
 @property --table-fade {syntax:"<length>";inherits:false;initial-value:0px;}
 @keyframes kit-table-fade {from {--table-fade:3rem;} 90% {--table-fade:3rem;} to {--table-fade:0px;}}
-@supports (animation-timeline:scroll()) {.kit-table {mask-image:linear-gradient(90deg,#000 calc(100% - var(--table-fade)),transparent calc(100% + 1px));animation:kit-table-fade linear both;animation-timeline:scroll(self inline);}}
+@supports (animation-timeline:scroll()) {.kit-table[data-overflowing] {mask-image:linear-gradient(90deg,#000 calc(100% - var(--table-fade)),transparent calc(100% + 1px));animation:kit-table-fade linear both;animation-timeline:scroll(self inline);}}
 .kit-table > table {width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums;}
 .kit-table :is(th,td) {padding:.6rem .5rem;border-top:1px solid var(--border);color:var(--ink);font-weight:400;text-align:right;white-space:nowrap;}
 .kit-table :is(th,td):is(:first-child,[data-left]) {text-align:left;} .kit-table :is(th,td):first-child {padding-left:0;} .kit-table :is(th,td):last-child {padding-right:0;}

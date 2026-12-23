@@ -9,9 +9,11 @@ import {
 } from "@adsq/solid-kit";
 import { Each } from "./LegacyEach";
 import "@adsq/solid-kit/tokens.css";
-import { seed, list, tick, metric, groups, skin } from "../shared/data";
+import { seed, list, tick, metric, groups, skin, createTickStep } from "../shared/data";
+import { runRankUpdate } from "../shared/rank-focus.js";
 import "../shared/site.css";
 function App() {
+  const step = createTickStep();
   const [rows, setRows] = createSignal(seed),
     [query, q] = createSignal(""),
     [mode, m] = createSignal("analytics"),
@@ -47,7 +49,7 @@ function App() {
         >
           Change skin
         </KitButton>
-        <KitButton class="action" onClick={() => setRows(tick)}>
+        <KitButton class="action" onClick={() => runRankUpdate(sort(), () => { const amount = step(); setRows(rows => tick(rows, amount)); })}>
           Update values
         </KitButton>
       </div>

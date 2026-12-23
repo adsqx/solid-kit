@@ -17,7 +17,7 @@ Solid 1 components, native HTML where it keeps useful browser semantics, and ord
 | TextField / TextAreaField / SelectField | Input / textarea / select | Native constraints, name, value, handlers and ref stay on the actual control. TextField covers text-like types; select children are ordinary options. The wrapper's `rootClass` is separate from the control's class. |
 | Segments | Group div | Option label is JSX; `optionProps` for each button. The group manages selected, disabled and activation. Not a tab navigator. |
 | Slider | Label wrapper; `inputProps` for native range | `labelProps` and `outputProps`; managed `onInput(number)` uses native constraints. |
-| Table | Scroll div | Head and body slots; `parts.table/head/body` apply on native elements. Use `parts.table.style` for CSS `table-layout: fixed` when appropriate. Keep native table semantics if columns can stack poorly. |
+| Table | Scroll div | Head and body slots; `parts.table/head/body` apply on native elements. Use `parts.table.style` for CSS `table-layout: fixed` when appropriate. The scroll-fade is applied only when the table overflows horizontally. Keep native table semantics if columns can stack poorly. |
 | Rows / Row | UL / LI | Row lead/title/note/value/detail/actions; parts lead/main/value/actions. |
 | Facts / Fact | DL / item div | JSX labels/values and Fact term/value parts. |
 | Stat | Metric div | JSX label/value/unit/detail and parts label/value/detail. |
