@@ -44,6 +44,24 @@ Task is Chromium CDP `TaskDuration`. CPU is renderer `ThreadTime`. Both are delt
 
 Kit again beat the previous placement strategy in both profiles (7/10 paired wins each). Svelte had the lower median task time in phone emulation on this repeat. Its layout and style medians there were 117.1 and 26.9 ms versus 141.0 and 35.3 ms for Kit. Kit spent less time in script (67.3 versus 112.4 ms). Across both runs Kit won 13 of 20 desktop and 9 of 20 phone pairs against Svelte. At 60 Hz the repeat's 24.2 ms phone p95 is still over the 16.7 ms frame budget. Layout is the largest remaining measured stage.
 
+### When to use moveBefore
+
+Keep the state-preserving move for a retained row containing focus. In a separate [36-visit trial with six diagnostic checks](results/rank-atomic.json), applying it to **every** relocated survivor had a higher median task cost on both profiles. All three builds passed every order and focus check. Phone layout rose from 110.4 to 195.7 ms and style recalculation from 33.8 to 50.8 ms. The absolute times varied on the shared machine. These samples do not establish which browser primitive is faster in general.
+
+| Policy | Desktop task ms | Phone task ms | Desktop / phone p95 frame ms | Moves / blur |
+|---|---:|---:|---:|---:|
+| Current Kit, focused row only | 379.9 | 454.2 | 16.8 / 20.5 | 1,280 / 0 |
+| Experimental Kit, all survivors | 431.2 | 659.5 | 28.8 / 75.0 | 1,280 / 0 |
+| Svelte | 375.6 | 453.9 | 16.8 / 25.0 | 1,296 / 16 |
+
+Reproduce on a disposable checkout of `2b0090a` with its original lockfiles. Build the dashboard lab, then copy `dist/solid` to `dist/solid-previous` inside this directory. In `src/order.ts` at the package root, remove the `&& node.contains(active)` condition and replace `active = doc.activeElement` with `active = parent.moveBefore ? null : doc.activeElement`. Keep new row insertion unchanged. The raw trace uses `solid-previous` for the shipping policy and `solid` for the experiment.
+
+```sh
+npx vite build --config vite.solid.mjs
+ARMS=solid-previous,solid,svelte BLOCKS=6 REQUIRE_FOCUS=1 FOCUS_IDS=85 RESULT=results/rank-local.json node profile-ranks.mjs
+node report-ranks.mjs results/rank-local.json
+```
+
 ### What changes the cost
 
 1. Preserve the longest ordered subsequence of existing rows. Skip common prefixes and suffixes, fast-path a pure insert or delete, then place the remaining rows from right to left. Unit checks cover all 5,040 permutations of seven records and 750 generated mixed edits.

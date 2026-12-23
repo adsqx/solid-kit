@@ -14,7 +14,7 @@
     "rank": "npm run build && ARMS=solid-for,solid,svelte,react,solidui BLOCKS=10 REQUIRE_FOCUS=1 FOCUS_IDS=85 RESULT=results/rank-local.json node profile-ranks.mjs && node report-ranks.mjs results/rank-local.json"
   },
   "dependencies": {
-    "@adsq/solid-signal-store": "git+https://github.com/adsqx/solid-signal-store.git#81e45e536228ab5a275d916ec695466c9431decf",
+    "@adsq/solid-signal-store": "git+https://github.com/adsqx/solid-signal-store.git#3b0ae73619e41a494c2d1022a79093a131f97f87",
     "@base-ui/react": "1.6.0",
     "@kobalte/core": "0.13.11",
     "class-variance-authority": "0.7.1",

@@ -79,3 +79,18 @@ test("stable row projection reads each key once and leaves blanks last", () => {
   assert.deepEqual(rows.map(x => x.id), [0,1,2,3,4,5]);
   assert.deepEqual(sortRows(["A20","A3","A1"], x => x), ["A1","A3","A20"]);
 });
+
+test("only the surviving focused row needs a state-preserving move", () => {
+  const button = {};
+  const [a, b, c, d, fresh] = [1,2,3,4,5].map(key => ({
+    key, contains: target => key === 3 && target === button,
+  }));
+  const placements = [];
+  const parent = {
+    ownerDocument: {activeElement: button},
+    moveBefore(node, anchor) { placements.push(["move", node.key, anchor?.key]); },
+    insertBefore(node, anchor) { placements.push(["insert", node.key, anchor?.key]); },
+  };
+  reconcileRows(parent, [a,b,c,d], [c,d,a,fresh,b]);
+  assert.deepEqual(placements, [["insert",5,2], ["insert",4,1], ["move",3,4]]);
+});
