@@ -3,14 +3,18 @@
 // implementation and differ only by data-tone and a few variables (kit.css documents them).
 import { For, Show, children, createMemo, createUniqueId, onCleanup, onMount, splitProps, type JSX } from "solid-js";
 import { Dynamic } from "solid-js/web";
+import { part, styleWith, type Part } from "./presentation";
 import "./kit.css";
 
 type Slot = JSX.Element;
-type Look = { class?: string; style?: JSX.CSSProperties };
+type Look = { class?: string; classList?: Record<string, boolean | undefined>; style?: JSX.CSSProperties };
+const cls = (base: string, value?: string) => value ? base + " " + value : base;
 /** up / down also show as a sign or a word next to the colour. */
 export type Tone = "up" | "down" | "flat";
 
-export type CardProps = Look & {
+export type CardParts = { header?: Part<HTMLElement>; title?: Part<HTMLHeadingElement>; hint?: Part<HTMLParagraphElement>; actions?: Part<HTMLDivElement>; footer?: Part<HTMLElement> };
+export type CardProps = Omit<Part<HTMLElement>, "title" | "children"> & {
+  parts?: CardParts;
   as?: "section" | "article" | "aside" | "div" | "li" | "form";
   /** plain: page surface, raised: lifted, glass: over content, ghost: no surface, accent: tinted. */
   tone?: "plain" | "raised" | "glass" | "ghost" | "accent";
@@ -18,33 +22,34 @@ export type CardProps = Look & {
   level?: 2 | 3 | 4;
   label?: string;
   role?: JSX.HTMLAttributes<HTMLElement>["role"];
-  onSubmit?: (event: SubmitEvent) => void;
 };
 
-export function CardHeader(props: Pick<CardProps, "eyebrow" | "title" | "hint" | "actions" | "level"> & { id?: string }) {
+export function CardHeader(props: Pick<CardProps, "eyebrow" | "title" | "hint" | "actions" | "level" | "parts"> & { id?: string }) {
   // A slot is a getter: read once here, or its elements would be built for every read.
   const hint = children(() => props.hint), actions = children(() => props.actions);
   const filled = (slot: typeof hint) => slot.toArray().some(part => part || part === 0) || undefined;
-  return <Show when={props.title || props.eyebrow || filled(actions)}>
-    <header class="kit-card-head" data-hint={filled(hint)} data-actions={filled(actions)}>
+  return <Show when={props.title || props.eyebrow || filled(actions) || filled(hint)}>
+    <header {...part("kit-card-head", () => props.parts?.header)} data-hint={filled(hint)} data-actions={filled(actions)}>
       <div>
         <Show when={props.eyebrow}><span class="kit-eyebrow">{props.eyebrow}</span></Show>
-        <Show when={props.title}><Dynamic component={`h${props.level ?? 3}`} id={props.id} class="kit-title">{props.title}</Dynamic></Show>
-        <Show when={filled(hint)}><p class="kit-hint">{hint()}</p></Show>
+        <Show when={props.title}><Dynamic component={`h${props.level ?? 3}`} {...part("kit-title", () => props.parts?.title)} id={props.id}>{props.title}</Dynamic></Show>
+        <Show when={filled(hint)}><p {...part("kit-hint", () => props.parts?.hint)}>{hint()}</p></Show>
       </div>
-      <Show when={filled(actions)}><div class="kit-actions">{actions()}</div></Show>
+      <Show when={filled(actions)}><div {...part("kit-actions", () => props.parts?.actions)}>{actions()}</div></Show>
     </header>
   </Show>;
 }
 
 export function Card(props: CardProps) {
   const id = createUniqueId();
-  return <Dynamic component={props.as ?? "section"} class={"kit-card " + (props.class ?? "")} style={props.style}
-    data-tone={props.tone ?? "plain"} role={props.role} onSubmit={props.onSubmit}
-    aria-label={props.label} aria-labelledby={props.label || !props.title ? undefined : id}>
-    <CardHeader {...props} id={id}/>
-    {props.children}
-    <Show when={props.footer}><footer class="kit-card-foot">{props.footer}</footer></Show>
+  const [own, attrs] = splitProps(props, ["as", "tone", "eyebrow", "title", "hint", "actions", "footer", "children", "label", "level", "parts", "aria-label", "aria-labelledby"]);
+  return <Dynamic component={own.as ?? "section"} {...part("kit-card", () => attrs)}
+    data-tone={own.tone ?? "plain"}
+    aria-label={own["aria-label"] ?? own.label}
+    aria-labelledby={own["aria-labelledby"] ?? (own["aria-label"] || own.label || !own.title ? undefined : id)}>
+    <CardHeader {...own} id={id}/>
+    {own.children}
+    <Show when={own.footer}><footer {...part("kit-card-foot", () => own.parts?.footer)}>{own.footer}</footer></Show>
   </Dynamic>;
 }
 
@@ -52,17 +57,23 @@ export function Card(props: CardProps) {
  * again at each price, and then a click that began on the old button is lost and the keyboard loses its place. */
 export function Each<T>(props: { of: readonly T[]; by: (item: T) => string | number; fallback?: Slot; children: (item: () => T) => Slot }) {
   const items = createMemo(() => new Map(props.of.map(item => [props.by(item), item] as const)));
-  return <For each={[...items().keys()]} fallback={props.fallback}>{key => {
-    let last = items().get(key)!;  // what a row still shows in the moment it goes away
-    return props.children(() => last = items().get(key) ?? last);
+  const keys = createMemo(() => [...items().keys()], [], {
+    equals: (a, b) => a.length === b.length && a.every((key, index) => key === b[index]),
+  });
+  return <For each={keys()} fallback={props.fallback}>{key => {
+    // All keys share the snapshot, but only changed item identities notify their
+    // consumers. Hold the last item while Solid disposes a departing row.
+    const value = createMemo<T>(last => items().get(key) ?? last, items().get(key)!);
+    return props.children(value);
   }}</For>;
 }
 
 /** A card whose body folds under its title (native details: keyboard and find-in-page work). */
-export function FoldCard(props: Look & { title: Slot; badge?: Slot; open?: boolean; children?: Slot; tone?: CardProps["tone"]; ref?: (el: HTMLDetailsElement) => void }) {
-  return <details class={"kit-card kit-fold " + (props.class ?? "")} style={props.style} data-tone={props.tone ?? "plain"} open={props.open} ref={props.ref}>
-    <summary><span class="kit-title">{props.title}</span>{props.badge}<ChevronIcon/></summary>
-    <div class="kit-fold-body">{props.children}</div>
+export function FoldCard(props: Omit<JSX.DetailsHtmlAttributes<HTMLDetailsElement>, "title"> & { title: Slot; badge?: Slot; tone?: CardProps["tone"]; parts?: { summary?: Part<HTMLElement>; body?: Part<HTMLDivElement> } }) {
+  const [o, attrs] = splitProps(props, ["title","badge","tone","children","parts"]);
+  return <details {...part("kit-card kit-fold", () => attrs)} data-tone={o.tone ?? "plain"}>
+    <summary {...o.parts?.summary}><span class="kit-title">{o.title}</span>{o.badge}<ChevronIcon/></summary>
+    <div {...part("kit-fold-body", () => o.parts?.body)}>{o.children}</div>
   </details>;
 }
 
@@ -70,9 +81,12 @@ export function FoldCard(props: Look & { title: Slot; badge?: Slot; open?: boole
  * outside press or when focus leaves; focus returns to the trigger. */
 export function Popover(props: Look & {
   open: boolean; onClose: () => void; label: string; align?: "start" | "end";
-  trigger: Slot; children: Slot;
+  trigger: Slot; children: Slot; panelId?: string;
+  rootProps?: Part<HTMLDivElement>; panelProps?: Part<HTMLDivElement>;
 }) {
   let root!: HTMLDivElement;
+  const rootAttrs = part("kit-popover", () => props.rootProps);
+  const [rootHandlers, rootRest] = splitProps(rootAttrs, ["ref","onFocusOut"]);
   const open = createMemo(() => props.open);  // read in event handlers: a compound `open` must not start a computation there
   const close = (focus: boolean) => {
     if (!open()) return;
@@ -81,31 +95,38 @@ export function Popover(props: Look & {
   };
   onMount(() => {
     const press = (event: PointerEvent) => { if (!root.contains(event.target as Node)) close(false); };
-    const key = (event: KeyboardEvent) => { if (event.key === "Escape" && open()) { event.stopPropagation(); close(true); } };
+    const key = (event: KeyboardEvent) => { if (event.key === "Escape" && open() && root.contains(event.target as Node)) { event.stopPropagation(); close(true); } };
     document.addEventListener("pointerdown", press, true);
     document.addEventListener("keydown", key, true);
     onCleanup(() => { document.removeEventListener("pointerdown", press, true); document.removeEventListener("keydown", key, true); });
   });
-  return <div class="kit-popover" ref={root} data-align={props.align ?? "end"}
-    onFocusOut={event => { const next = event.relatedTarget as Node | null; if (next && !root.contains(next)) close(false); }}>
+  return <div {...rootRest} ref={element => { root = element; if (typeof rootHandlers.ref === "function") rootHandlers.ref(element); }} data-align={props.align ?? "end"}
+    onFocusOut={event => {
+      if (typeof rootHandlers.onFocusOut === "function") rootHandlers.onFocusOut(event);
+      else if (rootHandlers.onFocusOut) rootHandlers.onFocusOut[0](rootHandlers.onFocusOut[1], event);
+      const next = event.relatedTarget as Node | null;
+      if (!event.defaultPrevented && next && !root.contains(next)) close(false);
+    }}>
     {props.trigger}
     <Show when={open()}>
-      <PopoverPanel class={props.class} style={props.style} label={props.label}>{props.children}</PopoverPanel>
+      <PopoverPanel id={props.panelId} attrs={props.panelProps} class={props.class} classList={props.classList} style={props.style} label={props.label}>{props.children}</PopoverPanel>
     </Show>
   </div>;
 }
 
 /** Opened low on the screen, the panel brings itself into view. */
-function PopoverPanel(props: Look & { label: string; children: Slot }) {
+function PopoverPanel(props: Look & { label: string; children: Slot; id?: string; attrs?: Part<HTMLDivElement> }) {
   let panel!: HTMLDivElement;
   onMount(() => panel.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }));
-  return <div ref={panel} class={"kit-popover-panel kit-card " + (props.class ?? "")} style={props.style} data-tone="glass" role="dialog" aria-label={props.label}>{props.children}</div>;
+  const [own, rest] = splitProps(part("kit-popover-panel kit-card", () => props.attrs), ["class", "classList", "style", "ref"]);
+  return <div {...rest} ref={element => { panel = element; if (typeof own.ref === "function") own.ref(element); }}
+    id={props.id ?? rest.id} class={cls(own.class ?? "", props.class)} classList={props.classList ?? own.classList} style={props.style ?? own.style} data-tone="glass" role="dialog" aria-label={props.label}>{props.children}</div>;
 }
 
 /** A window over the page, on the native dialog: what is behind it cannot be used, Escape closes it and the focus goes
  * back to where it came from. Without `onClose` only the program can close it. On a phone it rises from the bottom edge.
  * `inline`: while the window is closed its content stays in the page. */
-type DialogProps = Look & { open: boolean; title: string; closeLabel: string; onClose?: () => void; inline?: boolean; children: Slot };
+export type DialogProps = Omit<JSX.DialogHtmlAttributes<HTMLDialogElement>, "open" | "title" | "onClose"> & { parts?: { heading?: Part<HTMLHeadingElement>; header?: Part<HTMLElement>; body?: Part<HTMLDivElement> }; open: boolean; title: string; closeLabel: string; onClose?: () => void; inline?: boolean; children: Slot };
 export function Dialog(props: DialogProps) {
   return <Show when={props.open} fallback={props.inline ? props.children : undefined}><OpenDialog {...props}/></Show>;
 }
@@ -127,100 +148,127 @@ function OpenDialog(props: DialogProps) {
     leave();
     queueMicrotask(() => { if (opener?.isConnected) opener.focus({ preventScroll: true }); });
   };
-  return <dialog ref={dialog} class={"kit-dialog " + (props.class ?? "")} style={props.style} aria-labelledby={id} onCancel={event => { event.preventDefault(); close(); }}>
-    <header class="kit-dialog-head"><h2 ref={title} class="kit-title" tabindex="-1" id={id}>{props.title}</h2>
+  const [, attrs] = splitProps(props, ["open", "title", "closeLabel", "onClose", "inline", "children", "onCancel", "ref", "parts"]);
+  const [head, heading] = splitProps(part("kit-title", () => props.parts?.heading), ["ref"]);
+  return <dialog {...part("kit-dialog", () => attrs)} ref={element => {
+    dialog = element; if (typeof props.ref === "function") props.ref(element);
+  }} aria-labelledby={attrs["aria-labelledby"] ?? id} onCancel={event => {
+    if (typeof props.onCancel === "function") props.onCancel(event);
+    else if (props.onCancel) props.onCancel[0](props.onCancel[1], event);
+    if (!event.defaultPrevented) { event.preventDefault(); close(); }
+  }}>
+    <header {...part("kit-dialog-head", () => props.parts?.header)}><h2 {...heading} ref={element => {
+      title = element; if (typeof head.ref === "function") head.ref(element);
+    }} tabindex="-1" id={id}>{props.title}</h2>
       <Show when={onClose()}><KitButton look="icon" aria-label={props.closeLabel} onClick={close}><CloseIcon/></KitButton></Show></header>
-    <div class="kit-dialog-body">{props.children}</div>
+    <div {...part("kit-dialog-body", () => props.parts?.body)}>{props.children}</div>
   </dialog>;
 }
 
 /** What has just happened, floating over any page; a reader says it when it is free. */
-export function Toast(props: Look & { title: Slot; tone?: Tone; actions?: Slot; closeLabel: string; onClose: () => void; children?: Slot }) {
-  return <div class={"kit-toast " + (props.class ?? "")} style={props.style} role="status"><span class="kit-dot" data-tone={props.tone ?? "flat"}/>
-    <div><strong>{props.title}</strong><Show when={props.children}><p>{props.children}</p></Show></div>
-    {props.actions}<KitButton look="icon" aria-label={props.closeLabel} onClick={props.onClose}><CloseIcon/></KitButton></div>;
+export function Toast(props: Omit<Part<HTMLDivElement>, "title" | "onClose"> & { title: Slot; tone?: Tone; actions?: Slot; closeLabel: string; onClose: () => void; parts?: { content?: Part<HTMLDivElement>; close?: JSX.ButtonHTMLAttributes<HTMLButtonElement> } }) {
+  const [o, attrs] = splitProps(props, ["title", "tone", "actions", "closeLabel", "onClose", "children", "parts"]);
+  return <div role="status" {...part("kit-toast", () => attrs)}><span class="kit-dot" data-tone={o.tone ?? "flat"}/>
+    <div {...o.parts?.content}><strong>{o.title}</strong><Show when={o.children}><p>{o.children}</p></Show></div>
+    {o.actions}<KitButton look="icon" {...o.parts?.close} aria-label={o.closeLabel} onClick={o.onClose}><CloseIcon/></KitButton></div>;
 }
 
 /** Label + control + hint. The control is a slot, so any input, select or custom widget fits.
  * `for`: the control has this id, so its name is the label alone (use it when a button sits inside).
  * `bare`: the label stays for screen readers only. */
-export function Field(props: Look & { label: Slot; hint?: Slot; tone?: Tone; icon?: Slot; suffix?: Slot; bare?: boolean; for?: string; children: Slot }) {
-  return <Dynamic component={props.for ? "div" : "label"} class={"kit-field " + (props.class ?? "")} style={props.style} data-bare={props.bare || undefined}>
-    <Dynamic component={props.for ? "label" : "span"} for={props.for} class="kit-field-label">{props.label}</Dynamic>
-    <span class="kit-field-box"><Show when={props.icon}><span class="kit-field-icon" aria-hidden="true">{props.icon}</span></Show>
-      {props.children}<Show when={props.suffix}><span class="kit-field-suffix">{props.suffix}</span></Show></span>
-    <Show when={props.hint}><span class="kit-field-hint" data-tone={props.tone}>{props.hint}</span></Show>
+export function Field(props: Omit<Part<HTMLElement>, "for"> & { label: Slot; hint?: Slot; tone?: Tone; icon?: Slot; suffix?: Slot; bare?: boolean; for?: string; parts?: { label?: Part<HTMLElement>; box?: Part<HTMLSpanElement>; hint?: Part<HTMLSpanElement> } }) {
+  const [o, attrs] = splitProps(props, ["label", "hint", "tone", "icon", "suffix", "bare", "for", "children", "parts", "ref"]);
+  return <Dynamic component={o.for ? "div" : "label"} {...part("kit-field", () => attrs)} ref={(element: HTMLElement) => { if (typeof o.ref === "function") o.ref(element); }} data-bare={o.bare || undefined}>
+    <Dynamic component={o.for ? "label" : "span"} {...part("kit-field-label", () => o.parts?.label)} for={o.for}>{o.label}</Dynamic>
+    <span {...part("kit-field-box", () => o.parts?.box)}><Show when={o.icon}><span class="kit-field-icon" aria-hidden="true">{o.icon}</span></Show>
+      {o.children}<Show when={o.suffix}><span class="kit-field-suffix">{o.suffix}</span></Show></span>
+    <Show when={o.hint}><span {...part("kit-field-hint", () => o.parts?.hint)} data-tone={o.tone}>{o.hint}</span></Show>
   </Dynamic>;
 }
 
 export type Segment<T extends string> = { value: T; label: Slot; tone?: "up" | "down"; disabled?: boolean };
 /** One choice out of a few. pills: separate buttons, track: one rail with a moving fill. */
-export function Segments<T extends string>(props: Look & {
+export function Segments<T extends string>(props: Omit<Part<HTMLDivElement>, "onChange" | "children"> & {
   label: string; options: readonly Segment<T>[]; value: T; onChange: (value: T) => void;
   look?: "pills" | "track"; fill?: boolean; disabled?: boolean;
-  /** Equal columns, for more options than one row holds. */
   columns?: number;
+  optionProps?: (option: Segment<T>) => Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick" | "disabled">;
 }) {
-  return <div class={"kit-segments " + (props.class ?? "")} style={{ ...props.style, ...(props.columns ? { "--columns": props.columns } : {}) }} role="group" aria-label={props.label}
-    data-look={props.look ?? "pills"} data-fill={props.fill || undefined} data-columns={props.columns}>
-    <For each={props.options}>{option => <button type="button" data-tone={option.tone} aria-pressed={props.value === option.value}
-      disabled={props.disabled || option.disabled} onClick={() => props.onChange(option.value)}>{option.label}</button>}</For>
+  const [o, attrs] = splitProps(props, ["label", "options", "value", "onChange", "look", "fill", "disabled", "columns", "style", "optionProps"]);
+  return <div {...part("kit-segments", () => attrs)} style={o.columns ? styleWith(o.style, "--columns", String(o.columns)) : o.style} role="group" aria-label={o.label}
+    data-look={o.look ?? "pills"} data-fill={o.fill || undefined} data-columns={o.columns}>
+    <For each={o.options}>{option => <button type="button" {...o.optionProps?.(option)} data-tone={option.tone} aria-pressed={o.value === option.value}
+      disabled={o.disabled || option.disabled} onClick={() => o.onChange(option.value)}>{option.label}</button>}</For>
   </div>;
 }
 
 /** A number picked by dragging. `text` says the value in words when a bare number is not enough. */
-export function Slider(props: Look & { label: string; value: number; min: number; max: number; step?: number; text?: string; onInput: (value: number) => void }) {
-  const at = () => (props.value - props.min) / (props.max - props.min) * 100 + "%";
-  return <label class={"kit-slider " + (props.class ?? "")} style={props.style}><span>{props.label}</span><output>{props.text ?? props.value}</output>
-    <input type="range" aria-label={props.label} min={props.min} max={props.max} step={props.step ?? 1} value={props.value} aria-valuetext={props.text} style={{ "--at": at() }}
-      onInput={event => props.onInput(event.currentTarget.valueAsNumber)}/></label>;
+export function Slider(props: Omit<Part<HTMLLabelElement>, "onInput" | "children"> & {
+  label: string; value: number; min: number; max: number; step?: number; text?: string; onInput: (value: number) => void;
+  inputProps?: Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "min" | "max" | "step" | "onInput">;
+  labelProps?: Part<HTMLSpanElement>; outputProps?: JSX.OutputHTMLAttributes<HTMLOutputElement>;
+}) {
+  const [o, attrs] = splitProps(props, ["label", "value", "min", "max", "step", "text", "onInput", "inputProps", "labelProps", "outputProps"]);
+  const at = () => (o.max > o.min ? (o.value - o.min) / (o.max - o.min) * 100 : 0) + "%";
+  return <label {...part("kit-slider", () => attrs)}><span {...o.labelProps}>{o.label}</span><output {...o.outputProps}>{o.text ?? o.value}</output>
+    <input {...o.inputProps} type="range" aria-label={o.inputProps?.["aria-label"] ?? o.label} min={o.min} max={o.max} step={o.step ?? 1}
+      value={o.value} aria-valuetext={o.text} style={styleWith(o.inputProps?.style, "--at", at())}
+      onInput={event => o.onInput(event.currentTarget.valueAsNumber)}/></label>;
 }
 
 /** What just happened or what is wrong. down is announced at once, the rest politely. */
-export function Message(props: Look & { tone?: Tone; children: Slot }) {
-  return <p class={"kit-message " + (props.class ?? "")} style={props.style} data-tone={props.tone ?? "flat"} role={props.tone === "down" ? "alert" : "status"}>{props.children}</p>;
+export function Message(props: Part<HTMLParagraphElement> & { tone?: Tone }) {
+  const [o, attrs] = splitProps(props, ["tone"]);
+  return <p role={o.tone === "down" ? "alert" : "status"} {...part("kit-message", () => attrs)} data-tone={o.tone ?? "flat"}/>;
 }
 
 /** Dotted bar with a passing light while something is read. */
-export function Wait(props: Look & { label?: string }) {
-  return <Show when={props.label} fallback={<div class={"kit-wait " + (props.class ?? "")} style={props.style} aria-hidden="true"/>}>
-    <div class="kit-waiting" role="status"><div class="kit-wait" aria-hidden="true"/><span>{props.label}</span></div>
+export function Wait(props: Part<HTMLDivElement> & { label?: string }) {
+  const [o, attrs] = splitProps(props, ["label", "children"]);
+  return <Show when={o.label} fallback={<div aria-hidden="true" {...part("kit-wait", () => attrs)} />}>
+    <div role="status" {...part("kit-waiting", () => attrs)}><div class="kit-wait" aria-hidden="true"/><span>{o.label}</span></div>
   </Show>;
 }
 
-export function Stat(props: Look & { label: Slot; value: Slot; unit?: Slot; detail?: Slot; tone?: Tone; size?: "s" | "m" | "l" }) {
-  return <div class={"kit-stat " + (props.class ?? "")} style={props.style} data-size={props.size ?? "m"}>
-    <span class="kit-stat-label">{props.label}</span>
-    <strong class="kit-stat-value" data-tone={props.tone}>{props.value}<Show when={props.unit}><small>{props.unit}</small></Show></strong>
-    <Show when={props.detail}><small class="kit-stat-detail">{props.detail}</small></Show>
+export function Stat(props: Omit<Part<HTMLDivElement>, "children"> & { label: Slot; value: Slot; unit?: Slot; detail?: Slot; tone?: Tone; size?: "s" | "m" | "l"; parts?: { label?: Part<HTMLSpanElement>; value?: Part<HTMLElement>; detail?: Part<HTMLElement> } }) {
+  const [o, attrs] = splitProps(props, ["label", "value", "unit", "detail", "tone", "size", "parts"]);
+  return <div {...part("kit-stat", () => attrs)} data-size={o.size ?? "m"}>
+    <span {...part("kit-stat-label", () => o.parts?.label)}>{o.label}</span>
+    <strong {...part("kit-stat-value", () => o.parts?.value)} data-tone={o.tone}>{o.value}<Show when={o.unit}><small>{o.unit}</small></Show></strong>
+    <Show when={o.detail}><small {...part("kit-stat-detail", () => o.parts?.detail)}>{o.detail}</small></Show>
   </div>;
 }
 
-export function Badge(props: Look & { tone?: Tone | "accent"; children: Slot }) {
-  return <span class={"kit-badge " + (props.class ?? "")} style={props.style} data-tone={props.tone ?? "flat"}>{props.children}</span>;
+export function Badge(props: Part<HTMLSpanElement> & { tone?: Tone | "accent" }) {
+  const [o, attrs] = splitProps(props, ["tone"]);
+  return <span {...part("kit-badge", () => attrs)} data-tone={o.tone ?? "flat"}/>;
 }
 
-export function StatusDot(props: { status: "online" | "busy" | "offline" }) {
-  return <span class="kit-dot" data-status={props.status} aria-hidden="true"/>;
+export function StatusDot(props: Part<HTMLSpanElement> & { status: "online" | "busy" | "offline" }) {
+  const [o, attrs] = splitProps(props, ["status"]);
+  return <span aria-hidden="true" {...part("kit-dot", () => attrs)} data-status={o.status}/>;
 }
 
 /** Dotted strip with a light sweep while `busy`. */
-export function DotStrip(props: Look & { busy?: boolean }) {
-  return <div class={"kit-dots " + (props.class ?? "")} style={props.style} data-busy={props.busy || undefined} aria-hidden="true"/>;
+export function DotStrip(props: Omit<Part<HTMLDivElement>, "children"> & { busy?: boolean }) {
+  const [o, attrs] = splitProps(props, ["busy"]);
+  return <div aria-hidden="true" {...part("kit-dots", () => attrs)} data-busy={o.busy || undefined}/>;
 }
 
 /** LED-style meter: a strip of dots lit up to `value` (0..100). `split` lights the rest in the
  * second colour (buyers / sellers), `at` marks one point on the scale (price in its day range). */
-export function DotMeter(props: Look & { value: number; label: string; split?: boolean; at?: boolean }) {
-  // Whole percents: a border moving by a fraction of a dot makes the dots blink. No value yet: grey dots, same place.
-  const empty = () => !Number.isFinite(props.value);
-  const value = () => empty() ? 50 : Math.round(Math.min(100, Math.max(0, props.value)));
-  return <div class={"kit-meter " + (props.class ?? "")} role="meter" aria-label={props.label} aria-valuemin={0} aria-valuemax={100}
-    aria-valuenow={empty() ? undefined : value()} data-empty={empty() || undefined} data-split={props.split || undefined} data-at={props.at || undefined} style={{ ...props.style, "--at": value() + "%" }}/>;
+export function DotMeter(props: Omit<Part<HTMLDivElement>, "children"> & { value: number; label: string; split?: boolean; at?: boolean }) {
+  // Whole percents: a border moving by a fraction of a dot makes the dots blink.
+  const [o, attrs] = splitProps(props, ["value", "label", "split", "at", "style"]);
+  const empty = () => !Number.isFinite(o.value);
+  const value = () => empty() ? 50 : Math.round(Math.min(100, Math.max(0, o.value)));
+  return <div {...part("kit-meter", () => attrs)} role="meter" aria-label={o.label} aria-valuemin={0} aria-valuemax={100}
+    aria-valuenow={empty() ? undefined : value()} data-empty={empty() || undefined} data-split={o.split || undefined} data-at={o.at || undefined} style={styleWith(o.style, "--at", value() + "%")}/>;
 }
 
-export function Empty(props: { title: Slot; children?: Slot }) {
-  return <div class="kit-empty"><strong>{props.title}</strong>{props.children}</div>;
+export function Empty(props: Omit<Part<HTMLDivElement>, "title"> & { title: Slot }) {
+  const [o, attrs] = splitProps(props, ["title", "children"]);
+  return <div {...part("kit-empty", () => attrs)}><strong>{o.title}</strong>{o.children}</div>;
 }
 
 type ButtonLook = {
@@ -228,17 +276,17 @@ type ButtonLook = {
   look?: "solid" | "soft" | "quiet" | "icon" | "chip" | "tile" | "text"; tone?: "up" | "down";
 };
 export function KitButton(props: JSX.ButtonHTMLAttributes<HTMLButtonElement> & ButtonLook & { busy?: boolean }) {
-  const [own, rest] = splitProps(props, ["look", "tone", "class", "busy"]);
-  return <button type="button" {...rest} class={"kit-button " + (own.class ?? "")} data-look={own.look ?? "soft"} data-tone={own.tone} aria-busy={own.busy || undefined}/>;
+  const [own, rest] = splitProps(props, ["look", "tone", "class", "classList", "busy", "aria-busy"]);
+  return <button type="button" {...rest} class={"kit-button " + (own.class ?? "")} data-look={own.look ?? "soft"} data-tone={own.tone} aria-busy={own.busy || own["aria-busy"]} classList={own.classList}/>;
 }
 /** The same looks for a link; `arrow` marks the way to another page. */
 export function KitLink(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement> & ButtonLook & { arrow?: boolean }) {
-  const [own, rest] = splitProps(props, ["look", "tone", "class", "arrow", "children"]);
-  return <a {...rest} class={"kit-button " + (own.class ?? "")} data-look={own.look ?? "text"} data-tone={own.tone}>{own.children}<Show when={own.arrow}><span aria-hidden="true">→</span></Show></a>;
+  const [own, rest] = splitProps(props, ["look", "tone", "class", "classList", "arrow", "children"]);
+  return <a {...rest} class={"kit-button " + (own.class ?? "")} classList={own.classList} data-look={own.look ?? "text"} data-tone={own.tone}>{own.children}<Show when={own.arrow}><span aria-hidden="true">→</span></Show></a>;
 }
 
-const icon = (d: string) => () => <svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor"
-  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d}/></svg>;
+const icon = (d: string) => (attrs: JSX.SvgSVGAttributes<SVGSVGElement>) => <svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor"
+  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {...attrs}><path d={d}/></svg>;
 export const ChevronIcon = icon("M4 6.2L8 10l4-3.8");
 export const CloseIcon = icon("M3.5 3.5l9 9m0-9l-9 9");
 export const SendIcon = icon("M8 13V3M3.8 7.2L8 3l4.2 4.2");
@@ -257,3 +305,8 @@ export { Avatar, Coin } from "./Coin";
 export { drawn as coinMarks } from "./coins";
 export { LineChart, type ChartPoint } from "./LineChart";
 export { RingDial, type Share } from "./RingDial";
+
+export { FormField, TextField, TextAreaField, SelectField, type FieldParts, type TextFieldProps, type TextAreaFieldProps, type SelectFieldProps } from "./TextField";
+
+export { Notifications, type NotificationsProps, type Notice } from "./Notifications";
+export * from "./interactive";

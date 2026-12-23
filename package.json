@@ -4,21 +4,39 @@
   "description": "Reusable SolidJS blocks with slots and CSS variables: cards, tables, rows, fields, segments, meters, charts",
   "type": "module",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/adsqx/solid-kit.git" },
-  "sideEffects": ["**/*.css"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adsqx/solid-kit.git"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
-    ".": { "types": "./src/index.tsx", "solid": "./src/index.tsx", "default": "./src/index.tsx" },
+    ".": {
+      "types": "./src/index.tsx",
+      "solid": "./src/index.tsx",
+      "default": "./src/index.tsx"
+    },
     "./tokens.css": "./src/tokens.css",
     "./coins/*": "./coins/*",
     "./package.json": "./package.json"
   },
-  "files": ["src", "coins", "README.md", "LICENSE"],
+  "files": [
+    "src",
+    "coins",
+    "README.md",
+    "LICENSE",
+    "CUSTOMIZATION.md"
+  ],
   "scripts": {
     "demo": "vite demo",
     "typecheck": "tsc --noEmit",
     "test": "tsc --noEmit && node --experimental-strip-types --test test/*.test.mjs && vite build demo"
   },
-  "peerDependencies": { "solid-js": "^1.9.0", "@adsq/solid-signal-store": "^0.2.0" },
+  "peerDependencies": {
+    "solid-js": "^1.9.0",
+    "@adsq/solid-signal-store": "^0.2.0"
+  },
   "devDependencies": {
     "@adsq/solid-signal-store": "git+https://github.com/adsqx/solid-signal-store.git#9df3bd5",
     "solid-js": "1.9.21",

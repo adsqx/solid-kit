@@ -247,3 +247,5 @@ a.kit-button {text-decoration:none;}
 .kit-facts {display:grid;margin:0;font-size:.82rem;font-variant-numeric:tabular-nums;}
 .kit-facts > div {display:flex;justify-content:space-between;gap:.8rem;padding:.42rem 0;border-top:1px solid var(--border);}
 .kit-facts dt {color:var(--muted);} .kit-facts dd {margin:0;color:var(--ink);font-weight:600;text-align:right;}
+.kit-notification-trigger {position:relative;}
+.kit-notification-count {position:absolute;inset:auto -.32rem 68% auto;pointer-events:none;min-width:1.13rem;min-height:1.13rem;padding:0 .24rem;justify-content:center;line-height:1.1;background:var(--kit-notification-fill,var(--accent));color:var(--kit-notification-ink,var(--sheet));}
