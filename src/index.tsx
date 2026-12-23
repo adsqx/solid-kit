@@ -30,3 +30,5 @@ export { drawn as coinMarks } from "./coins";
 export { LineChart, type ChartPoint } from "./LineChart";
 export { BarChart, Sparkline, type Bar } from "./bars";
 export { RingDial, type Share } from "./RingDial";
+export { RankedTable, type RankedTableProps } from "./ranked";
+export { sortRows } from "./sort";

@@ -1,19 +1,37 @@
 # Solid Kit
 
-A complete set of SolidJS blocks for apps, dashboards and chats. It covers what shadcn/ui covers and needs only Solid:
-no Radix, no Tailwind, no icon package. Slots for the content, CSS variables for the look, plain elements underneath.
+Typed building blocks for dashboards and chat. The root entry targets Solid. [React 19](adapters/react/README.md) and [Angular 20.3](adapters/angular/README.md) have separate entry points, optional peers, and a shared set of styles, formatters and sorting rules. The adapter guides list differences in behavior. Git installation compiles the Angular entry, so allow prepare scripts even in a Solid-only app.
 
 ![The demo page](docs/dark.png)
 
-- **Light.** You load what you name: a `Card` is 5 kB of script, a `Select` 10 kB, all of it 39 kB and 12 kB of styles (gzip, without Solid).
+- **Earlier Solid size measurements.** In the original fixture, a `Card` is 5 kB of script, a `Select` 10 kB, all of it 39 kB and 12 kB of styles (gzip, without Solid).
   A page with 23 common blocks weighs 36 kB with its framework, the same page 85 kB with SolidUI and 194 kB with shadcn/ui.
-- **Fast.** A slot is built once, a change of one number moves one text node, long lists and tables mount what is in view.
+- **Solid rendering.** A slot is built once, a change of one number moves one text node, long lists and tables mount what is in view.
   [Measured block by block](bench/elements/RESULTS.md): built in half the time shadcn/ui needs, opened in a third. The page also says where the kit loses.
 - **One set of parts.** The bell opens a `Popover` with a `Card` with `Row`s. A chat bubble is a `Card`. A date field is a `Field`, a `Popover` and a `Calendar`.
 - **Yours.** Every block takes your class, style, `ref`, handlers and `data-*`; inner elements take them through `parts`. Four looks are ready, a new one is a handful of variables.
 - **Any state.** Blocks take values and functions: signals, `createStore`, [Solid Signal Store](https://github.com/adsqx/solid-signal-store) or a query library. None is required.
 
-## Install
+## Live ranking in Solid
+
+Use `RankedTable` for frequent reordering of fully mounted rows. Give every record a unique, stable key. The row callback and optional fallback each return one stable `tr`. Read the accessor inside the row to receive replacements under the same key. For fragments use `Table` with `Each`. For long, partially visible lists choose windowing.
+
+```tsx
+import { RankedTable, sortRows } from "@adsq/solid-kit";
+
+type Quote = { symbol: string; price: number };
+export function Prices(props: { quotes: readonly Quote[] }) {
+  return <RankedTable label="Quotes" by={q => q.symbol}
+    of={sortRows(props.quotes, q => q.price, true)}
+    head={<tr><th>Market</th><th>Price</th></tr>}>
+    {q => <tr><td>{q().symbol}</td><td>{q().price}</td></tr>}
+  </RankedTable>;
+}
+```
+
+[Measured on 32 live updates](bench/dashboards/RANK.md), the ranked path moved 1,280 rows versus 1,968 with the previous Solid strategy. Timings depend on the machine. To reproduce, run `npm ci`, `npm --prefix bench/dashboards ci`, then `npx playwright install chromium` or set `CHROMIUM_PATH`. Use `npm run bench:rank` for CDP measurements or `npm run bench:browser` to try the dashboards interactively. The React/shadcn fixture is an external comparison. The React Kit has its own `npm run bench:react` and `npm run bench:react:browser`, and Angular Kit has `npm run bench:angular`.
+
+## Install for Solid
 
 ```sh
 npm install 'git+https://github.com/adsqx/solid-kit.git' solid-js
@@ -39,7 +57,7 @@ export const Balance = () => <Card eyebrow="Account" title="Balance" actions={<B
 | Over the page | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `Toaster` with `toast()`, `Notifications` |
 | Actions | `KitButton`, `KitLink`, `ButtonGroup`, `Toggle`, `ToggleGroup`, `ActionMenu`, `SubMenu`, `ContextMenu`, `Menubar`, `Command`, `CommandDialog` |
 | Forms | `TextField`, `TextAreaField`, `SelectField`, `Select`, `Combobox`, `DatePicker`, `Calendar`, `Checkbox`, `Switch`, `RadioGroup`, `Segments`, `Slider`, `CodeField`, `InputGroup`, `Field`, `FormField`, `Questionnaire` |
-| Data | `DataTable`, `VirtualList`, `Table`, `Rows`, `Row`, `Facts`, `Fact`, `Stat`, `Each`, `Pagination` |
+| Data | `RankedTable`, `DataTable`, `VirtualList`, `Table`, `Rows`, `Row`, `Facts`, `Fact`, `Stat`, `Each`, `Pagination` |
 | Charts | `LineChart`, `BarChart`, `Sparkline`, `RingDial`, `DotMeter`, `DotStrip` |
 | Chat | `ChatLog`, `Bubble`, `ChatInput`, `Trace`, `TraceStep`, `CodeBlock`, `Attachment` |
 | Ways around | `Sidebar`, `NavMenu`, `NavItem`, `NavGroup`, `Tabs`, `Breadcrumb` |

@@ -135,7 +135,7 @@ await onEveryScreen("edges.html", async (page, profile) => {
   await check("a finger that rests opens the menu, and lifting it presses nothing", async () => {
     const touch = type => page.locator("#long").evaluate((element, type) => { const box = element.getBoundingClientRect(); element.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: "touch", isPrimary: true, clientX: box.left + 5, clientY: box.top + 5 })); }, type);
     await touch("pointerdown"); await page.getByRole("menuitem", { name: "Copy it" }).waitFor();
-    await touch("pointerup"); await page.locator("#long").evaluate(element => element.click());
+    await touch("pointerup"); await pause(90); await page.locator("#long").evaluate(element => element.click());
     assert.deepEqual(await said(), []);
     await pause(80); await press("Escape"); await page.locator("#long").evaluate(element => element.click());
     assert.deepEqual(await said(), ["click under"]);

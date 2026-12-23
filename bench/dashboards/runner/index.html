@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live ranks · Kit performance lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1220px;padding:clamp(16px,4vw,48px);background:#101715;color:#ecf6ed;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small{color:#a7e8ba;font-weight:650;letter-spacing:.13em}h1{font-size:clamp(32px,5vw,60px);letter-spacing:-.05em;line-height:1.04;margin:12px 0}
+p,th{color:#adc3b8}button,select{background:#1b2923;color:inherit;border:1px solid #405249;font:inherit;border-radius:10px;padding:.65rem 1rem}
+button{color:#132318;background:#a7e8ba;cursor:pointer;font-weight:650}button:disabled{opacity:.55}
+.results{overflow:auto;background:#18231e;border:1px solid #304537;border-radius:14px;margin:18px 0}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;font-size:14px;padding:12px 18px;font-weight:500}th:first-child,td:first-child{text-align:left}td{border-top:1px solid #304537}output{color:#aff2c4}iframe{display:block;width:100%;height:62vh;border:0;border-radius:12px;margin:12px 0;background:#1b2923}a{color:inherit}
+</style>
+<main>
+<header>
+<div><small>KIT / PERFORMANCE LAB</small><h1>Live ranks</h1></div>
+<div class="controls"><select id="arm" aria-label="Dashboard"></select><button id="run">Run 32 updates</button></div>
+</header>
+<p>240 accounts · 40 changing values · 32 updates. Keep the tab visible and let the replay manage focus.</p>
+<output id="status" role="status">Ready</output>
+<div class="results"><table><thead><tr><th>Dashboard</th><th>Rows moved</th><th>Frame p95</th><th>Focus losses</th><th>Blur events</th></tr></thead><tbody></tbody></table></div>
+<iframe title="Production dashboard"></iframe>
+<p>The browser checks order, values and identity after every frame. This diagnostic includes inspection time. Run <code>npm run rank</code> for isolated, rotated CDP timings.</p>
+</main>
+<script type="module" src="./replay.js"></script>
+</html>

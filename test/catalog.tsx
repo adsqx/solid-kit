@@ -66,6 +66,7 @@ export const catalog: Record<string, (own: Own, s: SlotMaker) => JSX.Element> = 
   Prose: (own, s) => <k.Prose {...own}>{s("children")}</k.Prose>,
   Split: (own, s) => <k.Split {...own} label="Split" first={s("first")} second={s("second")}/>,
   Carousel: (own, s) => <k.Carousel {...own} label="Carousel">{s("children")}</k.Carousel>,
+  RankedTable: (own, s) => <k.RankedTable {...own} of={two.slice(0, 1)} by={item => item.value} label="Ranked" head={<tr><th>{s("head")}</th></tr>}>{item => <tr><td>{item().label}{s("children")}</td></tr>}</k.RankedTable>,
   Table: (own, s) => <k.Table {...own} label="Table" head={<tr><th>{s("head")}</th></tr>}><tr><td>{s("children")}</td></tr></k.Table>,
   Rows: (own, s) => <k.Rows {...own}><k.Row title={s("children")}/></k.Rows>,
   Row: (own, s) => <ul><k.Row {...own} lead={s("lead")} title={s("title")} note={s("note")} value={s("value")} detail={s("detail")} actions={s("actions")}/></ul>,

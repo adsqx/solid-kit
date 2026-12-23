@@ -3,16 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build --config vite.solid.mjs && vite build --config vite.baseline.mjs && vite build --config vite.react.mjs && vite build --config vite.svelte.mjs && vite build --config vite.solidui.mjs",
+    "build": "vite build --config vite.solid.mjs && vite build --config vite.baseline.mjs && vite build --config vite.react.mjs && vite build --config vite.svelte.mjs && vite build --config vite.solidui.mjs && vite build --config vite.solid.mjs --mode reference && node runner/build.mjs",
     "test": "node verify.mjs",
     "dev:solid": "vite --config vite.solid.mjs",
     "dev:react": "vite --config vite.react.mjs",
     "dev:svelte": "vite --config vite.svelte.mjs",
     "dev:solidui": "vite --config vite.solidui.mjs",
-    "test:graph": "node graph-check.mjs"
+    "test:graph": "node graph-check.mjs",
+    "rank:browser": "npm run build && vite preview --outDir dist --host 127.0.0.1",
+    "rank": "npm run build && ARMS=solid-for,solid,svelte,react,solidui BLOCKS=10 REQUIRE_FOCUS=1 FOCUS_IDS=85 RESULT=results/rank-local.json node profile-ranks.mjs && node report-ranks.mjs results/rank-local.json"
   },
   "dependencies": {
-    "@adsq/solid-signal-store": "0.2.1",
+    "@adsq/solid-signal-store": "git+https://github.com/adsqx/solid-signal-store.git#81e45e536228ab5a275d916ec695466c9431decf",
     "@base-ui/react": "1.6.0",
     "@kobalte/core": "0.13.11",
     "class-variance-authority": "0.7.1",
@@ -39,6 +41,7 @@
     "tailwindcss-animate": "1.0.7",
     "tailwindcss-v3": "npm:tailwindcss@3.4.17",
     "vite": "7.3.8",
-    "vite-plugin-solid": "2.11.17"
+    "vite-plugin-solid": "2.11.17",
+    "@adsq/jsnq": "git+https://github.com/adsqx/jsnq.git#304ed864b2b745facb0048cce5aa944b21adeeea"
   }
 }
