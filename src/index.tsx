@@ -1,7 +1,7 @@
 // Reusable building blocks. Each one is a plain element with slots (props that take JSX) and CSS
 // variables for its look, so a card in a popover, a chat bubble or an analytics tile share one
 // implementation and differ only by data-tone and a few variables (kit.css documents them).
-import { For, Show, createMemo, createUniqueId, onCleanup, onMount, splitProps, type JSX } from "solid-js";
+import { For, Show, children, createMemo, createUniqueId, onCleanup, onMount, splitProps, type JSX } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import "./kit.css";
 
@@ -22,14 +22,17 @@ export type CardProps = Look & {
 };
 
 export function CardHeader(props: Pick<CardProps, "eyebrow" | "title" | "hint" | "actions" | "level"> & { id?: string }) {
-  return <Show when={props.title || props.eyebrow || props.actions}>
-    <header class="kit-card-head">
+  // A slot is a getter: read once here, or its elements would be built for every read.
+  const hint = children(() => props.hint), actions = children(() => props.actions);
+  const filled = (slot: typeof hint) => slot.toArray().some(part => part || part === 0) || undefined;
+  return <Show when={props.title || props.eyebrow || filled(actions)}>
+    <header class="kit-card-head" data-hint={filled(hint)} data-actions={filled(actions)}>
       <div>
         <Show when={props.eyebrow}><span class="kit-eyebrow">{props.eyebrow}</span></Show>
         <Show when={props.title}><Dynamic component={`h${props.level ?? 3}`} id={props.id} class="kit-title">{props.title}</Dynamic></Show>
-        <Show when={props.hint}><p class="kit-hint">{props.hint}</p></Show>
+        <Show when={filled(hint)}><p class="kit-hint">{hint()}</p></Show>
       </div>
-      <Show when={props.actions}><div class="kit-actions">{props.actions}</div></Show>
+      <Show when={filled(actions)}><div class="kit-actions">{actions()}</div></Show>
     </header>
   </Show>;
 }
@@ -43,6 +46,16 @@ export function Card(props: CardProps) {
     {props.children}
     <Show when={props.footer}><footer class="kit-card-foot">{props.footer}</footer></Show>
   </Dynamic>;
+}
+
+/** A list whose rows stay: `by` names a row, and the row reads its newest data. <For> over new objects builds every row
+ * again at each price, and then a click that began on the old button is lost and the keyboard loses its place. */
+export function Each<T>(props: { of: readonly T[]; by: (item: T) => string | number; fallback?: Slot; children: (item: () => T) => Slot }) {
+  const items = createMemo(() => new Map(props.of.map(item => [props.by(item), item] as const)));
+  return <For each={[...items().keys()]} fallback={props.fallback}>{key => {
+    let last = items().get(key)!;  // what a row still shows in the moment it goes away
+    return props.children(() => last = items().get(key) ?? last);
+  }}</For>;
 }
 
 /** A card whose body folds under its title (native details: keyboard and find-in-page work). */
@@ -77,9 +90,55 @@ export function Popover(props: Look & {
     onFocusOut={event => { const next = event.relatedTarget as Node | null; if (next && !root.contains(next)) close(false); }}>
     {props.trigger}
     <Show when={open()}>
-      <div class={"kit-popover-panel kit-card " + (props.class ?? "")} style={props.style} data-tone="glass" role="dialog" aria-label={props.label}>{props.children}</div>
+      <PopoverPanel class={props.class} style={props.style} label={props.label}>{props.children}</PopoverPanel>
     </Show>
   </div>;
+}
+
+/** Opened low on the screen, the panel brings itself into view. */
+function PopoverPanel(props: Look & { label: string; children: Slot }) {
+  let panel!: HTMLDivElement;
+  onMount(() => panel.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }));
+  return <div ref={panel} class={"kit-popover-panel kit-card " + (props.class ?? "")} style={props.style} data-tone="glass" role="dialog" aria-label={props.label}>{props.children}</div>;
+}
+
+/** A window over the page, on the native dialog: what is behind it cannot be used, Escape closes it and the focus goes
+ * back to where it came from. Without `onClose` only the program can close it. On a phone it rises from the bottom edge.
+ * `inline`: while the window is closed its content stays in the page. */
+type DialogProps = Look & { open: boolean; title: string; closeLabel: string; onClose?: () => void; inline?: boolean; children: Slot };
+export function Dialog(props: DialogProps) {
+  return <Show when={props.open} fallback={props.inline ? props.children : undefined}><OpenDialog {...props}/></Show>;
+}
+
+function OpenDialog(props: DialogProps) {
+  let dialog!: HTMLDialogElement, title!: HTMLHeadingElement, opener: HTMLElement | null = null;
+  const id = createUniqueId();
+  onMount(() => {
+    opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialog.showModal();
+    title.focus({ preventScroll: true });
+  });
+  onCleanup(() => { if (dialog.open) dialog.close(); });
+  const onClose = createMemo(() => props.onClose);  // read in event handlers: a conditional handler must not start a computation there
+  const close = () => {
+    const leave = onClose();
+    if (!leave) return;
+    dialog.close();
+    leave();
+    queueMicrotask(() => { if (opener?.isConnected) opener.focus({ preventScroll: true }); });
+  };
+  return <dialog ref={dialog} class={"kit-dialog " + (props.class ?? "")} style={props.style} aria-labelledby={id} onCancel={event => { event.preventDefault(); close(); }}>
+    <header class="kit-dialog-head"><h2 ref={title} class="kit-title" tabindex="-1" id={id}>{props.title}</h2>
+      <Show when={onClose()}><KitButton look="icon" aria-label={props.closeLabel} onClick={close}><CloseIcon/></KitButton></Show></header>
+    <div class="kit-dialog-body">{props.children}</div>
+  </dialog>;
+}
+
+/** What has just happened, floating over any page; a reader says it when it is free. */
+export function Toast(props: Look & { title: Slot; tone?: Tone; actions?: Slot; closeLabel: string; onClose: () => void; children?: Slot }) {
+  return <div class={"kit-toast " + (props.class ?? "")} style={props.style} role="status"><span class="kit-dot" data-tone={props.tone ?? "flat"}/>
+    <div><strong>{props.title}</strong><Show when={props.children}><p>{props.children}</p></Show></div>
+    {props.actions}<KitButton look="icon" aria-label={props.closeLabel} onClick={props.onClose}><CloseIcon/></KitButton></div>;
 }
 
 /** Label + control + hint. The control is a slot, so any input, select or custom widget fits.
