@@ -13,6 +13,8 @@ Every element is measured alone, in up to four arms: `kit`, `shadcn` (React), `s
 `--help` lists the flags. All elements in both profiles took 15 minutes with `--runs 5`; the default is 15 runs.
 A failed check is a line with `error`, and every program that reads it ends with 1. Do not run anything else at the same time.
 
+**[RESULTS.md](RESULTS.md)** has the last full run, also where the kit loses.
+
 ## Add an element
 
 Add files to `cases/`; nothing else changes. `<Element>.<arm>.tsx` exports either `default`, a component of `{ row }` with one

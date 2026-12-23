@@ -65,3 +65,27 @@ Disabling the existing decor mask didn't materially improve p95 for tuned Solid 
 These are complete standalone builds at the start of the illustrated suite, not a normalized per-library runtime size. Builds share data/layout goals but not every DOM wrapper or feature. The package's other widgets are tree-shaken and not all part of this fixture. A later slot wiring check in the shared field avoided repeated slot construction; no live table, CSS or timing harness logic changed after build capture.
 
 The [historical PR4 benchmark](https://github.com/adsqx/solid-kit/blob/b09767cafda96ab2f744230cd54f8661e576d565/bench/dashboards/RESULTS.md) and its raw results are preserved separately. Treat synthetic fixtures as reproducible inputs, not evidence about live customers or financial data.
+
+## Version 0.2 of the kit
+
+[200 raw validated observations](results/dashboard-v3.json), 10 rotated blocks, Chromium 159, a Linux server with 4 cores, nothing else running. `main` is the tuned Solid dashboard with version 0.1 of the kit,
+`solid` the same dashboard with 0.2. This is another machine than above: compare the arms with each other, not with the first table.
+
+```text
+profile | arm | cold/warm first rows (ms) | live CPU cold/warm (ms) | p95 frame warm (ms) | live JS warm (ms) | layout warm (ms) | DOM
+desktop | main | 89.9/54.6 | 140.4/125.3 | 16.7 | 26.6 | 47.2 | 1279
+desktop | solid | 72.6/52.9 | 128.5/132.0 | 16.7 | 23.9 | 49.0 | 1279
+desktop | react | 111.4/75.2 | 164.0/166.4 | 16.7 | 48.5 | 49.5 | 1274
+desktop | svelte | 66.1/51.8 | 152.9/140.4 | 16.7 | 43.1 | 47.0 | 1274
+desktop | solidui | 113.1/72.8 | 157.9/151.4 | 16.7 | 31.5 | 53.0 | 1275
+phone | main | 103.7/59.2 | 176.8/170.4 | 16.7 | 28.7 | 50.7 | 1279
+phone | solid | 97.8/60.5 | 171.7/169.3 | 16.7 | 24.6 | 51.1 | 1279
+phone | react | 125.8/90.1 | 204.5/206.9 | 16.7 | 50.7 | 52.6 | 1274
+phone | svelte | 71.8/62.1 | 188.5/183.7 | 16.7 | 47.9 | 51.6 | 1274
+phone | solidui | 126.9/99.2 | 207.5/193.3 | 16.7 | 33.3 | 57.5 | 1275
+```
+
+- Next to React, Svelte and SolidUI the kit's dashboard uses the least processor time while values change, on both screens. Svelte shows its first rows sooner on a cold visit.
+- Between 0.1 and 0.2 a live table is even: 10 to 14 % less script, the same layout, and the total moves both ways within the noise. The rows of this table are plain cells, so the
+  gains of the blocks themselves show in [the element bench](../elements/RESULTS.md), not here.
+- Payload of the page, gzip: kit 14.7 kB of script and 5.8 kB of styles (0.1: 12.9 and 6.8), React 99.8 and 5.4, Svelte 18.3 and 1.2, SolidUI 30.0 and 4.4.

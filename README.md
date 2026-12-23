@@ -5,8 +5,10 @@ no Radix, no Tailwind, no icon package. Slots for the content, CSS variables for
 
 ![The demo page](docs/dark.png)
 
-- **Light.** You load what you name: a `Card` is 5 kB of script, a `Select` 9 kB, all of it 36 kB and 12 kB of styles (gzip, without Solid).
+- **Light.** You load what you name: a `Card` is 5 kB of script, a `Select` 10 kB, all of it 39 kB and 12 kB of styles (gzip, without Solid).
+  A page with 23 common blocks weighs 36 kB with its framework, the same page 85 kB with SolidUI and 194 kB with shadcn/ui.
 - **Fast.** A slot is built once, a change of one number moves one text node, long lists and tables mount what is in view.
+  [Measured block by block](bench/elements/RESULTS.md): built in half the time shadcn/ui needs, opened in a third. The page also says where the kit loses.
 - **One set of parts.** The bell opens a `Popover` with a `Card` with `Row`s. A chat bubble is a `Card`. A date field is a `Field`, a `Popover` and a `Calendar`.
 - **Yours.** Every block takes your class, style, `ref`, handlers and `data-*`; inner elements take them through `parts`. Four looks are ready, a new one is a handful of variables.
 - **Any state.** Blocks take values and functions: signals, `createStore`, [Solid Signal Store](https://github.com/adsqx/solid-signal-store) or a query library. None is required.
