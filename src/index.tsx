@@ -25,7 +25,7 @@ export function CardHeader(props: Pick<CardProps, "eyebrow" | "title" | "hint" |
   // A slot is a getter: read once here, or its elements would be built for every read.
   const hint = children(() => props.hint), actions = children(() => props.actions);
   const filled = (slot: typeof hint) => slot.toArray().some(part => part || part === 0) || undefined;
-  return <Show when={props.title || props.eyebrow || filled(actions)}>
+  return <Show when={props.title || props.eyebrow || filled(actions) || filled(hint)}>
     <header class="kit-card-head" data-hint={filled(hint)} data-actions={filled(actions)}>
       <div>
         <Show when={props.eyebrow}><span class="kit-eyebrow">{props.eyebrow}</span></Show>
@@ -184,7 +184,7 @@ export function Message(props: Look & { tone?: Tone; children: Slot }) {
 /** Dotted bar with a passing light while something is read. */
 export function Wait(props: Look & { label?: string }) {
   return <Show when={props.label} fallback={<div class={"kit-wait " + (props.class ?? "")} style={props.style} aria-hidden="true"/>}>
-    <div class="kit-waiting" role="status"><div class="kit-wait" aria-hidden="true"/><span>{props.label}</span></div>
+    <div class={"kit-waiting " + (props.class ?? "")} style={props.style} role="status"><div class="kit-wait" aria-hidden="true"/><span>{props.label}</span></div>
   </Show>;
 }
 
