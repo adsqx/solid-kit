@@ -1,4 +1,5 @@
-import { createMemo, type JSX } from "solid-js";
+import { createMemo, splitProps, type JSX } from "solid-js";
+import { part, type Part } from "./presentation";
 import { drawn } from "./coins";
 
 const glyphs: Record<string, () => JSX.Element> = {
@@ -12,15 +13,17 @@ const nameOf = (symbol: string) => assetOf(symbol).replace(/^10{2,}(?=\p{L})/u, 
 const letters = (coin: string) => Array.from(coin).slice(0, 2).join("");
 
 /** Round mark of a person or an agent: two letters of the name. Size: --kit-avatar. */
-export function Avatar(props: { name: string; class?: string }) {
-  return <span class={"kit-avatar " + (props.class ?? "")} aria-hidden="true">{props.name.slice(0, 2)}</span>;
+export function Avatar(props: Omit<Part<HTMLSpanElement>, "children"> & { name: string }) {
+  const [o, attrs] = splitProps(props, ["name"]);
+  return <span aria-hidden="true" {...part("kit-avatar", () => attrs)}>{o.name.slice(0, 2)}</span>;
 }
 
 /** Round mark of a pair's coin, or two letters of the name when there is none. Size: --kit-coin.
  * `path`: where the page serves the package's coins folder; each file is read when first seen. */
-export function Coin(props: { symbol: string; class?: string; path?: string }) {
+export function Coin(props: Omit<Part<HTMLSpanElement>, "children"> & { symbol: string; path?: string }) {
   const coin = createMemo(() => nameOf(props.symbol)), picture = () => !glyphs[coin()] && drawn.has(coin());
   // A memo: the symbol may come from a row that is read again at every price.
   const mark = createMemo(() => glyphs[coin()]?.() ?? (picture() ? <img src={`${props.path ?? "/coins/"}${coin()}.svg`} alt="" loading="lazy" decoding="async"/> : letters(coin())));
-  return <span class={"kit-coin " + (props.class ?? "")} data-picture={picture() || undefined} aria-hidden="true">{mark()}</span>;
+  const [, attrs] = splitProps(props, ["symbol", "path"]);
+  return <span aria-hidden="true" {...part("kit-coin", () => attrs)} data-picture={picture() || undefined}>{mark()}</span>;
 }

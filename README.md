@@ -79,3 +79,5 @@ Pass native props (including `ref`, `class`, `style`, `required`, and `onInput`)
 ```
 
 [Dashboard comparison lab](bench/dashboards/README.md): build the same analytics and operations workflows with Solid Kit or React + shadcn/ui, switch skins, and replay the browser checks.
+
+See [native props, part hooks, recipes and limits](CUSTOMIZATION.md) for reuse across themes.

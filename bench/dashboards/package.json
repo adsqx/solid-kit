@@ -3,26 +3,36 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build --config vite.solid.mjs && vite build --config vite.react.mjs",
+    "build": "vite build --config vite.solid.mjs && vite build --config vite.baseline.mjs && vite build --config vite.react.mjs && vite build --config vite.svelte.mjs && vite build --config vite.solidui.mjs",
     "test": "node verify.mjs",
     "dev:solid": "vite --config vite.solid.mjs",
-    "dev:react": "vite --config vite.react.mjs"
+    "dev:react": "vite --config vite.react.mjs",
+    "dev:svelte": "vite --config vite.svelte.mjs",
+    "dev:solidui": "vite --config vite.solidui.mjs",
+    "test:graph": "node graph-check.mjs"
   },
   "dependencies": {
     "@adsq/solid-signal-store": "0.2.1",
+    "@kobalte/core": "0.13.11",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "^0.562.0",
+    "lucide-solid": "0.562.0",
     "radix-ui": "1.9.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "solid-js": "1.9.21",
-    "tailwind-merge": "^3"
+    "svelte": "5.63.0",
+    "tailwind-merge": "^3",
+    "tw-merge-v2": "npm:tailwind-merge@2.6.0"
   },
   "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "6.2.4",
     "@tailwindcss/vite": "^4",
     "playwright": "1.66.0",
     "tailwindcss": "^4",
+    "tailwindcss-animate": "1.0.7",
+    "tailwindcss-v3": "npm:tailwindcss@3.4.17",
     "vite": "7.3.8",
     "vite-plugin-solid": "2.11.17"
   }

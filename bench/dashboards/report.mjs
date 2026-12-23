@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-const r = JSON.parse(await readFile("results/dashboard.json"));
+const r = JSON.parse(await readFile(process.argv[2] || "results/dashboard.json"));
 function q(a, k) {
   a = [...a].sort((a, b) => a - b);
   const f = (a.length - 1) * k,
@@ -7,10 +7,10 @@ function q(a, k) {
   return a[i] + (a[Math.ceil(f)] - a[i]) * (f - i);
 }
 console.log(
-  "profile | arm | cold/warm first rows (ms) | live CPU cold/warm (ms) | p95 frame warm (ms) | DOM",
+  "profile | arm | cold/warm first rows (ms) | live CPU cold/warm (ms) | p95 frame warm (ms) | live JS warm (ms) | layout warm (ms) | DOM",
 );
-for (const profile of ["desktop", "phone"])
-  for (const arm of ["react", "solid"]) {
+for (const profile of new Set(r.observations.map(x => x.profile)))
+  for (const arm of new Set(r.observations.map(x => x.arm))) {
     const rows = r.observations.filter(
         (x) => x.profile === profile && x.arm === arm,
       ),
@@ -30,6 +30,8 @@ for (const profile of ["desktop", "phone"])
           .join("/"),
         ["cold", "warm"].map((c) => metric(c, "taskMs")).join("/"),
         metric("warm", "p95"),
+        metric("warm", "scriptMs"),
+        metric("warm", "layoutMs"),
         rows[0].documentNodes,
       ].join(" | "),
     );

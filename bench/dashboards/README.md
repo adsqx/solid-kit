@@ -1,45 +1,37 @@
 # Dashboard parity lab
 
-Two runnable client applications, **not** a port of a production site. Open either one to explore the region analytics and operations queue, change from the rounded paper design to the compact dark terminal, filter by city, sort by units, open account details and update the live table. All records are deterministic fixtures, not real customers or prices. Neither demo needs credentials or calls a backend.
+Two views, two skins, five independent production builds. Use a 240-account synthetic ledger with region analytics and an operations queue of 180 active accounts. Search, input validation, sort, detail dialog and live updates run locally, without credentials or network data.
 
-## Run
-
-Node 24. Install this lab's isolated lockfile; its peer dependencies do not go into the kit's production package.
+## Reproduce
 
 ```sh
 cd bench/dashboards
 npm ci
-npm run dev:solid  # or: npm run dev:react
-# Production builds + browser verification
 npm run build
 npx playwright install chromium
 npm test
 node report.mjs
+npm run test:graph
 ```
 
-Set `CHROMIUM_PATH` to an already installed Chromium when desired. `BLOCKS=1` makes a smoke run; the default is 4. Each run writes `results/dashboard.json`. The two builds live under `dist/solid` and `dist/react`; the test HTTP server binds to loopback and closes automatically. Do not mix other benchmarks with the measured run.
+Open an independent Vite server with `npm run dev:solid`, `dev:solidui`, `dev:svelte` or `dev:react`. `CHROMIUM_PATH` can select an existing executable. `BLOCKS=1` runs a smoke test; default is ten rotated blocks (five permutations and their reverse). `ARMS=baseline,solid`, `PROFILES=phone` or `RESULT=/tmp/file.json` restrict/protect prior results. Tests serve only the local production files. Do not run other workloads alongside the timing. Original PR4 observations remain in `results/dashboard.json`; report that file explicitly.
 
-## Implementations and tradeoffs
+## Arms
 
-Both use the same 240 records, formulas, localization, two layouts, CSS design parameters, stable IDs and exact interaction sequence. All entries stay mounted: this is **not a virtual-scroll benchmark**. Analytics shows volume by region and the full ledger. Operations replaces that chart with a three-stage queue and the 180 active accounts. Skins alter color, padding, radii and typography without changing component sources.
+- **Solid baseline:** original immutable update model and legacy shared-map Each accessor, including its original per-row render syntax. Uses the same current component theme/markup as the tuned arm to isolate the row model; this is not a byte-for-byte reconstruction of the old CSS or the historical timing environment.
+- **Solid Kit tuned:** Solid 1.9.21, stable record identity, native store signals per value, batch of the same 40 patches and a native `For` over the ordered visible records. When sorting by ID, no value gets read in the list derivation. Selected details and regional totals still react when values change.
+- **React + shadcn:** React 19.3.1, official shadcn New York recipe files unchanged ([upstream b37b8de](https://github.com/shadcn-ui/ui/tree/b37b8de86abf8da35698ac8a0249118959330ed6/apps/v4/registry/new-york-v4/ui)), native app state, memoized keyed rows and stable callbacks, Radix 1.9.1 + Tailwind 4. The registry sources are copied, not a fictional shadcn runtime.
+- **Svelte:** Svelte 5.63.0, idiomatic `$state` deep value patches, `$derived` membership and totals, keyed `each` and native dialog. It is a Svelte reference app, not shadcn-svelte or a CSS port of Kit.
+- **SolidUI:** Solid 1.9.21, identical `createLedger` to tuned Kit, official button/card/dialog/table/text-field Solid 1 recipes, unmodified except artifact line ending, from [the pinned official legacy registry](https://github.com/stefan-karger/solid-ui/tree/5294225363635afdd4663c1e376263997421e6d8/apps/docs/public/registry/ui). Uses the registry served for [`solidui-cli@0.7.2`](https://www.solid-ui.com/docs/migration), Kobalte 0.13.11 and Tailwind 3.4.17; this does not benchmark the current Solid 2 + UI SDK edition. Minified app utilities provide the import aliases and skin tokens, not replacements for the recipes.
 
-* React: five unmodified shadcn/ui New York registry files (Button, Card, Dialog, Input, Table), with real Radix, CVA, Tailwind and cn. Upstream: [shadcn-ui/ui at b37b8de](https://github.com/shadcn-ui/ui/tree/b37b8de86abf8da35698ac8a0249118959330ed6/apps/v4/registry/new-york-v4/ui). Aliases implement the registry's import paths. MIT notice accompanies the source. Components are copied source, not a fictional shadcn runtime. Rows use `React.memo` with stable callbacks and preserve references for unchanged objects.
-* Solid: the repository's actual TSX exports, styled through slots, wrapper classes, tokens and documented normal DOM. `Each` uses stable record ids and row getters even across immutable changes; the caller preserves unchanged object references in both apps. The same 40 out of 240 values change per tick. The Solid implementation is not assumed to be the optimum for every update model: a stable Solid store with per-cell signals could have a different cost and was not tested here.
-* The new `TextField` forwards native input props and ref, while managing a stable label, optional hint and validation error. Assistive technology gets the active error and any caller-supplied description references, without manually concatenating ids or broadcasting every keystroke. Existing `Field` is unchanged and remains the better choice for custom controls.
+`npm ci` resolves the same lockfile and doesn't extend the Kit's own runtime dependencies. CSS skins (key color, spacing, radius, typography) and workload match, not DOM semantics or every visual detail. Native dialogs and Kobalte/Radix use distinct trees, focus helpers, motion and overlays; raw size and rendering numbers express the particular compositions and include these implementation differences.
 
-## Scope of verification
+## Timing, evidence and limits
 
-Cold means a fresh browser context **within** a running Chromium process (not a fresh OS, network or browser); warm revisits reuse its HTTP asset cache. Alternate React-first and Solid-first order by block. The start marker waits for table DOM then two animation frames, not actual GPU presentation. 32 updates are replayed at animation-frame boundaries; renderer main-thread task, script, layout and style are CDP cumulative time deltas, not whole-device CPU percentages. p95 is computed per replay; the report shows medians across blocks. Raw samples are included; do not infer significance from small differences on a shared machine.
+Cold means fresh browser context **within** the same running Chromium process. Warm revisits reuse its app asset cache. Start marker means rendered-table DOM + two animation frames, not GPU-presented first pixel. Each replay with the table mounted applies exactly 32 ticks of the same 40 value changes per tick. Main-task time includes scripting/laying out/styling/painting in Chromium's renderer; it is not CPU percentage, worker/compositor utilization, or whole-device wall time. Report per-replay p95 frame interval medians across blocks. Heap delta includes nondeterministic GC; treat as raw diagnostic, not overall memory use or a reliable ranking. Asset sizes are gzip output, without external logos or fonts.
 
-Outside timed ticks, every visit verifies the same row count/values, preservation of a focused row, descending order, live validation descriptions, operations filters, empty results, keyboard modal and focus restoration, changed computed radii and absence of page errors/initial horizontal overflow. Pixel 7 is viewport and touch emulation with host CPU, **not** hardware Android, iOS, assistive-technology certification or a full audit. No SSR/hydration, chart engine, infinite scrolling or backend was benchmarked.
+Every scored replay verifies fixture and sort, descriptions, filtering, empty result, modal+Escape+restored focus, keeping row focus through changes, and working skins. Browser viewport/touch emulation is **not** physical Android, iOS, screen reader or whole-browser compatibility. No SSR/hydration, CSS engine isolation, whole bundle ecosystem, chart engine/virtual scroll/backend was measured.
 
-## What this establishes (and what it does not)
+Graph diagnostics run separately; `FIXED_TABLE=1` tries common fixed column geometry in every arm; `DISABLE_SCROLL_MASK=1` disables the fading Kit table mask in both Solid arms for diagnosis. These controls are explicit benchmark modes, not automatic production changes. An app with a known column layout can proactively set `parts.table.style` without forking Kit. The lab tests fast live tables but does not guarantee better performance for arbitrary user interfaces.
 
-The kit can compose these analytics and operations pages with both skins. This is not parity with the entire [shadcn catalog](https://ui.shadcn.com/docs/components) or [Kobalte](https://kobalte.dev/docs/core/overview/introduction). The applications intentionally do not emulate an entire UI system. Suggested next steps, prioritized by user tasks:
-
-1. Keyboard and screen-reader tested combobox/command palette (IME, async results, empty/loading and focus handling). Evaluate a maintained headless primitive rather than writing another keyboard controller.
-2. Accessible menus, tabs and multi-select, including touch and RTL; compound parts or explicit slot APIs where CSS variables alone do not reach all internals.
-3. Editable forms with field groups, disabled/invalid states, native and custom selects, and error-summary focus; add published CSS customization contracts and consumer tests across multiple bundlers.
-4. Production release gates: multi-browser and actual device tests, SSR hydration, high zoom/reduced motion, manual assistive-tech checks, package install and release automation. Competitor performance would require matched additional arms, not extrapolation from React.
-
-See [measured results](RESULTS.md).
+For public components, see [the library's native props and part hooks](../../CUSTOMIZATION.md). For numbers, see [measured results](RESULTS.md).

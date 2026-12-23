@@ -1,0 +1,9 @@
+.panel header h3 { margin: 0 0 4px; font-size: 15px; }
+.field { display: grid; gap: 5px; }
+.field input { border: 1px solid var(--stroke); border-radius: var(--radius); padding: 8px; background: var(--surface); color: var(--text); font: inherit; }
+.field small { color: var(--soft); }
+.action { border: 1px solid var(--stroke); background: var(--surface); color: var(--text); padding-inline: 12px; }
+.tools:first-of-type .action:first-child { background: var(--accent); color: var(--page); }
+.table-wrap { overflow-x: auto; }
+dialog { border: 1px solid var(--stroke); border-radius: var(--radius); padding: var(--pad); background: var(--surface); color: var(--text); }
+dialog::backdrop { background: #0008; }

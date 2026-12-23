@@ -1,13 +1,15 @@
 // One line over time with an area, an optional base line, a crosshair and a readout. SVG: a few
 // hundred points, redrawn only when data or width change; the crosshair moves two elements.
-import { For, Show, createMemo, createUniqueId, onCleanup, onMount } from "solid-js";
+import { For, Show, createMemo, createUniqueId, onCleanup, onMount, splitProps, type JSX } from "solid-js";
 import { createSolidStore } from "@adsq/solid-signal-store";
+import { part, styleWith, type Part } from "./presentation";
 import { stamps } from "./time";
 
 export type ChartPoint = { time: number; value: number };
 let instance = 0;
 
-export function LineChart(props: {
+export function LineChart(props: Omit<Part<HTMLDivElement>, "children" | "onPointerMove" | "onPointerLeave" | "onBlur" | "onKeyDown"> & {
+  parts?: { svg?: JSX.SvgSVGAttributes<SVGSVGElement>; tooltip?: Part<HTMLDivElement> };
   points: readonly ChartPoint[]; label: string; format: (value: number) => string;
   /** Reference value (starting balance): drawn as a line and compared in the readout. */
   base?: number; baseLabel?: string; compare?: (value: number, base: number) => string;
@@ -16,7 +18,8 @@ export function LineChart(props: {
   const id = createUniqueId(), height = () => props.height ?? 230, bottom = 24, top = 12;
   const box = createSolidStore({ width: 0, at: -1 }, "line-chart:" + ++instance), { store: s } = box, d = s.$draft;
   let host!: HTMLDivElement;
-  onMount(() => { const size = new ResizeObserver(() => { d.width = host.clientWidth; }); size.observe(host); onCleanup(() => size.disconnect()); });
+  const [, attrs] = splitProps(props, ["points", "label", "format", "base", "baseLabel", "compare", "tone", "height", "empty", "parts", "style", "ref"]);
+  onMount(() => { const size = new ResizeObserver(([entry]) => { if (entry) d.width = Math.round(entry.contentRect.width); }); size.observe(host); onCleanup(() => size.disconnect()); });
   onCleanup(() => box.destroy());
   const view = createMemo(() => {
     const rows = props.points, w = s.width();
@@ -40,11 +43,11 @@ export function LineChart(props: {
     d.at = at - v.x(v.rows[lo]!.time) < v.x(v.rows[hi]!.time) - at ? lo : hi;
   }
   const step = (by: number) => { const n = props.points.length; d.at = Math.min(n - 1, Math.max(0, (s.$draft.at < 0 ? n - 1 : s.$draft.at) + by)); };
-  return <div class="kit-line" ref={host} style={{ height: height() + "px" }} data-tone={props.tone ?? "flat"} tabIndex={0} role="img" aria-label={props.label}
+  return <div {...part("kit-line", () => attrs)} ref={element => { host = element; if (typeof props.ref === "function") props.ref(element); }} style={styleWith(props.style, "height", height() + "px")} data-tone={props.tone ?? "flat"} tabIndex={0} role="img" aria-label={props.label}
     onPointerMove={event => move(event.clientX)} onPointerLeave={() => { d.at = -1; }} onBlur={() => { d.at = -1; }}
     onKeyDown={event => { const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key]; if (by) { event.preventDefault(); step(by); } }}>
     <Show when={view()} fallback={<p class="kit-line-empty">{props.empty ?? "No data yet"}</p>}>{v => <>
-      <svg width={v().w} height={height()} aria-hidden="true">
+      <svg {...props.parts?.svg} width={v().w} height={height()} aria-hidden="true">
         <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="kit-line-top"/><stop offset="1" class="kit-line-end"/></linearGradient></defs>
         <For each={v().ticks}>{tick => <><line class="kit-line-grid" x1="0" x2={v().w - v().right} y1={v().y(tick)} y2={v().y(tick)}/>
           <text x={v().w} y={v().y(tick) + 4} text-anchor="end">{props.format(tick)}</text></>}</For>
@@ -56,7 +59,7 @@ export function LineChart(props: {
         <Show when={hit()}>{p => <><line class="kit-line-cross" x1={v().x(p().time)} x2={v().x(p().time)} y1={top} y2={height() - bottom}/>
           <circle class="kit-line-last" r="4.5" cx={v().x(p().time)} cy={v().y(p().value)}/></>}</Show>
       </svg>
-      <Show when={hit()}>{p => <div class="kit-tip" style={{ left: Math.min(Math.max(v().x(p().time), 74), v().w - 84) + "px" }}>
+      <Show when={hit()}>{p => <div {...part("kit-tip", () => props.parts?.tooltip)} style={styleWith(props.parts?.tooltip?.style, "left", Math.min(Math.max(v().x(p().time), 74), v().w - 84) + "px")}>
         <strong>{props.format(p().value)}</strong><span>{stamps().moment.format(p().time)}</span>
         <Show when={props.base !== undefined && props.compare}><span>{props.compare!(p().value, props.base!)}</span></Show></div>}</Show>
     </>}</Show>

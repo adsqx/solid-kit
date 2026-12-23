@@ -9,20 +9,16 @@ import {
   Dialog,
 } from "@adsq/solid-kit";
 import "@adsq/solid-kit/tokens.css";
-import { seed, list, tick, metric, groups, skin } from "../shared/data";
+import { skin } from "../shared/data";
+import { createLedger } from "../solid-ledger";
 import "../shared/site.css";
 function App() {
-  const [rows, setRows] = createSignal(seed),
-    [query, q] = createSignal(""),
+  const [query, q] = createSignal(""),
     [mode, m] = createSignal("analytics"),
     [sort, s] = createSignal(false),
     [theme, t] = createSignal("studio"),
     [selected, select] = createSignal(null);
-  const items = createMemo(() => list(rows(), query(), mode(), sort())),
-    entry = createMemo(() => rows().find((r) => r.id === selected()));
-  const summary = createMemo(() => metric(rows(), mode())),
-    group = createMemo(() => groups(rows(), mode())),
-    scale = createMemo(() => Math.max(...group().map((x) => +x[1])));
+  const { items, entry, summary, group, scale, update } = createLedger(query, mode, sort, selected);
   return (
     <main>
       <div class="eyebrow">LEDGER / WORKSPACE</div>
@@ -47,7 +43,7 @@ function App() {
         >
           Change skin
         </KitButton>
-        <KitButton class="action" onClick={() => setRows(tick)}>
+        <KitButton class="action" onClick={update}>
           Update values
         </KitButton>
       </div>
@@ -113,23 +109,23 @@ function App() {
             </tr>
           }
         >
-          <Each of={items()} by={(row) => row.id}>
+          <For each={items()}>
             {(r) => (
-              <tr data-id={r().id}>
-                <td>{r().name}</td>
-                <td>{r().value}</td>
+              <tr data-id={r.id}>
+                <td>{r.name}</td>
+                <td>{(globalThis.__ledgerGraph && globalThis.__ledgerGraph.reads++, r.value)}</td>
                 <td>
                   <KitButton
                     class="action"
-                    aria-label={"Inspect " + r().name}
-                    onClick={() => select(r().id)}
+                    aria-label={"Inspect " + r.name}
+                    onClick={() => select(r.id)}
                   >
                     Inspect
                   </KitButton>
                 </td>
               </tr>
             )}
-          </Each>
+          </For>
         </Table>
       </section>
       <Dialog

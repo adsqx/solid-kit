@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve, extname, sep } from "node:path";
+import { cpus } from "node:os";
 import { chromium, devices } from "playwright";
 const root = fileURLToPath(new URL("./dist/", import.meta.url));
 const mime = {
@@ -41,7 +42,11 @@ const browser = await chromium.launch({
   args: ["--disable-dev-shm-usage"],
 });
 const observations = [],
-  blocks = Number(process.env.BLOCKS || 4);
+  blocks = Number(process.env.BLOCKS || 10);
+const arms = (process.env.ARMS || "baseline,solid,react,svelte,solidui").split(",");
+const profiles = (process.env.PROFILES || "desktop,phone").split(",");
+const fixedTable = process.env.FIXED_TABLE === "1";
+const disableScrollMask = process.env.DISABLE_SCROLL_MASK === "1";
 const twoFrames = (pg) =>
   pg.evaluate(
     () =>
@@ -50,9 +55,11 @@ const twoFrames = (pg) =>
       ),
   );
 try {
-  for (const profile of ["desktop", "phone"])
+  for (const profile of profiles)
     for (let i = 0; i < blocks; i++) {
-      const order = i % 2 ? ["solid", "react"] : ["react", "solid"];
+      const rotation = i % arms.length;
+      const order = [...arms.slice(rotation), ...arms.slice(0, rotation)];
+      if (Math.floor(i / arms.length) % 2) order.reverse();
       for (const arm of order) {
         const ctx = await browser.newContext(
           profile === "desktop"
@@ -83,9 +90,14 @@ try {
           );
         for (const cache of ["cold", "warm"]) {
           await pg.goto(base + "/" + arm + "/");
+          if (fixedTable) {
+            await pg.addStyleTag({ content: ".data-table, .data-table > table { table-layout: fixed; } .data-table :is(td,th) { overflow-wrap: anywhere; }" });
+            await twoFrames(pg);
+          }
           await pg.waitForFunction(
             () => performance.getEntriesByName("rows-ready").length > 0,
           );
+          if (disableScrollMask) await pg.addStyleTag({ content: ".kit-table { mask-image: none; animation: none; }" });
           const ready = await pg.evaluate(
               () => performance.getEntriesByName("rows-ready")[0].startTime,
             ),
@@ -219,6 +231,8 @@ try {
             layoutMs: (after.LayoutDuration - before.LayoutDuration) * 1000,
             styleMs:
               (after.RecalcStyleDuration - before.RecalcStyleDuration) * 1000,
+            layoutCount: after.LayoutCount - before.LayoutCount,
+            jsHeapDeltaBytes: after.JSHeapUsedSize - before.JSHeapUsedSize,
             panelRadii: [r0, r1],
           });
         }
@@ -230,10 +244,14 @@ try {
     fixture:
       "240 rows, 32 animation-frame updates, 40 changed records per update; software Chromium; mobile emulation",
     blocks,
+    fixedTable,
+    disableScrollMask,
+    os: process.platform,
+    cpu: cpus()[0]?.model,
     observations,
   };
   await mkdir("results", { recursive: true });
-  await writeFile("results/dashboard.json", JSON.stringify(result));
+  await writeFile(process.env.RESULT || "results/dashboard.json", JSON.stringify(result));
   console.log(
     observations.length + " validated runs on Chromium " + result.chromium,
   );
