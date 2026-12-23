@@ -6,9 +6,9 @@ import { Options, createOptions, normalized, type ListOption } from "./list";
 import { root, type Part, type Slot } from "./presentation";
 import { Kbd } from "./values";
 
-export type CommandItem = ListOption & { onSelect?: () => void; icon?: Slot; /** Keys that do the same. */ keys?: string; /** More words to find it by. */ words?: string };
+export type CommandItem = ListOption & { onSelect?: (() => void) | undefined; icon?: Slot; /** Keys that do the same. */ keys?: string | undefined; /** More words to find it by. */ words?: string | undefined };
 type CommandList = {
-  label: string; items: readonly CommandItem[]; placeholder?: string; empty?: Slot; footer?: Slot; onSelect?: (item: CommandItem) => void; renderItem?: (item: CommandItem) => Slot;
+  label: string; items: readonly CommandItem[]; placeholder?: string | undefined; empty?: Slot; footer?: Slot; onSelect?: ((item: CommandItem) => void) | undefined; renderItem?: ((item: CommandItem) => Slot) | undefined;
 };
 export type CommandProps = Omit<Part<HTMLDivElement>, "children" | "onSelect"> & CommandList;
 /** How well a name fits what was typed: the start of a word is best, then a piece of it, then the letters in order. 0: no. */

@@ -13,7 +13,7 @@ const say = (text: string) => { d.said = text; };
 type Row = { id: number; name: string; price: number };
 const [rows, setRows] = createStore<Row[]>(Array.from({ length: 5000 }, (_, id) => ({ id, name: "Row " + id, price: (id * 7919) % 5000 })));
 const [chosen, choose] = createSignal<ReadonlySet<string | number>>(new Set<string | number>()), [talk, setTalk] = createStore<{ id: number; words: string }[]>([]), [draft, setDraft] = createSignal(""), [busy, setBusy] = createSignal(false);
-Object.assign(window, { price: (at: number, price: number) => setRows(at, "price", price), talk: (words: string) => setTalk(all => [...all, { id: all.length, words }]), more: (words: string) => setTalk(talk.length - 1, "words", now => now + words), busy: setBusy, toast: k.toast });
+Object.assign(window, { due: (day: string) => { d.day = day; }, price: (at: number, price: number) => setRows(at, "price", price), talk: (words: string) => setTalk(all => [...all, { id: all.length, words }]), more: (words: string) => setTalk(talk.length - 1, "words", now => now + words), busy: setBusy, toast: k.toast });
 
 render(() => <main style={{ display: "grid", gap: "2rem", padding: "1rem", "grid-template-columns": "minmax(0,1fr)" }}>
   <h1>Blocks</h1><output id="said">{s.said()}</output>

@@ -25,12 +25,12 @@ function useTabs(): TabsState {
   return tabs;
 }
 export type TabsProps = Omit<NativeDiv, "onChange"> & {
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
-  orientation?: Orientation;
-  activationMode?: "automatic" | "manual";
-  loop?: boolean;
+  value?: string | undefined;
+  defaultValue?: string | undefined;
+  onValueChange?: ((value: string) => void) | undefined;
+  orientation?: Orientation | undefined;
+  activationMode?: "automatic" | "manual" | undefined;
+  loop?: boolean | undefined;
 };
 /** Accessible, composable tab set. Keep controlled value on an enabled tab. */
 export function Tabs(props: TabsProps) {
@@ -69,7 +69,7 @@ export function TabsList(props: TabsListProps) {
     .filter(tab => !tab.disabled && tab.closest("[data-kit-tablist]") === list);
   onMount(() => {
     if (state.value() === undefined) {
-      const first = enabledTabs()[0]?.dataset.kitTab;
+      const first = enabledTabs()[0]?.dataset["kitTab"];
       if (first !== undefined) state.select(first);
     }
   });

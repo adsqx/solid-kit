@@ -21,11 +21,11 @@ function thin(rows: readonly ChartPoint[], pixels: number): readonly ChartPoint[
 }
 
 export function LineChart(props: Omit<Part<HTMLDivElement>, "children" | "onPointerMove" | "onPointerLeave" | "onBlur" | "onKeyDown"> & {
-  parts?: { svg?: JSX.SvgSVGAttributes<SVGSVGElement>; tooltip?: Part<HTMLDivElement> };
+  parts?: { svg?: JSX.SvgSVGAttributes<SVGSVGElement> | undefined; tooltip?: Part<HTMLDivElement> | undefined } | undefined;
   points: readonly ChartPoint[]; label: string; format: (value: number) => string;
   /** Reference value (starting balance): drawn as a line and compared in the readout. */
-  base?: number; baseLabel?: string; compare?: (value: number, base: number) => string;
-  tone?: "up" | "down" | "flat"; height?: number; empty?: string;
+  base?: number | undefined; baseLabel?: string | undefined; compare?: ((value: number, base: number) => string) | undefined;
+  tone?: "up" | "down" | "flat" | undefined; height?: number | undefined; empty?: string | undefined;
 }) {
   const id = createUniqueId(), height = () => props.height ?? 230, bottom = 24, top = 12;
   const [width, setWidth] = createSignal(0), [at, setAt] = createSignal(-1);

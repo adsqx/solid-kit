@@ -65,6 +65,8 @@ await onEveryScreen("blocks.html", async (page, profile) => {
   const due = page.getByRole("button", { name: /^Due/ });
   await due.click(); await press("PageDown"); await press("Escape");
   assert.equal(await focused(due), true);
+  await page.evaluate(() => window.due("2026-05-19"));
+  await due.click(); await press("ArrowRight"); await press("Enter");
   await page.getByRole("checkbox", { name: "Agree" }).check();
   await page.getByRole("textbox", { name: "Code" }).fill("1234");
   await reads(said, "code 1234");
@@ -72,7 +74,7 @@ await onEveryScreen("blocks.html", async (page, profile) => {
   await note.fill("1\n2\n3\n4\n5\n6");
   assert.ok((await note.boundingBox()).height > low + 40, "the field grows");
   await button("Send form").click();
-  assert.match(await page.locator("#sent").innerText(), /city=bg&cities=pl&cities=fr&agree=on/);
+  assert.match(await page.locator("#sent").innerText(), /city=bg&cities=pl&cities=fr&due=2026-05-20&agree=on/);
   await many.focus(); await press("Backspace");
   assert.equal(await button("Remove Paris").count(), 0);
   await press("Escape");

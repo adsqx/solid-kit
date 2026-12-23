@@ -10,20 +10,20 @@ import { Badge } from "./values";
 export type ComboOption = ListOption;
 type Value = string | null | readonly string[];
 type PickerProps<T extends ListOption, V extends Value = Value> = Omit<Part<HTMLDivElement>, keyof CommonField | "children"> & Omit<CommonField, "label" | "rootClass"> & {
-  label: string; options: readonly T[]; placeholder?: string; disabled?: boolean; required?: boolean;
+  label: string; options: readonly T[]; placeholder?: string | undefined; disabled?: boolean | undefined; required?: boolean | undefined;
   /** Sends the value with a form. */
-  name?: string;
+  name?: string | undefined;
   /** A list of values allows several at once. */
   value: V; onValueChange: (value: V extends readonly string[] ? string[] : string, option: T) => void;
-  noResults?: Slot; renderOption?: (option: T) => Slot;
+  noResults?: Slot; renderOption?: ((option: T) => Slot) | undefined;
 };
-export type SelectProps<T extends ListOption = ListOption, V extends Value = Value> = PickerProps<T, V> & { /** What the closed button shows. */ renderValue?: (options: readonly T[]) => Slot };
+export type SelectProps<T extends ListOption = ListOption, V extends Value = Value> = PickerProps<T, V> & { /** What the closed button shows. */ renderValue?: ((options: readonly T[]) => Slot) | undefined };
 export type ComboboxProps<T extends ListOption = ListOption, V extends Value = Value> = PickerProps<T, V> & {
-  filter?: (option: T, query: string) => boolean;
+  filter?: ((option: T, query: string) => boolean) | undefined;
   /** The words typed so far, to ask a server for `options`; `loading` says that they are on their way. */
-  onQuery?: (query: string) => void; loading?: boolean;
+  onQuery?: ((query: string) => void) | undefined; loading?: boolean | undefined;
   inputProps?: Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "value" | "role" | "type" | "onInput" | "onClick"
-    | "onKeyDown" | "aria-controls" | "aria-activedescendant" | "aria-expanded" | "aria-autocomplete">;
+    | "onKeyDown" | "aria-controls" | "aria-activedescendant" | "aria-expanded" | "aria-autocomplete"> | undefined;
 };
 /** One of a list, or several when `value` is a list. The closed control is a button; typing jumps to a name. */
 export const Select = <T extends ListOption, V extends Value>(props: SelectProps<T, V>) => pick(props as unknown as SelectProps<T>, undefined);

@@ -10,7 +10,7 @@ import "./chat.css";
 
 /** The scrolling box of a conversation. While the reader is at the end it follows new words; when they scroll up it stays,
  * and a button leads back. Old messages out of view are neither laid out nor painted. */
-export function ChatLog(props: Part<HTMLDivElement> & { label: string; endLabel?: string }) {
+export function ChatLog(props: Part<HTMLDivElement> & { label: string; endLabel?: string | undefined }) {
   const [own, rest] = splitProps(props, ["label", "endLabel", "children", "ref", "onScroll"]), attrs = root("kit-chat", rest), [end, setEnd] = createSignal(true);
   let box!: HTMLDivElement, list!: HTMLDivElement, last = 0;
   const down = () => { box.scrollTop = box.scrollHeight; last = box.scrollTop; };
@@ -27,8 +27,8 @@ export function ChatLog(props: Part<HTMLDivElement> & { label: string; endLabel?
 }
 
 export type BubbleProps = Omit<CardProps, "as" | "title" | "eyebrow" | "hint"> & {
-  /** me: on the right, tinted. them: on the left. plain: the whole width, for long answers. */ from?: "me" | "them" | "plain";
-  author?: Slot; time?: Slot; lead?: Slot; /** Words are still coming. */ busy?: boolean; rootProps?: Part<HTMLElement>;
+  /** me: on the right, tinted. them: on the left. plain: the whole width, for long answers. */ from?: "me" | "them" | "plain" | undefined;
+  author?: Slot; time?: Slot; lead?: Slot; /** Words are still coming. */ busy?: boolean | undefined; rootProps?: Part<HTMLElement> | undefined;
 };
 /** One message: a Card with a side. Tools, pictures and a Trace go inside like in any card. */
 export function Bubble(props: BubbleProps) {
@@ -43,13 +43,13 @@ export type StepState = "waiting" | "running" | "done" | "failed";
 const marks: Record<StepState, () => Slot> = { waiting: () => <span class="kit-dot" data-status="offline"/>, running: () => <Spinner/>, done: () => <CheckIcon/>, failed: () => <CloseIcon/> };
 const said: Record<StepState, string> = { waiting: "waiting", running: "running", done: "done", failed: "failed" };
 /** What a model did on the way: calls of functions, searches, thoughts. A fold with TraceSteps in it. */
-export function Trace(props: Omit<Parameters<typeof Fold>[0], "badge"> & { state?: StepState; note?: Slot }) {
+export function Trace(props: Omit<Parameters<typeof Fold>[0], "badge"> & { state?: StepState | undefined; note?: Slot }) {
   const [own, rest] = splitProps(props, ["state", "note", "title", "class", "children"]);
   return <Fold {...rest} class={cls("kit-trace", own.class)} title={<>{own.state && <Mark state={own.state}/>}{own.title}</>} badge={slot(own, "note", note => <small>{note()}</small>)}><ol>{own.children}</ol></Fold>;
 }
-const Mark = (props: { state: StepState; labels?: Partial<Record<StepState, string>> }) => <span class="kit-trace-mark" data-state={props.state} role="img" aria-label={props.labels?.[props.state] ?? said[props.state]}>{marks[props.state]()}</span>;
+const Mark = (props: { state: StepState; labels?: Partial<Record<StepState, string>> | undefined }) => <span class="kit-trace-mark" data-state={props.state} role="img" aria-label={props.labels?.[props.state] ?? said[props.state]}>{marks[props.state]()}</span>;
 /** One step. With `input`, `output` or children it opens; without them it is a line, and with `href` a link. */
-export function TraceStep(props: Omit<Part<HTMLLIElement>, "title"> & { title: Slot; href?: string; state?: StepState; /** How long it took, what it cost. */ note?: Slot; icon?: Slot; input?: Slot; output?: Slot; inputLabel?: Slot; outputLabel?: Slot; open?: boolean; labels?: Partial<Record<StepState, string>> }) {
+export function TraceStep(props: Omit<Part<HTMLLIElement>, "title"> & { title: Slot; href?: string | undefined; state?: StepState | undefined; /** How long it took, what it cost. */ note?: Slot; icon?: Slot; input?: Slot; output?: Slot; inputLabel?: Slot; outputLabel?: Slot; open?: boolean | undefined; labels?: Partial<Record<StepState, string>> | undefined }) {
   const [own, rest] = splitProps(props, ["title", "href", "state", "note", "icon", "input", "output", "inputLabel", "outputLabel", "open", "labels", "children"]), attrs = root("kit-step", rest);
   const input = once(own, "input"), output = once(own, "output"), more = once(own, "children"), folds = createMemo(() => has(input()) || has(output()) || has(more()));
   const head = () => <><Show when={own.icon} fallback={<Mark state={own.state ?? "done"} labels={own.labels}/>}>{icon => <span class="kit-trace-mark" data-state={own.state ?? "done"}>{icon()}</span>}</Show>{own.title}</>;
@@ -61,7 +61,7 @@ export function TraceStep(props: Omit<Part<HTMLLIElement>, "title"> & { title: S
 }
 
 /** Code, JSON or terminal output with a button that copies it. Give coloured markup as children and the plain text as `text`. */
-export function CodeBlock(props: Omit<Part<HTMLElement>, "title"> & { title?: Slot; text?: string; copyLabel?: string; /** Line numbers. */ lines?: boolean; parts?: { code?: Part<HTMLElement> } }) {
+export function CodeBlock(props: Omit<Part<HTMLElement>, "title"> & { title?: Slot; text?: string | undefined; copyLabel?: string | undefined; /** Line numbers. */ lines?: boolean | undefined; parts?: { code?: Part<HTMLElement> | undefined } | undefined }) {
   const [own, rest] = splitProps(props, ["title", "text", "copyLabel", "lines", "children", "parts"]), attrs = root("kit-code-block", rest), body = part("", own, "code"), [copied, setCopied] = createSignal(false);
   let code!: HTMLElement, timer = 0;
   onCleanup(() => clearTimeout(timer));
@@ -71,7 +71,7 @@ export function CodeBlock(props: Omit<Part<HTMLElement>, "title"> & { title?: Sl
 }
 
 /** A file that goes with a message, or waits to. */
-export function Attachment(props: Omit<Part<HTMLDivElement>, "children"> & { name: string; note?: Slot; icon?: Slot; src?: string; /** Percent sent so far. */ progress?: number; onRemove?: () => void; removeLabel?: string }) {
+export function Attachment(props: Omit<Part<HTMLDivElement>, "children"> & { name: string; note?: Slot; icon?: Slot; src?: string | undefined; /** Percent sent so far. */ progress?: number | undefined; onRemove?: (() => void) | undefined; removeLabel?: string | undefined }) {
   const [own, rest] = splitProps(props, ["name", "note", "icon", "src", "progress", "onRemove", "removeLabel", "style"]), attrs = root("kit-attachment", rest);
   return <div {...attrs} style={own.progress === undefined ? own.style : { ...own.style as JSX.CSSProperties, "--at": own.progress + "%" }} data-busy={own.progress !== undefined && own.progress < 100 || undefined}>
     {own.src ? <img src={own.src} alt="" loading="lazy"/> : own.icon}<span><strong>{own.name}</strong>{slot(own, "note", note => <small>{note()}</small>)}</span>
@@ -80,8 +80,8 @@ export function Attachment(props: Omit<Part<HTMLDivElement>, "children"> & { nam
 
 /** Where a message is written: it grows with the text, Enter sends, Shift+Enter breaks the line. While `busy` the button stops the answer. */
 export function ChatInput(props: Omit<JSX.TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onInput" | "children"> & {
-  value: string; onInput: (value: string) => void; onSend: (value: string) => void; onStop?: () => void; busy?: boolean; label: string; sendLabel?: string; stopLabel?: string;
-  /** Files and quotes above the text. */ above?: Slot; /** Buttons and a model picker under it. */ tools?: Slot; rootProps?: Part<HTMLDivElement>;
+  value: string; onInput: (value: string) => void; onSend: (value: string) => void; onStop?: (() => void) | undefined; busy?: boolean | undefined; label: string; sendLabel?: string | undefined; stopLabel?: string | undefined;
+  /** Files and quotes above the text. */ above?: Slot; /** Buttons and a model picker under it. */ tools?: Slot; rootProps?: Part<HTMLDivElement> | undefined;
 }) {
   const [own, rest] = splitProps(props, ["value", "onInput", "onSend", "onStop", "busy", "label", "sendLabel", "stopLabel", "above", "tools", "rootProps", "onKeyDown"]);
   const send = () => { const text = own.value.trim(); if (text && !own.busy) own.onSend(text); }, [frame, frameRest] = splitProps(bag(own, "rootProps"), ["class"]);

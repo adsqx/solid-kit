@@ -6,7 +6,7 @@ import type { Tone } from "./values";
 import "./values.css";
 import "./toast.css";
 
-export type ToastProps = Omit<Part<HTMLDivElement>, "title" | "onClose"> & { title: Slot; tone?: Tone; actions?: Slot; closeLabel: string; onClose: () => void; parts?: { content?: Part<HTMLDivElement>; close?: JSX.ButtonHTMLAttributes<HTMLButtonElement> } };
+export type ToastProps = Omit<Part<HTMLDivElement>, "title" | "onClose"> & { title: Slot; tone?: Tone | undefined; actions?: Slot; closeLabel: string; onClose: () => void; parts?: { content?: Part<HTMLDivElement> | undefined; close?: JSX.ButtonHTMLAttributes<HTMLButtonElement> | undefined } | undefined };
 /** What has just happened, floating over any page; a reader says it when it is free. */
 export function Toast(props: ToastProps) {
   const [own, rest] = splitProps(props, ["title", "tone", "actions", "closeLabel", "onClose", "children", "parts"]);
@@ -16,7 +16,7 @@ export function Toast(props: ToastProps) {
     {own.actions}<KitButton look="icon" {...close} aria-label={own.closeLabel} onClick={() => own.onClose()}><CloseIcon/></KitButton></div>;
 }
 
-export type Note = { id: number; title: Slot; text?: Slot; tone?: Tone; actions?: (close: () => void) => Slot; /** ms on the screen; 0 stays until closed */ time?: number };
+export type Note = { id: number; title: Slot; text?: Slot; tone?: Tone | undefined; actions?: ((close: () => void) => Slot) | undefined; /** ms on the screen; 0 stays until closed */ time?: number | undefined };
 const [notes, setNotes] = createSignal<readonly Note[]>([]);
 let next = 0;
 /** Says it from anywhere: toast("Saved"). One <Toaster/> on the page shows them. Call it in handlers, never while a server renders. */
@@ -36,7 +36,7 @@ toast.promise = async <T,>(work: Promise<T>, say: { loading: Slot; done: Slot | 
 };
 
 /** The place where toasts appear. Time stands still while the pointer or the focus is on them. */
-export function Toaster(props: Part<HTMLElement> & { label?: string; closeLabel?: string; limit?: number; time?: number; position?: "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end" }) {
+export function Toaster(props: Part<HTMLElement> & { label?: string | undefined; closeLabel?: string | undefined; limit?: number | undefined; time?: number | undefined; position?: "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end" | undefined }) {
   let region!: HTMLElement, home!: HTMLDivElement;
   const [own, rest] = splitProps(props, ["label", "closeLabel", "limit", "time", "position", "ref"]), attrs = root("kit-toaster", rest), [held, hold] = createSignal(false);
   onMount(() => { region.popover = "manual"; onCleanup(() => region.remove()); });

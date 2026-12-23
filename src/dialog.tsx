@@ -8,14 +8,14 @@ import "./card.css";
 import "./dialog.css";
 
 export type DialogProps = Omit<JSX.DialogHtmlAttributes<HTMLDialogElement>, "open" | "title" | "onClose"> & {
-  parts?: { heading?: Part<HTMLHeadingElement>; header?: Part<HTMLElement>; body?: Part<HTMLDivElement>; footer?: Part<HTMLElement> };
-  open: boolean; title: Slot; closeLabel?: string; onClose?: () => void; inline?: boolean; children?: Slot;
+  parts?: { heading?: Part<HTMLHeadingElement> | undefined; header?: Part<HTMLElement> | undefined; body?: Part<HTMLDivElement> | undefined; footer?: Part<HTMLElement> | undefined } | undefined;
+  open: boolean; title: Slot; closeLabel?: string | undefined; onClose?: (() => void) | undefined; inline?: boolean | undefined; children?: Slot;
   /** Said under the title and to a reader; `footer` holds the actions. */
   description?: Slot; footer?: Slot;
   /** A press on the page behind closes it. */
-  outside?: boolean;
+  outside?: boolean | undefined;
   /** Comes from this edge of the screen and takes its whole length. */
-  side?: Side;
+  side?: Side | undefined;
 };
 /** Escape and the close button call `onClose`; without it only the program can close the window. On a phone it rises from the
  * bottom edge. `inline`: while the window is closed its content stays in the page. */
@@ -91,7 +91,7 @@ export function Sheet(props: DialogProps) {
 
 /** Asks before something that cannot be undone. It opens on the safe answer and a press outside does nothing. */
 export function AlertDialog(props: Omit<DialogProps, "footer" | "onClose" | "closeLabel" | "outside"> & {
-  confirmLabel: Slot; cancelLabel: Slot; onConfirm: () => void; onClose: () => void; tone?: "up" | "down"; busy?: boolean;
+  confirmLabel: Slot; cancelLabel: Slot; onConfirm: () => void; onClose: () => void; tone?: "up" | "down" | undefined; busy?: boolean | undefined;
 }) {
   const [own, rest] = splitProps(props, ["confirmLabel", "cancelLabel", "onConfirm", "tone", "busy"]);
   return <Dialog role="alertdialog" {...rest} footer={<>

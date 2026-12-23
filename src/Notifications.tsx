@@ -15,7 +15,7 @@ export type Notice = {
   title: JSX.Element;
   note?: JSX.Element;
   lead?: JSX.Element;
-  unread?: boolean;
+  unread?: boolean | undefined;
 };
 
 export type NotificationsProps = {
@@ -26,11 +26,11 @@ export type NotificationsProps = {
   icon?: JSX.Element;
   actions?: JSX.Element;
   footer?: JSX.Element;
-  renderRow?: (notice: Notice) => JSX.Element;
-  triggerProps?: JSX.ButtonHTMLAttributes<HTMLButtonElement> & Data;
-  cardProps?: Part<HTMLElement>;
-  listProps?: Part<HTMLUListElement>;
-  unreadLabel?: (count: number) => string;
+  renderRow?: ((notice: Notice) => JSX.Element) | undefined;
+  triggerProps?: JSX.ButtonHTMLAttributes<HTMLButtonElement> & Data | undefined;
+  cardProps?: Part<HTMLElement> | undefined;
+  listProps?: Part<HTMLUListElement> | undefined;
+  unreadLabel?: ((count: number) => string) | undefined;
 };
 
 export function Notifications(props: NotificationsProps) {

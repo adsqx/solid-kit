@@ -30,7 +30,7 @@ export function createWindow(count: Accessor<number>, size: Accessor<number>, ov
 }
 
 /** A long list of rows of one height. Give the box a height: with `height`, or with CSS. */
-export function VirtualList<T>(props: Omit<Part<HTMLDivElement>, "children"> & { of: readonly T[]; by: (item: T) => Key; size: number; height?: string; label: string; fallback?: Slot; children: (item: Accessor<T>, index: Accessor<number>) => Slot }) {
+export function VirtualList<T>(props: Omit<Part<HTMLDivElement>, "children"> & { of: readonly T[]; by: (item: T) => Key; size: number; height?: string | undefined; label: string; fallback?: Slot; children: (item: Accessor<T>, index: Accessor<number>) => Slot }) {
   const [own, rest] = splitProps(props, ["of", "by", "size", "height", "label", "fallback", "children", "ref", "style"]), attrs = root("kit-window", rest), view = createWindow(() => own.of.length, () => own.size);
   let box!: HTMLDivElement;
   onMount(() => view.watch(box));
@@ -42,21 +42,21 @@ export function VirtualList<T>(props: Omit<Part<HTMLDivElement>, "children"> & {
 export type Column<T> = {
   id: string; head: Slot; cell: (row: Accessor<T>) => Slot;
   /** Makes the heading a button that sorts by this. Empty values go last. */
-  sort?: (row: T) => string | number | null | undefined;
+  sort?: ((row: T) => string | number | null | undefined) | undefined;
   /** Text starts, numbers end (default: the first column starts, the rest end). */
-  align?: "start" | "end"; width?: string;
-  /** Name of the cell when a record is stacked on a phone, and of a heading that is not text. */ label?: string;
+  align?: "start" | "end" | undefined; width?: string | undefined;
+  /** Name of the cell when a record is stacked on a phone, and of a heading that is not text. */ label?: string | undefined;
 };
-export type Sort = { id: string; down?: boolean };
+export type Sort = { id: string; down?: boolean | undefined };
 export type DataTableProps<T> = Omit<TableProps, "head" | "children" | "stack"> & {
-  rows: readonly T[]; by: (row: T) => Key; columns: readonly Column<T>[]; hidden?: readonly string[];
-  /** The table's own state unless `onSortChange` is given. */ sort?: Sort; onSortChange?: (sort: Sort | undefined) => void;
-  /** Rows chosen with a box in front of them. */ selected?: ReadonlySet<Key>; onSelectedChange?: (keys: Set<Key>) => void; selectLabel?: (row: T) => string;
-  /** Height of the box: only the rows in view are mounted, and the heading stays. */ height?: string; rowHeight?: number;
-  /** Rows on a page, instead of scrolling. */ pageSize?: number;
-  rowProps?: (row: Accessor<T>) => JSX.HTMLAttributes<HTMLTableRowElement>;
-  /** On a narrow width each record becomes a block (not with `height`). */ stack?: boolean;
-  empty?: Slot; loading?: boolean;
+  rows: readonly T[]; by: (row: T) => Key; columns: readonly Column<T>[]; hidden?: readonly string[] | undefined;
+  /** The table's own state unless `onSortChange` is given. */ sort?: Sort | undefined; onSortChange?: ((sort: Sort | undefined) => void) | undefined;
+  /** Rows chosen with a box in front of them. */ selected?: ReadonlySet<Key> | undefined; onSelectedChange?: ((keys: Set<Key>) => void) | undefined; selectLabel?: ((row: T) => string) | undefined;
+  /** Height of the box: only the rows in view are mounted, and the heading stays. */ height?: string | undefined; rowHeight?: number | undefined;
+  /** Rows on a page, instead of scrolling. */ pageSize?: number | undefined;
+  rowProps?: ((row: Accessor<T>) => JSX.HTMLAttributes<HTMLTableRowElement>) | undefined;
+  /** On a narrow width each record becomes a block (not with `height`). */ stack?: boolean | undefined;
+  empty?: Slot; loading?: boolean | undefined;
 };
 const order = /*#__PURE__*/ new Intl.Collator(undefined, { numeric: true });
 /** Rows of data with sorting, choosing, pages or a window. Give it new records or records with signals inside: only the

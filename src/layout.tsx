@@ -6,12 +6,12 @@ import { give, invoke, part, root, styleWith, type Part, type Slot } from "./pre
 import "./layout.css";
 
 /** `label`: a word in the middle of the line. */
-export function Separator(props: Omit<Part<HTMLDivElement>, "children"> & { vertical?: boolean; label?: Slot }) {
+export function Separator(props: Omit<Part<HTMLDivElement>, "children"> & { vertical?: boolean | undefined; label?: Slot }) {
   const [own, rest] = splitProps(props, ["vertical", "label"]), attrs = root("kit-separator", rest);
   return <div role="separator" aria-orientation={own.vertical ? "vertical" : undefined} {...attrs}>{own.label}</div>;
 }
 /** Buttons and fields joined into one. */
-export function ButtonGroup(props: Part<HTMLDivElement> & { label?: string; vertical?: boolean }) {
+export function ButtonGroup(props: Part<HTMLDivElement> & { label?: string | undefined; vertical?: boolean | undefined }) {
   const [own, rest] = splitProps(props, ["label", "vertical"]), attrs = root("kit-group", rest);
   return <div role="group" aria-label={own.label} {...attrs} data-vertical={own.vertical || undefined}/>;
 }
@@ -34,7 +34,7 @@ export function Prose(props: Part<HTMLDivElement>) {
 /** Two parts with a border that can be moved with a pointer or the arrows. Put one in another for more.
  * The size is a CSS variable (--at), so nothing inside is built again while it moves. */
 export function Split(props: Omit<Part<HTMLDivElement>, "children" | "onChange"> & {
-  first: Slot; second: Slot; label: string; vertical?: boolean; /** Percent of the first part. */ value?: number; min?: number; max?: number; onChange?: (value: number) => void;
+  first: Slot; second: Slot; label: string; vertical?: boolean | undefined; /** Percent of the first part. */ value?: number | undefined; min?: number | undefined; max?: number | undefined; onChange?: ((value: number) => void) | undefined;
 }) {
   const [own, rest] = splitProps(props, ["first", "second", "label", "vertical", "value", "min", "max", "onChange", "style", "ref"]), attrs = root("kit-split", rest);
   const [moved, move] = createSignal(own.value ?? 50), at = () => own.value !== undefined && own.onChange ? own.value : moved();
@@ -58,7 +58,7 @@ export function Split(props: Omit<Part<HTMLDivElement>, "children" | "onChange">
 }
 
 /** Slides on native scrolling: a finger, a wheel, the arrows and the two buttons all move the same strip. */
-export function Carousel(props: Omit<Part<HTMLDivElement>, "onChange"> & { label: string; backLabel?: string; nextLabel?: string; onChange?: (index: number) => void; parts?: { track?: Part<HTMLDivElement> } }) {
+export function Carousel(props: Omit<Part<HTMLDivElement>, "onChange"> & { label: string; backLabel?: string | undefined; nextLabel?: string | undefined; onChange?: ((index: number) => void) | undefined; parts?: { track?: Part<HTMLDivElement> | undefined } | undefined }) {
   const [own, rest] = splitProps(props, ["label", "backLabel", "nextLabel", "onChange", "children", "parts"]), attrs = root("kit-carousel", rest), [strip, more] = splitProps(part("kit-carousel-track", own, "track"), ["ref", "onScroll"]);
   let track!: HTMLDivElement, at = 0;
   const [ends, setEnds] = createSignal([true, false], { equals: (a, b) => a[0] === b[0] && a[1] === b[1] });

@@ -8,7 +8,7 @@ import { cls, give, invoke, root, type Part, type Slot } from "./presentation";
 import "./calendar.css";
 
 export type Day = string;
-export type DayRange = { from?: Day; to?: Day };
+export type DayRange = { from?: Day | undefined; to?: Day | undefined };
 const DAY = 86_400_000, ms = (day: Day) => Date.parse(day + "T00:00:00Z"), iso = (time: number) => new Date(time).toISOString().slice(0, 10);
 export const today = (): Day => { const now = new Date(); return iso(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())); };
 const plus = (day: Day, days: number) => iso(ms(day) + days * DAY);
@@ -18,19 +18,19 @@ const pageLang = () => typeof document === "undefined" ? "" : document.documentE
 const format = (lang: string | undefined, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lang || pageLang() || undefined, { ...options, timeZone: "UTC" });
 /** 1 is Monday, 7 is Sunday. */
 function firstDay(lang: string | undefined) {
-  try { const locale = new Intl.Locale(lang || pageLang() || "en-GB") as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } }; return (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1; }
+  try { const locale = new Intl.Locale(lang || pageLang() || "en-GB") as Intl.Locale & { getWeekInfo?: (() => { firstDay: number }) | undefined; weekInfo?: { firstDay: number } | undefined }; return (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1; }
   catch { return 1; }
 }
 
-type Common = { min?: Day; max?: Day; /** Days that cannot be chosen. */ off?: (day: Day) => boolean; lang?: string; weekStart?: number; /** Lists of months and years in the title, for a day far away. */ jump?: boolean; backLabel?: string; nextLabel?: string };
-type OneDay = { value: Day | undefined; onValueChange: (value: Day) => void; range?: false };
+type Common = { min?: Day | undefined; max?: Day | undefined; /** Days that cannot be chosen. */ off?: ((day: Day) => boolean) | undefined; lang?: string | undefined; weekStart?: number | undefined; /** Lists of months and years in the title, for a day far away. */ jump?: boolean | undefined; backLabel?: string | undefined; nextLabel?: string | undefined };
+type OneDay = { value: Day | undefined; onValueChange: (value: Day) => void; range?: false | undefined };
 type ManyDays = { range: true; value: DayRange; onValueChange: (value: DayRange) => void };
-type CalendarBase = Omit<Part<HTMLDivElement>, "children"> & Common & { label?: string; months?: number; renderDay?: (day: Day, number: number) => Slot };
+type CalendarBase = Omit<Part<HTMLDivElement>, "children"> & Common & { label?: string | undefined; months?: number | undefined; renderDay?: ((day: Day, number: number) => Slot) | undefined };
 export type CalendarProps = CalendarBase & (OneDay | ManyDays);
 const names = ["min", "max", "off", "lang", "weekStart", "jump", "backLabel", "nextLabel", "value", "onValueChange", "range"] as const;
 
 export function Calendar(props: CalendarProps) {
-  const [own, rest] = splitProps(props as CalendarBase & { value: Day | DayRange | undefined; onValueChange: (value: Day | DayRange) => void; range?: boolean }, [...names, "label", "months", "renderDay", "ref", "onKeyDown", "onPointerLeave"]), attrs = root("kit-calendar", rest), id = createUniqueId();
+  const [own, rest] = splitProps(props as CalendarBase & { value: Day | DayRange | undefined; onValueChange: (value: Day | DayRange) => void; range?: boolean | undefined }, [...names, "label", "months", "renderDay", "ref", "onKeyDown", "onPointerLeave"]), attrs = root("kit-calendar", rest), id = createUniqueId();
   const chosen = (): DayRange => own.range ? own.value as DayRange : { from: own.value as Day | undefined, to: own.value as Day | undefined };
   const inside = (day: Day) => (!own.min || day >= own.min) && (!own.max || day <= own.max), free = (day: Day) => inside(day) && !own.off?.(day);
   const clamp = (day: Day) => own.min && day < own.min ? own.min : own.max && day > own.max ? own.max : day;
@@ -56,7 +56,7 @@ export function Calendar(props: CalendarProps) {
   createComputed(on(() => chosen().from, day => { if (day && day !== untrack(cursor)) { setCursor(clamp(day)); setView(clamp(day).slice(0, 7)); } }, { defer: true }));
   const key = (event: KeyboardEvent & { currentTarget: HTMLDivElement; target: Element }) => {
     invoke(own.onKeyDown, event);
-    const day = (event.target as HTMLElement).dataset.day;
+    const day = (event.target as HTMLElement).dataset["day"];
     if (!day || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const side = getComputedStyle(host).direction === "rtl" ? -1 : 1, column = (new Date(ms(day)).getUTCDay() - start() + 7) % 7;
     const next = { ArrowLeft: () => plus(day, -side), ArrowRight: () => plus(day, side), ArrowUp: () => plus(day, -7), ArrowDown: () => plus(day, 7), Home: () => plus(day, -column), End: () => plus(day, 6 - column),
@@ -93,8 +93,8 @@ export function Calendar(props: CalendarProps) {
   return <div role="group" aria-label={own.label} {...attrs} ref={element => { host = element; give(own.ref, element); }} onKeyDown={key} onPointerLeave={event => { invoke(own.onPointerLeave, event); hover(undefined); }}><For each={Array.from({ length: own.months ?? 1 }, (_, index) => index)}>{month}</For></div>;
 }
 
-/** A field that opens a Calendar under it. */
-export function DatePicker(props: CommonField & Common & (OneDay | ManyDays) & { placeholder?: string; disabled?: boolean; name?: string; months?: number; format?: Intl.DateTimeFormatOptions; label: string; class?: string }) {
+/** A field that opens a Calendar under it. With `name` a form sends the day, or a range as `from/to`. */
+export function DatePicker(props: CommonField & Common & (OneDay | ManyDays) & { placeholder?: string | undefined; disabled?: boolean | undefined; name?: string | undefined; months?: number | undefined; format?: Intl.DateTimeFormatOptions | undefined; label: string; class?: string | undefined }) {
   const [field, calendar, own] = splitProps(props, ["label", "hint", "error", "icon", "suffix", "parts", "id", "rootClass", "aria-describedby", "aria-invalid"], [...names, "months"]);
   const words = () => {
     const shape = format(calendar.lang, own.format ?? { dateStyle: "medium" });
@@ -103,9 +103,9 @@ export function DatePicker(props: CommonField & Common & (OneDay | ManyDays) & {
     return from ? to ? shape.formatRange(ms(from), ms(to)) : shape.format(ms(from)) + " –" : "";
   };
   const sent = () => calendar.range ? [(calendar.value as DayRange).from, (calendar.value as DayRange).to].filter(Boolean).join("/") : calendar.value as Day ?? "";
-  return <FormField {...field} rootClass={cls("kit-date", field.rootClass)}>{state => <Popover label={props.label} align="start" gap={6} class="kit-date-panel" trigger={open => <button type="button" class="kit-select-button" disabled={own.disabled} {...state} {...open}>
-      <Show when={words()} fallback={<span class="kit-placeholder">{own.placeholder ?? "\u00a0"}</span>}><span>{words()}</span></Show><CalendarIcon/></button>}>{close => <Calendar {...calendar as unknown as Omit<CalendarProps & ManyDays, "label">} label={props.label} onValueChange={(value: DayRange) => {
+  return <FormField {...field} rootClass={cls("kit-date", field.rootClass)}>{state => <>{own.name && <input type="hidden" name={own.name} value={sent()} disabled={own.disabled}/>}<Popover label={props.label} align="start" gap={6} class="kit-date-panel" trigger={open => <button type="button" class="kit-select-button" disabled={own.disabled} {...state} {...open}>
+      <Show when={words()} fallback={<span class="kit-placeholder">{own.placeholder ?? "\u00a0"}</span>}><span>{words()}</span></Show><CalendarIcon/></button>}>{close => <Calendar {...calendar as unknown as Omit<CalendarProps & ManyDays, "label">} label={props.label} ref={(host: HTMLElement) => queueMicrotask(() => host.querySelector<HTMLElement>(".kit-day[tabindex='0']")?.focus())} onValueChange={(value: DayRange) => {
       (calendar.onValueChange as (value: DayRange) => void)(value);
       if (!calendar.range || value.to) close();
-    }}/>}</Popover>}</FormField>;
+    }}/>}</Popover></>}</FormField>;
 }

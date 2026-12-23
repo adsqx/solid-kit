@@ -1,3 +1,4 @@
+/// <reference path="./css.d.ts" />
 // Solid Kit. Each line is one module with its own styles: a page takes only what it names.
 export type { Look, Part, Slot } from "./presentation";
 export { KitButton, KitLink, type ButtonLook, type KitButtonProps } from "./button";

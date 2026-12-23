@@ -7,10 +7,10 @@ import { TextField } from "./field";
 import { give, type Slot } from "./presentation";
 import "./questionnaire.css";
 
-export type Question = { id: string; title: Slot; hint?: Slot; options?: readonly { value: string; label: string; hint?: Slot }[]; /** Several answers. */ many?: boolean; /** Label of a field for an answer in own words. */ own?: string; optional?: boolean };
+export type Question = { id: string; title: Slot; hint?: Slot; options?: readonly { value: string; label: string; hint?: Slot }[] | undefined; /** Several answers. */ many?: boolean | undefined; /** Label of a field for an answer in own words. */ own?: string | undefined; optional?: boolean | undefined };
 export type Answer = { chosen: string[]; own: string };
 /** A few questions, one at a time: a form a model asks, or the first steps of an app. */
-export function Questionnaire(props: Omit<CardProps, "children" | "title" | "footer"> & { questions: readonly Question[]; onDone: (answers: Record<string, Answer>) => void; backLabel?: string; nextLabel?: string; skipLabel?: string; doneLabel?: string }) {
+export function Questionnaire(props: Omit<CardProps, "children" | "title" | "footer"> & { questions: readonly Question[]; onDone: (answers: Record<string, Answer>) => void; backLabel?: string | undefined; nextLabel?: string | undefined; skipLabel?: string | undefined; doneLabel?: string | undefined }) {
   const [asked, card] = splitProps(props, ["questions", "onDone", "backLabel", "nextLabel", "skipLabel", "doneLabel"]), [at, go] = createSignal(0), [answers, setAnswers] = createSignal<Record<string, Answer>>({});
   const question = createMemo(() => asked.questions[Math.min(at(), asked.questions.length - 1)]), last = () => at() >= asked.questions.length - 1;
   const answer = () => answers()[question()?.id ?? ""] ?? { chosen: [], own: "" }, answered = () => answer().chosen.length > 0 || answer().own.trim() !== "";

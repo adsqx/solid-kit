@@ -4,9 +4,9 @@ import { splitProps, type JSX } from "solid-js";
 import { part, root, slot, type Part, type Slot } from "./presentation";
 import "./data.css";
 
-export type TableProps = Part<HTMLDivElement> & { label: string; head: Slot; children: Slot; stack?: boolean; parts?: {
-  table?: JSX.IntrinsicElements["table"]; head?: Part<HTMLTableSectionElement>; body?: Part<HTMLTableSectionElement>;
-} };
+export type TableProps = Part<HTMLDivElement> & { label: string; head: Slot; children: Slot; stack?: boolean | undefined; parts?: {
+  table?: JSX.IntrinsicElements["table"] | undefined; head?: Part<HTMLTableSectionElement> | undefined; body?: Part<HTMLTableSectionElement> | undefined;
+} | undefined };
 /** Native table in its own scroller. Cells align right; `data-left` turns one left, `data-tone` colours it.
  * `stack`: on a narrow width each record becomes a small block and shows the cells' `data-label`. */
 export function Table(props: TableProps) {
@@ -17,13 +17,13 @@ export function Table(props: TableProps) {
   </div>;
 }
 
-export function Rows(props: Part<HTMLUListElement> & { label?: string; children: Slot }) {
+export function Rows(props: Part<HTMLUListElement> & { label?: string | undefined; children: Slot }) {
   const [own, rest] = splitProps(props, ["label"]), attrs = root("kit-rows", rest);
   return <ul aria-label={own.label} {...attrs}/>;
 }
 export type RowProps = Omit<Part<HTMLLIElement>, "title" | "children"> & {
-  lead?: Slot; title: Slot; note?: Slot; value?: Slot; detail?: Slot; tone?: string; actions?: Slot; busy?: boolean;
-  parts?: { lead?: Part<HTMLSpanElement>; main?: Part<HTMLDivElement>; value?: Part<HTMLDivElement>; actions?: Part<HTMLDivElement> };
+  lead?: Slot; title: Slot; note?: Slot; value?: Slot; detail?: Slot; tone?: string | undefined; actions?: Slot; busy?: boolean | undefined;
+  parts?: { lead?: Part<HTMLSpanElement> | undefined; main?: Part<HTMLDivElement> | undefined; value?: Part<HTMLDivElement> | undefined; actions?: Part<HTMLDivElement> | undefined } | undefined;
 };
 /** One record: picture or badge, name with a note, value with a note, actions. */
 export function Row(props: RowProps) {
@@ -42,7 +42,7 @@ export function Facts(props: Part<HTMLDListElement>) {
   const [, rest] = splitProps(props, []), attrs = root("kit-facts", rest);
   return <dl {...attrs}/>;
 }
-export function Fact(props: Omit<Part<HTMLDivElement>, "children"> & { label: Slot; value: Slot; tone?: string; parts?: { term?: Part<HTMLElement>; value?: Part<HTMLElement> } }) {
+export function Fact(props: Omit<Part<HTMLDivElement>, "children"> & { label: Slot; value: Slot; tone?: string | undefined; parts?: { term?: Part<HTMLElement> | undefined; value?: Part<HTMLElement> | undefined } | undefined }) {
   const [own, attrs] = splitProps(props, ["label", "value", "tone", "parts"]), term = part("", own, "term"), value = part("", own, "value");
   return <div {...attrs}><dt {...term}>{own.label}</dt><dd {...value} data-tone={own.tone}>{own.value}</dd></div>;
 }

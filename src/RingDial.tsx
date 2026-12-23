@@ -12,7 +12,7 @@ const spoke = (inner: number, step: number, keep: (i: number) => boolean) => Arr
 }).join("");
 const fine = spoke(95.6, 5, i => i % 6 !== 0), major = spoke(92.4, 5, i => i % 6 === 0);
 
-export function RingDial(props: Omit<Part<HTMLDivElement>, "children"> & { shares: readonly Share[]; label: string; children?: JSX.Element; parts?: { svg?: JSX.SvgSVGAttributes<SVGSVGElement>; center?: Part<HTMLDivElement> } }) {
+export function RingDial(props: Omit<Part<HTMLDivElement>, "children"> & { shares: readonly Share[]; label: string; children?: JSX.Element; parts?: { svg?: JSX.SvgSVGAttributes<SVGSVGElement> | undefined; center?: Part<HTMLDivElement> | undefined } | undefined }) {
   const [own, rest] = splitProps(props, ["shares", "label", "children", "parts"]), attrs = root("kit-ring", rest), center = part("kit-ring-center", own, "center"), svg = part("", own, "svg");
   const arcs = createMemo(() => {
     const total = props.shares.reduce((sum, item) => sum + Math.max(0, item.value), 0);

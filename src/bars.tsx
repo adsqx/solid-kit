@@ -6,7 +6,7 @@ import "./bars.css";
 export type Bar = { label: string; value: number };
 /** Amounts next to each other, from a common line; below zero they hang. Plain elements: a change of one value moves one bar.
  * One series needs no legend: say in the card's title what it is. */
-export function BarChart(props: Omit<Part<HTMLDivElement>, "children"> & { bars: readonly Bar[]; label: string; format?: (value: number) => string; /** Colours gains and losses. */ signed?: boolean; height?: string; parts?: { tooltip?: Part<HTMLDivElement> } }) {
+export function BarChart(props: Omit<Part<HTMLDivElement>, "children"> & { bars: readonly Bar[]; label: string; format?: ((value: number) => string) | undefined; /** Colours gains and losses. */ signed?: boolean | undefined; height?: string | undefined; parts?: { tooltip?: Part<HTMLDivElement> | undefined } | undefined }) {
   const [own, rest] = splitProps(props, ["bars", "label", "format", "signed", "height", "parts"]), attrs = root("kit-bars", rest), tip = part("kit-tip", own, "tooltip"), [at, set] = createSignal(-1);
   const say = (value: number) => own.format?.(value) ?? String(value);
   const scale = createMemo(() => { let low = 0, high = 0; for (const { value } of own.bars) { if (value < low) low = value; if (value > high) high = value; } return { low, span: high - low || 1 }; }, undefined, { equals: (a, b) => a.low === b.low && a.span === b.span });
@@ -21,7 +21,7 @@ export function BarChart(props: Omit<Part<HTMLDivElement>, "children"> & { bars:
 }
 
 /** The shape of a series in a line of text or a table cell. The numbers belong next to it. */
-export function Sparkline(props: Omit<Part<HTMLSpanElement>, "children"> & { values: readonly number[]; label?: string; tone?: "up" | "down" | "flat" }) {
+export function Sparkline(props: Omit<Part<HTMLSpanElement>, "children"> & { values: readonly number[]; label?: string | undefined; tone?: "up" | "down" | "flat" | undefined }) {
   const [own, rest] = splitProps(props, ["values", "label", "tone"]), attrs = root("kit-spark", rest);
   const path = createMemo(() => { const values = own.values; let low = Infinity, high = -Infinity; for (const value of values) { if (value < low) low = value; if (value > high) high = value; }
     return values.map((value, index) => `${index ? "L" : "M"}${(index / Math.max(1, values.length - 1) * 100).toFixed(1)} ${(22 - (value - low) / (high - low || 1) * 20).toFixed(1)}`).join(""); });

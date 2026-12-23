@@ -9,10 +9,10 @@ import "./popover.css";
 export type TriggerProps = { onClick: (event: MouseEvent) => void; "aria-expanded": boolean; "aria-controls": string | undefined; "aria-haspopup": "dialog" | "menu" };
 export type PopoverProps = Look & {
   /** Leave `open` out and the panel opens itself: `trigger={t => <KitButton {...t}>Filter</KitButton>}`. */
-  open?: boolean; onClose?: () => void; onOpenChange?: (open: boolean) => void;
-  label: string; align?: Align; side?: Side; gap?: number;
-  trigger: Slot | ((trigger: TriggerProps) => Slot); children: Slot | ((close: () => void) => Slot); panelId?: string;
-  rootProps?: Part<HTMLDivElement>; panelProps?: Part<HTMLDivElement>;
+  open?: boolean | undefined; onClose?: (() => void) | undefined; onOpenChange?: ((open: boolean) => void) | undefined;
+  label: string; align?: Align | undefined; side?: Side | undefined; gap?: number | undefined;
+  trigger: Slot | ((trigger: TriggerProps) => Slot); children: Slot | ((close: () => void) => Slot); panelId?: string | undefined;
+  rootProps?: Part<HTMLDivElement> | undefined; panelProps?: Part<HTMLDivElement> | undefined;
 };
 /** A slot, or a function that makes one from what it is given. */
 const fill = <A,>(slot: Slot | ((given: A) => Slot), given: A) => typeof slot === "function" && slot.length ? untrack(() => (slot as (given: A) => Slot)(given)) : slot as Slot;
@@ -51,8 +51,8 @@ export function Popover(props: PopoverProps) {
 
 /** The floating card itself, for a block that opens its own way. */
 export function Panel(props: Look & {
-  anchor: Parameters<typeof float>[1]; placement: () => Placement; inside?: (node: Node) => boolean; onClose: (why: "escape" | "outside") => void;
-  label?: string; role?: JSX.HTMLAttributes<HTMLDivElement>["role"]; id?: string; attrs?: Part<HTMLDivElement>; children: Slot;
+  anchor: Parameters<typeof float>[1]; placement: () => Placement; inside?: ((node: Node) => boolean) | undefined; onClose: (why: "escape" | "outside") => void;
+  label?: string | undefined; role?: JSX.HTMLAttributes<HTMLDivElement>["role"]; id?: string | undefined; attrs?: Part<HTMLDivElement> | undefined; children: Slot;
 }) {
   let panel!: HTMLDivElement;
   const [own, rest] = splitProps(bag(props, "attrs"), ["class", "classList", "style", "ref"]);
@@ -65,7 +65,7 @@ export function Panel(props: Look & {
 }
 
 let last = 0;
-type HoverProps = { children: Slot; side?: Side; align?: Align; delay?: number };
+type HoverProps = { children: Slot; side?: Side | undefined; align?: Align | undefined; delay?: number | undefined };
 /** Opens while the pointer or the keyboard is on the first element of the slot. The events are Solid's delegated ones and the
  * wrapper has no box, so a table with a thousand hints costs a thousand plain elements. */
 function hover(props: HoverProps, stay: boolean, panel: (open: { anchor: () => Element | null; close: () => void; hold: () => void; leave: () => void }) => Slot) {

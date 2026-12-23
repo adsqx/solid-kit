@@ -12,7 +12,7 @@ const Inside = (props: { icon?: Slot; suffix?: Slot; children: Slot }) => <>
 /** Label + control + hint. The control is a slot, so any input, select or custom widget fits.
  * `for`: the control has this id, so its name is the label alone (use it when a button sits inside).
  * `bare`: the label stays for screen readers only. */
-export function Field(props: Omit<Part<HTMLElement>, "for"> & { label: Slot; hint?: Slot; tone?: Tone; icon?: Slot; suffix?: Slot; bare?: boolean; for?: string; parts?: { label?: Part<HTMLElement>; box?: Part<HTMLSpanElement>; hint?: Part<HTMLSpanElement> } }) {
+export function Field(props: Omit<Part<HTMLElement>, "for"> & { label: Slot; hint?: Slot; tone?: Tone | undefined; icon?: Slot; suffix?: Slot; bare?: boolean | undefined; for?: string | undefined; parts?: { label?: Part<HTMLElement> | undefined; box?: Part<HTMLSpanElement> | undefined; hint?: Part<HTMLSpanElement> | undefined } | undefined }) {
   const [own, rest] = splitProps(props, ["label", "hint", "tone", "icon", "suffix", "bare", "for", "children", "parts"]);
   const attrs = root("kit-field", rest), label = part("kit-field-label", own, "label"), box = part("kit-field-box", own, "box");
   return <Dynamic component={(own.for ? "div" : "label") as "div"} {...attrs as Part<HTMLDivElement>} data-bare={own.bare || undefined}>
@@ -28,13 +28,13 @@ export function InputGroup(props: Part<HTMLDivElement> & { icon?: Slot; suffix?:
 }
 
 export type FieldParts = {
-  root?: Part<HTMLDivElement>; label?: Part<HTMLLabelElement>; box?: Part<HTMLDivElement>; hint?: Part<HTMLSpanElement>; error?: Part<HTMLSpanElement>;
+  root?: Part<HTMLDivElement> | undefined; label?: Part<HTMLLabelElement> | undefined; box?: Part<HTMLDivElement> | undefined; hint?: Part<HTMLSpanElement> | undefined; error?: Part<HTMLSpanElement> | undefined;
 };
 export type CommonField = {
-  label: Slot; hint?: Slot; error?: Slot; icon?: Slot; suffix?: Slot; rootClass?: string; parts?: FieldParts; id?: string;
-  "aria-describedby"?: string; "aria-invalid"?: JSX.InputHTMLAttributes<HTMLInputElement>["aria-invalid"];
+  label: Slot; hint?: Slot; error?: Slot; icon?: Slot; suffix?: Slot; rootClass?: string | undefined; parts?: FieldParts | undefined; id?: string | undefined;
+  "aria-describedby"?: string | undefined; "aria-invalid"?: JSX.InputHTMLAttributes<HTMLInputElement>["aria-invalid"];
 };
-export type ControlState = { id: string; "aria-describedby"?: string; "aria-invalid"?: CommonField["aria-invalid"] };
+export type ControlState = { id: string; "aria-describedby"?: string | undefined; "aria-invalid"?: CommonField["aria-invalid"] };
 export const fieldProps = ["label", "hint", "error", "icon", "suffix", "id", "rootClass", "parts", "aria-describedby", "aria-invalid"] as const;
 
 /** Shared label/description/validation wiring. Render one control with the supplied native attrs. */
@@ -57,13 +57,13 @@ export function FormField(props: CommonField & { children: (control: ControlStat
 }
 
 export type TextFieldProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type" | "children"> & CommonField & {
-  type?: "text" | "search" | "email" | "tel" | "url" | "password" | "number" | "date" | "time" | "datetime-local" | "month";
+  type?: "text" | "search" | "email" | "tel" | "url" | "password" | "number" | "date" | "time" | "datetime-local" | "month" | undefined;
 };
 export function TextField(props: TextFieldProps) {
   const [field, input] = splitProps(props, fieldProps);
   return <FormField {...field}>{control => <input type="text" {...input} {...control}/>}</FormField>;
 }
-export type TextAreaFieldProps = JSX.TextareaHTMLAttributes<HTMLTextAreaElement> & CommonField & { /** The box grows with the text. */ grow?: boolean };
+export type TextAreaFieldProps = JSX.TextareaHTMLAttributes<HTMLTextAreaElement> & CommonField & { /** The box grows with the text. */ grow?: boolean | undefined };
 export function TextAreaField(props: TextAreaFieldProps) {
   const [field, own, input] = splitProps(props, fieldProps, ["grow"]);
   return <FormField {...field}>{control => <textarea data-grow={own.grow || undefined} {...input} {...control}/>}</FormField>;
@@ -76,9 +76,9 @@ export function SelectField(props: SelectFieldProps) {
 
 /** A number picked by dragging. `text` says the value in words when a bare number is not enough. */
 export function Slider(props: Omit<Part<HTMLLabelElement>, "onInput" | "children"> & {
-  label: string; value: number; min: number; max: number; step?: number; text?: string; onInput: (value: number) => void;
-  inputProps?: Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "min" | "max" | "step" | "onInput">;
-  labelProps?: Part<HTMLSpanElement>; outputProps?: JSX.OutputHTMLAttributes<HTMLOutputElement>;
+  label: string; value: number; min: number; max: number; step?: number | undefined; text?: string | undefined; onInput: (value: number) => void;
+  inputProps?: Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "min" | "max" | "step" | "onInput"> | undefined;
+  labelProps?: Part<HTMLSpanElement> | undefined; outputProps?: JSX.OutputHTMLAttributes<HTMLOutputElement> | undefined;
 }) {
   const [own, rest] = splitProps(props, ["label", "value", "min", "max", "step", "text", "onInput", "inputProps", "labelProps", "outputProps"]), attrs = root("kit-slider", rest);
   const at = () => (own.max > own.min ? (own.value - own.min) / (own.max - own.min) * 100 : 0) + "%";
@@ -91,7 +91,7 @@ export function Slider(props: Omit<Part<HTMLLabelElement>, "onInput" | "children
 /** A code from a message, one box for each sign. It is one native input under the boxes, so pasting, the phone's
  * suggestion and a password manager work. */
 export function CodeField(props: Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "onInput" | "value" | "maxLength" | "children"> & CommonField & {
-  length?: number; value: string; onInput: (value: string) => void; onComplete?: (value: string) => void; letters?: boolean;
+  length?: number | undefined; value: string; onInput: (value: string) => void; onComplete?: ((value: string) => void) | undefined; letters?: boolean | undefined;
 }) {
   const [field, own, input] = splitProps(props, fieldProps, ["length", "value", "onInput", "onComplete", "letters"]), size = () => own.length ?? 6;
   return <FormField {...field} rootClass={cls("kit-code", field.rootClass)}>{control => <>

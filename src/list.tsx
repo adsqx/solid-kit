@@ -4,7 +4,7 @@ import { For, Show, createMemo, createSelector, createSignal, type Accessor } fr
 import { cls, type Slot } from "./presentation";
 import "./list.css";
 
-export type ListOption = { value: string; label: string; /** Options under one name follow each other. */ group?: string; disabled?: boolean };
+export type ListOption = { value: string; label: string; /** Options under one name follow each other. */ group?: string | undefined; disabled?: boolean | undefined };
 /** Text as people type it: no case, no accents. */
 export const normalized = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase().replaceAll("ł", "l");
 
@@ -25,7 +25,7 @@ export function createOptions<T extends ListOption>(choices: Accessor<readonly T
   };
 }
 
-export function Options<T extends ListOption>(props: { list: OptionList<T>; label: string; chosen: (value: string) => boolean; many?: boolean; onPick: (option: T) => void; render?: (option: T) => Slot; empty?: Slot; class?: string }) {
+export function Options<T extends ListOption>(props: { list: OptionList<T>; label: string; chosen: (value: string) => boolean; many?: boolean | undefined; onPick: (option: T) => void; render?: ((option: T) => Slot) | undefined; empty?: Slot; class?: string | undefined }) {
   const choices = props.list.choices, active = createSelector(() => props.list.option());
   return <>
     <div id={props.list.listId} role="listbox" aria-label={props.label} aria-multiselectable={props.many || undefined} class={cls("kit-choice-list", props.class)}>

@@ -5,7 +5,7 @@ export type Slot = JSX.Element;
 /** `data-*` may be given in an object too, not only as an attribute in JSX. */
 export type Data = { [name: `data-${string}`]: string | number | boolean | undefined };
 export type Part<T extends Element> = JSX.HTMLAttributes<T> & Data;
-export type Look = { class?: string; classList?: Record<string, boolean | undefined>; style?: JSX.CSSProperties };
+export type Look = { class?: string | undefined; classList?: Record<string, boolean | undefined> | undefined; style?: JSX.CSSProperties | undefined };
 
 export const cls = (base: string, extra?: string) => extra ? base + " " + extra : base;
 const own = Object.getOwnPropertyDescriptor;
@@ -13,12 +13,12 @@ const plain = (value: object) => !($PROXY in value);
 
 /** The attributes of a block's root: the rest that splitProps made for this block, with the built-in class in front.
  * Keep the result in a constant and spread that: a call inside {...} makes Solid build a proxy for every element. */
-export function root<A extends object>(builtIn: string, rest: A): A & { class?: string } {
+export function root<A extends object>(builtIn: string, rest: A): A & { class?: string | undefined } {
   const given = own(rest, "class");
   // Merged props come as a proxy, or, while a server renders, with getters that cannot be replaced.
-  if (!plain(rest) || given && !given.configurable) return mergeProps(rest, { get class() { return cls(builtIn, (rest as { class?: string }).class); } }) as A & { class?: string };
+  if (!plain(rest) || given && !given.configurable) return mergeProps(rest, { get class() { return cls(builtIn, (rest as { class?: string | undefined }).class); } }) as A & { class?: string | undefined };
   if (given?.get) { const read = given.get; Object.defineProperty(rest, "class", { get: () => cls(builtIn, read()), enumerable: true, configurable: true }); }
-  else (rest as { class?: string }).class = cls(builtIn, given?.value);
+  else (rest as { class?: string | undefined }).class = cls(builtIn, given?.value);
   return rest;
 }
 
@@ -31,11 +31,11 @@ export function bag<P extends object, K extends keyof P>(props: P, key: K): NonN
   return mergeProps(() => (props[key] ?? {}) as object) as NonNullable<P[K]>;
 }
 
-type Parts<P> = P extends { parts?: infer A } ? NonNullable<A> : never;
+type Parts<P> = P extends { parts?: infer A | undefined } ? NonNullable<A> : never;
 /** Attributes of a named inner element (`parts.title`). Styling a part adds to its built-in class; a part
  * nobody touches costs one constant object. */
-export function part<P extends { parts?: object }, K extends keyof Parts<P>>(builtIn: string, props: P, name: K): NonNullable<Parts<P>[K]> {
-  type Attrs = { class?: string };
+export function part<P extends { parts?: object | undefined }, K extends keyof Parts<P>>(builtIn: string, props: P, name: K): NonNullable<Parts<P>[K]> {
+  type Attrs = { class?: string | undefined };
   type Result = NonNullable<Parts<P>[K]>;
   const given = own(props, "parts"), fixed = !given || "value" in given && (!given.value || plain(given.value));
   if (fixed) {

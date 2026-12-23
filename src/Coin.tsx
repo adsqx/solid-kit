@@ -14,14 +14,14 @@ const nameOf = (symbol: string) => assetOf(symbol).replace(/^10{2,}(?=\p{L})/u, 
 const letters = (coin: string) => Array.from(coin).slice(0, 2).join("");
 
 /** Round mark of a person or an agent: a picture, or two letters of the name while there is none. Size: --kit-avatar. */
-export function Avatar(props: Omit<Part<HTMLSpanElement>, "children"> & { name: string; src?: string }) {
+export function Avatar(props: Omit<Part<HTMLSpanElement>, "children"> & { name: string; src?: string | undefined }) {
   const [own, rest] = splitProps(props, ["name", "src"]), attrs = root("kit-avatar", rest), [failed, fail] = createSignal<string>();
   return <span aria-hidden="true" {...attrs}>{own.src && failed() !== own.src ? <img src={own.src} alt="" loading="lazy" decoding="async" onError={() => fail(own.src)}/> : own.name.slice(0, 2)}</span>;
 }
 
 /** Round mark of a pair's coin, or two letters of the name when there is none. Size: --kit-coin.
  * `path`: where the page serves the package's coins folder; each file is read when first seen. */
-export function Coin(props: Omit<Part<HTMLSpanElement>, "children"> & { symbol: string; path?: string }) {
+export function Coin(props: Omit<Part<HTMLSpanElement>, "children"> & { symbol: string; path?: string | undefined }) {
   const [own, rest] = splitProps(props, ["symbol", "path"]), attrs = root("kit-coin", rest);
   const coin = createMemo(() => nameOf(own.symbol)), picture = () => !glyphs[coin()] && drawn.has(coin());
   // A memo: the symbol may come from a row that is read again at every price.

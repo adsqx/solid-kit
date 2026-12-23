@@ -11,7 +11,7 @@ type NativeButton = JSX.ButtonHTMLAttributes<HTMLButtonElement>;
 const MenuContext = createContext<() => void>(() => {}), BarContext = createContext(false);
 
 /** The open menu: arrows, Home, End and letters move, Escape and a press outside close. */
-function MenuPanel(props: { id?: string; label: string; anchor: Parameters<typeof Panel>[0]["anchor"]; placement: () => Placement; inside?: (node: Node) => boolean; last?: boolean; still?: boolean; sub?: boolean; onClose: (restore: boolean) => void; children: Slot }) {
+function MenuPanel(props: { id?: string | undefined; label: string; anchor: Parameters<typeof Panel>[0]["anchor"]; placement: () => Placement; inside?: ((node: Node) => boolean) | undefined; last?: boolean | undefined; still?: boolean | undefined; sub?: boolean | undefined; onClose: (restore: boolean) => void; children: Slot }) {
   let panel!: HTMLDivElement, typed = "", typedAt = 0;
   const items = () => Array.from(panel.querySelectorAll<HTMLButtonElement>("[data-kit-action]")).filter(item => !item.disabled && item.closest("[role=menu]") === panel);
   onMount(() => { if (!props.still) queueMicrotask(() => items().at(props.last ? -1 : 0)?.focus()); });
@@ -30,7 +30,7 @@ function MenuPanel(props: { id?: string; label: string; anchor: Parameters<typeo
       typed = event.timeStamp - typedAt > 600 ? letter : typed + letter; typedAt = event.timeStamp;
       // Pressing one letter repeatedly cycles through matches for that letter.
       const prefix = [...typed].every(char => char === letter) ? letter : typed, start = prefix.length === 1 ? at + 1 : Math.max(0, at);
-      const found = [...all.slice(start), ...all.slice(0, start)].find(item => (item.dataset.label ?? item.textContent ?? "").trim().toLocaleLowerCase().startsWith(prefix));
+      const found = [...all.slice(start), ...all.slice(0, start)].find(item => (item.dataset["label"] ?? item.textContent ?? "").trim().toLocaleLowerCase().startsWith(prefix));
       if (found) go(found);
     }
   };
@@ -39,11 +39,11 @@ function MenuPanel(props: { id?: string; label: string; anchor: Parameters<typeo
 }
 
 export type MenuItemProps = Omit<NativeButton, "onSelect" | "type" | "role"> & {
-  onSelect?: () => void; icon?: Slot; /** At the end of the row: a shortcut, a count. */ note?: Slot; tone?: "up" | "down";
-  /** What the letters look for, when the content is not plain text. */ label?: string;
-  /** The menu stays open after it. */ keep?: boolean;
+  onSelect?: (() => void) | undefined; icon?: Slot; /** At the end of the row: a shortcut, a count. */ note?: Slot; tone?: "up" | "down" | undefined;
+  /** What the letters look for, when the content is not plain text. */ label?: string | undefined;
+  /** The menu stays open after it. */ keep?: boolean | undefined;
 };
-export function MenuItem(props: MenuItemProps & { role?: "menuitem" | "menuitemcheckbox" | "menuitemradio" }) {
+export function MenuItem(props: MenuItemProps & { role?: "menuitem" | "menuitemcheckbox" | "menuitemradio" | undefined }) {
   const close = useContext(MenuContext), [own, rest] = splitProps(props, ["onSelect", "icon", "note", "tone", "label", "keep", "children", "onClick"]), attrs = root("kit-choice-item", rest);
   return <button role="menuitem" data-kit-action="" aria-label={own.label} data-label={own.label} {...attrs} type="button" tabindex="-1" data-tone={own.tone}
     onPointerMove={event => { if (event.pointerType === "mouse" && document.activeElement !== event.currentTarget) event.currentTarget.focus({ preventScroll: true }); }}
@@ -51,7 +51,7 @@ export function MenuItem(props: MenuItemProps & { role?: "menuitem" | "menuitemc
     {own.icon}<span>{own.children ?? own.label}</span>{slot(own, "note", note => <small>{note()}</small>)}</button>;
 }
 /** An item that is on or off; as `radio` it is one of a few. */
-export function MenuCheck(props: Omit<MenuItemProps, "onSelect" | "icon" | "onChange"> & { checked: boolean; onChange: (checked: boolean) => void; radio?: boolean }) {
+export function MenuCheck(props: Omit<MenuItemProps, "onSelect" | "icon" | "onChange"> & { checked: boolean; onChange: (checked: boolean) => void; radio?: boolean | undefined }) {
   const [own, rest] = splitProps(props, ["checked", "onChange", "radio"]);
   return <MenuItem keep {...rest} role={own.radio ? "menuitemradio" : "menuitemcheckbox"} aria-checked={own.checked} onSelect={() => own.onChange(own.radio || !own.checked)}
     icon={<CheckIcon style={{ visibility: own.checked ? "visible" : "hidden" }}/>}/>;
@@ -60,7 +60,7 @@ export const MenuLabel = (props: { children: Slot }) => <div class="kit-choice-l
 export const MenuLine = () => <hr class="kit-choice-line"/>;
 
 /** A menu that opens beside its item: hover, Enter or the arrow towards it. */
-export function SubMenu(props: { label: string; content?: Slot; icon?: Slot; disabled?: boolean; children: Slot }) {
+export function SubMenu(props: { label: string; content?: Slot; icon?: Slot; disabled?: boolean | undefined; children: Slot }) {
   const id = "kit-menu-" + createUniqueId(), [open, set] = createSignal(false), [still, setStill] = createSignal(false);
   let host!: HTMLDivElement, item!: HTMLButtonElement, timer = 0;
   const later = (next: boolean, wait: number) => { clearTimeout(timer); timer = window.setTimeout(() => { setStill(true); set(next); }, wait); };
@@ -76,21 +76,21 @@ export function SubMenu(props: { label: string; content?: Slot; icon?: Slot; dis
 }
 
 export type MenuAction = {
-  id: string; label: string; onSelect?: () => void; disabled?: boolean; content?: Slot; icon?: Slot; note?: Slot; tone?: "up" | "down";
-  /** Opens another menu. */ items?: readonly MenuAction[]; /** A line above this one. */ line?: boolean;
+  id: string; label: string; onSelect?: (() => void) | undefined; disabled?: boolean | undefined; content?: Slot; icon?: Slot; note?: Slot; tone?: "up" | "down" | undefined;
+  /** Opens another menu. */ items?: readonly MenuAction[] | undefined; /** A line above this one. */ line?: boolean | undefined;
 };
 const Actions = (props: { of: readonly MenuAction[] }) => <For each={props.of}>{item => <>
   {item.line && <MenuLine/>}
   {item.items ? <SubMenu label={item.label} content={item.content} icon={item.icon} disabled={item.disabled}><Actions of={item.items}/></SubMenu>
     : <MenuItem data-kit-action={item.id} label={item.label} icon={item.icon} note={item.note} tone={item.tone} disabled={item.disabled} onSelect={() => item.onSelect?.()}>{item.content}</MenuItem>}</>}</For>;
 
-type MenuContent = { /** Rows as data; for your own rows put MenuItem, MenuCheck, SubMenu … inside instead. */ actions?: readonly MenuAction[]; children?: Slot };
+type MenuContent = { /** Rows as data; for your own rows put MenuItem, MenuCheck, SubMenu … inside instead. */ actions?: readonly MenuAction[] | undefined; children?: Slot };
 export type ActionMenuProps = Omit<Part<HTMLDivElement>, "children"> & MenuContent & {
   /** Text label of the trigger (and default accessible name of the popup). */
   label: string;
   triggerContent?: Slot;
-  triggerProps?: Omit<Parameters<typeof KitButton>[0], "children" | "type" | "role" | "aria-haspopup" | "aria-expanded" | "aria-controls" | "onClick" | "onKeyDown"> & Data;
-  align?: Align;
+  triggerProps?: Omit<Parameters<typeof KitButton>[0], "children" | "type" | "role" | "aria-haspopup" | "aria-expanded" | "aria-controls" | "onClick" | "onKeyDown"> & Data | undefined;
+  align?: Align | undefined;
 };
 /** A button with a menu under it. */
 export function ActionMenu(props: ActionMenuProps) {
@@ -115,12 +115,12 @@ export function ActionMenu(props: ActionMenuProps) {
 }
 
 /** The menu of the right mouse button, a long press or the menu key, over whatever is inside. */
-export function ContextMenu(props: Omit<Part<HTMLDivElement>, "children"> & { label: string; actions?: readonly MenuAction[]; menu?: Slot; children: Slot }) {
-  const [own, rest] = splitProps(props, ["label", "actions", "menu", "children", "ref", "onContextMenu"]), attrs = root("kit-context", rest);
+export function ContextMenu(props: Omit<Part<HTMLDivElement>, "children"> & { label: string; actions?: readonly MenuAction[] | undefined; menu?: Slot; children: Slot }) {
+  const [own, rest] = splitProps(props, ["label", "actions", "menu", "children", "onContextMenu"]), attrs = root("kit-context", rest);
   const [at, open] = createSignal<{ x: number; y: number }>();
-  let host!: HTMLDivElement, before: HTMLElement | null = null;
+  let before: HTMLElement | null = null;
   const close = (restore = false) => { if (!at()) return; if (restore) before?.focus({ preventScroll: true }); open(undefined); };
-  return <div {...attrs} ref={element => { host = element; give(own.ref, element); }} onContextMenu={event => {
+  return <div {...attrs} onContextMenu={event => {
     invoke(own.onContextMenu, event);
     if (event.defaultPrevented) return;
     event.preventDefault();

@@ -5,18 +5,18 @@ import { ChevronIcon } from "./icons";
 import { cls, fixed, has, once, part, root, slot, when, type Part, type Slot } from "./presentation";
 import "./card.css";
 
-export type CardParts = { header?: Part<HTMLElement>; title?: Part<HTMLHeadingElement>; hint?: Part<HTMLParagraphElement>; actions?: Part<HTMLDivElement>; footer?: Part<HTMLElement> };
+export type CardParts = { header?: Part<HTMLElement> | undefined; title?: Part<HTMLHeadingElement> | undefined; hint?: Part<HTMLParagraphElement> | undefined; actions?: Part<HTMLDivElement> | undefined; footer?: Part<HTMLElement> | undefined };
 export type CardProps = Omit<Part<HTMLElement>, "title" | "children"> & {
-  parts?: CardParts;
-  as?: "section" | "article" | "aside" | "div" | "li" | "form";
+  parts?: CardParts | undefined;
+  as?: "section" | "article" | "aside" | "div" | "li" | "form" | undefined;
   /** plain: page surface, raised: lifted, glass: over content, ghost: no surface, accent: tinted. */
-  tone?: "plain" | "raised" | "glass" | "ghost" | "accent";
+  tone?: "plain" | "raised" | "glass" | "ghost" | "accent" | undefined;
   eyebrow?: Slot; title?: Slot; hint?: Slot; actions?: Slot; footer?: Slot; children?: Slot;
-  level?: 2 | 3 | 4;
-  label?: string;
+  level?: 2 | 3 | 4 | undefined;
+  label?: string | undefined;
   role?: JSX.HTMLAttributes<HTMLElement>["role"];
 };
-type HeaderProps = Pick<CardProps, "eyebrow" | "title" | "hint" | "actions" | "level" | "parts"> & { id?: string };
+type HeaderProps = Pick<CardProps, "eyebrow" | "title" | "hint" | "actions" | "level" | "parts"> & { id?: string | undefined };
 
 export function CardHeader(props: HeaderProps) { return header(props, once(props, "title"), () => props.id); }
 
@@ -54,7 +54,7 @@ export function Card(props: CardProps) {
     aria-labelledby={own["aria-labelledby"] ?? (own["aria-label"] || own.label || !has(title()) ? undefined : id)}>{inside()}</Dynamic>;
 }
 
-type FoldProps = Omit<JSX.DetailsHtmlAttributes<HTMLDetailsElement>, "title"> & { title: Slot; badge?: Slot; parts?: { summary?: Part<HTMLElement>; body?: Part<HTMLDivElement> } };
+type FoldProps = Omit<JSX.DetailsHtmlAttributes<HTMLDetailsElement>, "title"> & { title: Slot; badge?: Slot; parts?: { summary?: Part<HTMLElement> | undefined; body?: Part<HTMLDivElement> | undefined } | undefined };
 /** Native details: the keyboard and find-in-page work, the browser animates the height where it can. */
 export function Fold(props: FoldProps) {
   const [own, rest] = splitProps(props, ["title", "badge", "children", "parts"]);
@@ -67,7 +67,7 @@ export function FoldCard(props: FoldProps & { tone?: CardProps["tone"] }) {
   return <Fold {...rest} class={cls("kit-card", own.class)} data-tone={own.tone ?? "plain"}/>;
 }
 /** Folds under each other. `single`: opening one closes the one before (the browser does it, by name). */
-export function Accordion(props: Part<HTMLDivElement> & { single?: boolean; items?: readonly { id: string; title: Slot; body: Slot; open?: boolean }[] }) {
+export function Accordion(props: Part<HTMLDivElement> & { single?: boolean | undefined; items?: readonly { id: string; title: Slot; body: Slot; open?: boolean | undefined }[] | undefined }) {
   const name = createUniqueId(), [own, rest] = splitProps(props, ["single", "items", "children"]), attrs = root("kit-accordion", rest);
   return <div {...attrs}><For each={own.items}>{item => <Fold id={item.id} title={item.title} open={item.open} name={own.single ? name : undefined}>{item.body}</Fold>}</For>{own.children}</div>;
 }

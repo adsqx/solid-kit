@@ -5,9 +5,9 @@ import { cls, give, has, once, root, slot, styleWith, type Part, type Slot } fro
 import "./choice.css";
 
 type ChoiceProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type" | "onChange" | "children"> & {
-  children?: Slot; hint?: Slot; onChange?: (checked: boolean) => void; rootClass?: string;
+  children?: Slot; hint?: Slot; onChange?: ((checked: boolean) => void) | undefined; rootClass?: string | undefined;
 };
-function choice(type: "checkbox" | "radio", role: "switch" | undefined, props: ChoiceProps & { indeterminate?: boolean }) {
+function choice(type: "checkbox" | "radio", role: "switch" | undefined, props: ChoiceProps & { indeterminate?: boolean | undefined }) {
   const [own, rest] = splitProps(props, ["children", "hint", "onChange", "rootClass", "indeterminate", "ref"]), id = createUniqueId(), hint = once(own, "hint"), attrs = root(role ? "kit-switch" : "kit-check", rest);
   let input!: HTMLInputElement;
   if ("indeterminate" in own) createEffect(() => { input.indeterminate = Boolean(own.indeterminate); });
@@ -22,13 +22,13 @@ function choice(type: "checkbox" | "radio", role: "switch" | undefined, props: C
   </label>;
 }
 /** `indeterminate`: some of the things under it are chosen. */
-export const Checkbox = (props: ChoiceProps & { indeterminate?: boolean }) => choice("checkbox", undefined, props);
+export const Checkbox = (props: ChoiceProps & { indeterminate?: boolean | undefined }) => choice("checkbox", undefined, props);
 /** On or off, at once. */
 export const Switch = (props: ChoiceProps) => choice("checkbox", "switch", props);
 
-export type RadioOption<T extends string> = { value: T; label: Slot; hint?: Slot; disabled?: boolean };
+export type RadioOption<T extends string> = { value: T; label: Slot; hint?: Slot; disabled?: boolean | undefined };
 export function RadioGroup<T extends string>(props: Omit<Part<HTMLDivElement>, "onChange" | "children"> & {
-  label: string; options: readonly RadioOption<T>[]; value: T | undefined; onChange: (value: T) => void; name?: string; disabled?: boolean;
+  label: string; options: readonly RadioOption<T>[]; value: T | undefined; onChange: (value: T) => void; name?: string | undefined; disabled?: boolean | undefined;
 }) {
   const generated = createUniqueId(), [own, rest] = splitProps(props, ["label", "options", "value", "onChange", "name", "disabled"]), attrs = root("kit-radios", rest);
   return <div role="radiogroup" aria-label={own.label} {...attrs}><For each={own.options}>{option => choice("radio", undefined, {
@@ -36,12 +36,12 @@ export function RadioGroup<T extends string>(props: Omit<Part<HTMLDivElement>, "
     onChange: () => own.onChange(option.value), children: option.label, hint: option.hint })}</For></div>;
 }
 
-export type Segment<T extends string> = { value: T; label: Slot; tone?: "up" | "down"; disabled?: boolean };
+export type Segment<T extends string> = { value: T; label: Slot; tone?: "up" | "down" | undefined; disabled?: boolean | undefined };
 type ButtonsProps<T extends string> = Omit<Part<HTMLDivElement>, "onChange" | "children"> & {
   label: string; options: readonly Segment<T>[];
-  look?: "pills" | "track"; fill?: boolean; disabled?: boolean;
-  columns?: number;
-  optionProps?: (option: Segment<T>) => Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick" | "disabled">;
+  look?: "pills" | "track" | undefined; fill?: boolean | undefined; disabled?: boolean | undefined;
+  columns?: number | undefined;
+  optionProps?: ((option: Segment<T>) => Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick" | "disabled">) | undefined;
 };
 /** One choice out of a few. pills: separate buttons, track: one rail with a moving fill. */
 export const Segments = <T extends string>(props: ButtonsProps<T> & { value: T; onChange: (value: T) => void }) =>

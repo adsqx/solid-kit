@@ -19,13 +19,17 @@
     },
     "./tokens.css": "./src/tokens.css",
     "./skins.css": "./src/skins.css",
-    "./vite": "./vite.js",
+    "./vite": {
+      "types": "./vite.d.ts",
+      "default": "./vite.js"
+    },
     "./coins/*": "./coins/*",
     "./package.json": "./package.json"
   },
   "files": [
     "src",
     "vite.js",
+    "vite.d.ts",
     "coins",
     "README.md",
     "LICENSE",

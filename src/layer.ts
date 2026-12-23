@@ -2,7 +2,7 @@
 // cut them, and they stay where they are in the document: theme variables, focus order and events need no portal.
 import { onCleanup } from "solid-js";
 
-type Layer = { inside: (node: Node) => boolean; close: (why: "escape" | "outside") => void; native?: boolean };
+type Layer = { inside: (node: Node) => boolean; close: (why: "escape" | "outside") => void; native?: boolean | undefined };
 const layers: Layer[] = [];
 const key = (event: KeyboardEvent) => {
   const top = layers.at(-1);
@@ -30,7 +30,7 @@ export function layer(entry: Layer) {
 
 export type Side = "top" | "bottom" | "left" | "right";
 export type Align = "start" | "center" | "end";
-export type Placement = { side?: Side; align?: Align; gap?: number };
+export type Placement = { side?: Side | undefined; align?: Align | undefined; gap?: number | undefined };
 type Box = { left: number; right: number; top: number; bottom: number; width: number; height: number };
 const across = { top: "bottom", bottom: "top", left: "right", right: "left" } as const, edge = 8;
 
@@ -59,7 +59,7 @@ export function float(panel: HTMLElement, anchor: () => Element | Box | null | u
     put("top", Math.round(Math.max(edge, Math.min(y, high - tall - edge))) + "px");
     put("--kit-room", Math.round(most) + "px");
     put("--kit-anchor", Math.round(at.width) + "px");
-    if (panel.dataset.side !== side) panel.dataset.side = side;
+    if (panel.dataset["side"] !== side) panel.dataset["side"] = side;
   };
   const measure = () => {
     panel.style.removeProperty("--kit-room");  // its own height, not the one it was cut to

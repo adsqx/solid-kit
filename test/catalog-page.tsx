@@ -21,7 +21,7 @@ Object.assign(window, {
       const stop = render(() => make(own, slot => { built[slot] = (built[slot] ?? 0) + 1; return <i data-slot={slot}>{slot}</i>; }), host);
       const shown = host.querySelectorAll("[data-slot]").length, element = host.querySelector<HTMLElement>("[data-own=yes]");
       answer[name] = { built, taken: Boolean(element?.classList.contains("own") && element.style.outlineWidth === "7px"), builtIn: name === "Tooltip" || /Field(Error)?$/.test(name) && name !== "Field" || Boolean(element && element.classList.length > 1), left: 0 };
-      if (shown !== Object.keys(built).length) answer[name]!.built.shown = shown;
+      if (shown !== Object.keys(built).length) answer[name]!.built["shown"] = shown;
       stop(); answer[name]!.left = listening - before;
     }
     return answer;
