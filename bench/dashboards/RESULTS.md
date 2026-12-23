@@ -40,7 +40,7 @@ phone | baseline | 230.4/483.5 | 572.2/551.3 | 33.4 | 185.8 | 140.6 | 1280
 phone | solid | 300.7/176.0 | 559.1/670.0 | 33.3 | 104.6 | 235.3 | 1280
 ```
 
-Disabling the existing decor mask didn't materially improve p95 for tuned Solid in this short run. Keep it unchanged. The harness also offers a common fixed table width strategy for future matched tests.
+Disabling the existing decor mask didn't materially improve p95 for tuned Solid in this short run. Keep it unchanged. The separate [matched-width follow-up](LAYOUT.md) evaluates fixed layouts and compositor behavior.
 
 ## Measured output payloads
 

@@ -35,3 +35,5 @@ Every scored replay verifies fixture and sort, descriptions, filtering, empty re
 Graph diagnostics run separately; `FIXED_TABLE=1` tries common fixed column geometry in every arm; `DISABLE_SCROLL_MASK=1` disables the fading Kit table mask in both Solid arms for diagnosis. These controls are explicit benchmark modes, not automatic production changes. An app with a known column layout can proactively set `parts.table.style` without forking Kit. The lab tests fast live tables but does not guarantee better performance for arbitrary user interfaces.
 
 For public components, see [the library's native props and part hooks](../../CUSTOMIZATION.md). For numbers, see [measured results](RESULTS.md).
+
+[Follow-up: matched-width table layout and separate paint/compositor traces](LAYOUT.md) tests fixed table geometry without switching the default.
