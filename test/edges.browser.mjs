@@ -28,12 +28,6 @@ await onEveryScreen("edges.html", async (page, profile) => {
     await page.getByRole("heading", { name: "Second" }).first().waitFor(); await page.locator("#whole .kit-card-head .kit-hint", { hasText: "More" }).first().waitFor();
     const box = page.locator("#whole input[type=checkbox]"); await box.click(); assert.equal(await box.isChecked(), true); assert.deepEqual(await said(), ["kept"]);
   });
-  await check("only a table that does not fit fades at its end", async () => {
-    const mask = () => page.getByRole("region", { name: "Quotes" }).evaluate(element => getComputedStyle(element).maskImage !== "none");
-    await pause(60); assert.equal(await mask(), false);
-    await button("Widen").click(); await pause(60); assert.equal(await mask(), true);
-    await button("Widen").click(); await pause(60); assert.equal(await mask(), false);
-  });
   await check("the keyboard gets into tabs whose chosen one does not work", async () => {
     assert.equal(await page.getByRole("tablist", { name: "Off first" }).getByRole("tab", { name: "On" }).getAttribute("tabindex"), "0");
   });

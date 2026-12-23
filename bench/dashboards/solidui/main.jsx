@@ -5,11 +5,13 @@ import { Card, CardTitle, CardHeader, CardContent } from "./ui/card";
 import { TextField, TextFieldLabel, TextFieldInput, TextFieldDescription, TextFieldErrorMessage } from "./ui/text-field";
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from "./ui/table";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
-import { skin } from "../shared/data";
+import { skin, createTickStep } from "../shared/data";
 import { createLedger } from "../solid-ledger";
 import "./theme.css";
+import { runRankUpdate } from "../shared/rank-focus.js";
 import "../shared/site.css";
 function App() {
+  const step = createTickStep();
   const [query, q] = createSignal(""),
     [mode, m] = createSignal("analytics"),
     [sort, s] = createSignal(false),
@@ -41,7 +43,7 @@ function App() {
         >
           Change skin
         </Button>
-        <Button class="action" onClick={update}>
+        <Button class="action" onClick={() => runRankUpdate(sort(), () => update(step()))}>
           Update values
         </Button>
       </div>

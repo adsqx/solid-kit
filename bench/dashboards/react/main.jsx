@@ -18,8 +18,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "./ui/dialog";
-import { seed, list, tick, metric, groups, skin } from "../shared/data";
+import { seed, list, tick, metric, groups, skin, createTickStep } from "../shared/data";
 import "./theme.css";
+import { runRankUpdate } from "../shared/rank-focus.js";
 import "../shared/site.css";
 const Row = memo(function Row({ row, select }) {
   return (
@@ -41,6 +42,7 @@ const Row = memo(function Row({ row, select }) {
   );
 });
 function App() {
+  const step = useMemo(createTickStep, []);
   const [rows, setRows] = useState(seed),
     [query, q] = useState(""),
     [mode, m] = useState("analytics"),
@@ -86,7 +88,7 @@ function App() {
         <Button
           className="action"
           variant="outline"
-          onClick={() => setRows(tick)}
+          onClick={() => runRankUpdate(sort, () => { const amount = step(); setRows(rows => tick(rows, amount)); })}
         >
           Update values
         </Button>

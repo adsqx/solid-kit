@@ -18,7 +18,7 @@ export const Bell = (props: { items: Notice[]; terminal: boolean }) => <Notifica
   renderRow={notice => <Row lead={notice.lead} title={notice.title} note={notice.note} parts={{ main: { class: "notification-copy" } }}/>}/>;
 ```
 
-Two things to know:
+Three things to know:
 
 - **An icon that a list keeps is a function**, `icon: () => <HomeIcon/>`, when it shows in more than one place. JSX makes one real element, and one element
   can only be in one place at a time.
