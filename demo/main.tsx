@@ -79,7 +79,7 @@ function Demo() {
         <Card class="wide" eyebrow="LineChart" title="Balance" actions={<Badge tone="up">+3.1%</Badge>} hint="Crosshair, keyboard arrows and a base line."><LineChart points={day} base={10_000} label="Balance over a day" format={money} tone="up"/></Card>
         <Card title="Shares" eyebrow="RingDial"><RingDial label="Shares" shares={[{ label: "Cash", value: 52, color: "var(--ink)" }, { label: "BTC", value: 30, color: "var(--accent)" }, { label: "ETH", value: 18, color: "var(--positive)" }]}><Stat label="Total" value="28,570" size="l"/></RingDial></Card>
         <Card title="Holdings" eyebrow="Rows · Coin · Sparkline"><Rows label="Holdings"><For each={coins}>{([name, units, value, change], index) => <Row lead={<Coin symbol={name + "USDT"}/>} title={name} note={<>{units} <Sparkline tone={change > 0 ? "up" : "down"} values={day.slice(index() * 20, index() * 20 + 24).map(point => point.value * Math.sign(change))}/></>} value={value} detail={signed(change)} tone={change > 0 ? "up" : "down"}/>}</For></Rows></Card>
-        <Card title="Profit by day" eyebrow="BarChart"><BarChart signed label="Profit by day" format={value => signed(value)} bars={[["Mon", 1.2], ["Tue", -.6], ["Wed", 2.3], ["Thu", .7], ["Fri", -1.4], ["Sat", .3], ["Sun", 1.8]].map(([label, value]) => ({ label: label as string, value: value as number }))}/></Card>
+        <Card class="wide" title="Profit by day" eyebrow="BarChart"><BarChart signed label="Profit by day" format={value => signed(value)} bars={[["Mon", 1.2], ["Tue", -.6], ["Wed", 2.3], ["Thu", .7], ["Fri", -1.4], ["Sat", .3], ["Sun", 1.8]].map(([label, value]) => ({ label: label as string, value: value as number }))}/></Card>
       </Group>
 
       <Group id="forms" title="Forms">

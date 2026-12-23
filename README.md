@@ -3,7 +3,7 @@
 A complete set of SolidJS blocks for apps, dashboards and chats. It covers what shadcn/ui covers and needs only Solid:
 no Radix, no Tailwind, no icon package. Slots for the content, CSS variables for the look, plain elements underneath.
 
-![Every block on one page](docs/dark.png)
+![The demo page](docs/dark.png)
 
 - **Light.** You load what you name: a `Card` is 5 kB of script, a `Select` 9 kB, all of it 36 kB and 12 kB of styles (gzip, without Solid).
 - **Fast.** A slot is built once, a change of one number moves one text node, long lists and tables mount what is in view.
