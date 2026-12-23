@@ -47,6 +47,8 @@ another `animation` to change it; with reduced motion there is none.
 
 ## With Tailwind 4
 
+If your app supplies all styles, use `solidKitUnstyled()` from `@adsq/solid-kit/vite` in the Vite plugins array. This removes Kit CSS under `src/`, including tokens and skins. Classes, attributes and behavior stay in place. Supply layout, focus, hidden states and any screen-reader-only rules yourself. Use one of these two plugins at a time.
+
 Plain styles win over the ones in a layer, so a utility on a block would do nothing. The plugin puts the kit's styles in a layer of their own:
 
 ```js

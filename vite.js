@@ -5,14 +5,24 @@ import { fileURLToPath } from "node:url";
 //   plugins: [solidKitLayer(), …]   and in the page's CSS:   @layer theme, base, kit, components, utilities;
 /** @param {string} [name] */
 export function solidKitLayer(name = "kit") {
+  return kitStyles("solid-kit-layer", code => `@layer ${name} {\n${code}\n}`);
+}
+
+/** Preserve the DOM and behavior in a site that owns all its component styles. */
+export function solidKitUnstyled() {
+  return kitStyles("solid-kit-unstyled", () => "");
+}
+
+/** @param {string} name @param {(code: string) => string} style */
+function kitStyles(name, style) {
   const folder = fileURLToPath(new URL("./src/", import.meta.url)).replaceAll("\\", "/");
   return {
-    name: "solid-kit-layer", enforce: /** @type {const} */ ("pre"),
+    name, enforce: /** @type {const} */ ("pre"),
     /** @param {string} code @param {string} id */
     transform(code, id) {
       const file = id.split("?")[0].replaceAll("\\", "/");
       if (!file.endsWith(".css") || !file.startsWith(folder) && !file.includes("/@adsq/solid-kit/src/")) return;
-      return { code: `@layer ${name} {\n${code}\n}`, map: null };
+      return { code: style(code), map: null };
     },
   };
 }

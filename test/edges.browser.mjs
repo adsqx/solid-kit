@@ -283,12 +283,15 @@ await onEveryScreen("edges.html", async (page, profile) => {
   await check("time goes on for the ones that wait, stands while the pointer is there, and the page hears of it", async () => {
     await page.mouse.move(1, 1);
     await page.evaluate(() => { for (const text of ["N1", "N2", "N3"]) window.toast(text); });
-    assert.equal(await page.locator(".kit-toaster .kit-toast:not(.kit-leaving)").count(), 2); await pause(700);
+    assert.equal(await page.locator(".kit-toaster .kit-toast:not(.kit-leaving)").count(), 2);
+    // Expiration and removal of the exit animation happen on separate clocks.
+    await page.locator(".kit-toaster .kit-toast").first().waitFor({ state: "detached", timeout: 2000 });
     assert.equal(await page.locator(".kit-toaster .kit-toast").count(), 0);
     if (phone) return;
     await page.evaluate(() => window.toast("Held")); await page.getByText("Held").hover(); await pause(600);
     assert.equal(await page.getByText("Held").count(), 1); assert.ok((await said()).includes("over"));
-    await page.mouse.move(1, 1); await pause(700); assert.equal(await page.getByText("Held").count(), 0);
+    await page.mouse.move(1, 1);
+    await page.getByText("Held").waitFor({ state: "detached", timeout: 2000 });
   });
   assert.deepEqual(failed, []);
   console.log(`Edges: ${profile}: windows, panels, menus, lists, looks, records, chat and news passed`);

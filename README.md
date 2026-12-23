@@ -29,13 +29,31 @@ export function Prices(props: { quotes: readonly Quote[] }) {
 }
 ```
 
-[Measured on 32 live updates](bench/dashboards/RANK.md), the ranked path moved 1,280 rows versus 1,968 with the previous Solid strategy. Timings depend on the machine. To reproduce, run `npm ci`, `npm --prefix bench/dashboards ci`, then `npx playwright install chromium` or set `CHROMIUM_PATH`. Use `npm run bench:rank` for CDP measurements or `npm run bench:browser` to try the dashboards interactively. The React/shadcn fixture is an external comparison. The React Kit has its own `npm run bench:react` and `npm run bench:react:browser`, and Angular Kit has `npm run bench:angular`.
+### Browser benchmarks
+
+**240 mounted rows · 32 updates · 40 changed values per update.** Each time is the median renderer task duration for the full replay in Chromium 158, in milliseconds. Lower is better. A and B are independent runs of ten rotating blocks per profile. The phone profile emulates a Pixel 7 on the desktop host.
+
+| Implementation | Desktop A / B (ms) | Phone A / B (ms) | Rows moved | Blur events |
+|---|---:|---:|---:|---:|
+| **Solid Kit · RankedTable** | **327 / 459** | **463** / 503 | **1,280** | **0** |
+| Svelte | 405 / 530 | 543 / **485** | 1,296 | 16 |
+| SolidUI | 452 / 567 | 502 / 600 | 1,968 | 32 |
+| React · shadcn | 658 / 831 | 824 / 649 | 3,232 | 16 |
+| Solid Kit · 0.2 For strategy | 538 / 698 | 638 / 594 | 1,968 | 32 |
+
+The ranked path moved **35% fewer rows** than the previous strategy, reaching the minimum for these inputs. All five kept the selected row focused after each commit. Only the ranked path avoided transient blur. Compared with Svelte, it finished sooner in 13 of 20 desktop pairs and 9 of 20 phone pairs. Layout remains the main cost on the phone profile.
+
+[Method, raw traces, CPU and p95 frames](bench/dashboards/RANK.md) · [Component comparisons](bench/elements/RESULTS.md) · [When to use moveBefore](bench/dashboards/RANK.md#when-to-use-movebefore)
+
+To reproduce, run `npm ci`, `npm --prefix bench/dashboards ci`, then `npx playwright install chromium` or set `CHROMIUM_PATH`. Use `npm run bench:rank` for CDP measurements or `npm run bench:browser` to try the dashboards interactively. The React/shadcn fixture is an external comparison. The React Kit has its own `npm run bench:react` and `npm run bench:react:browser`, and Angular Kit has `npm run bench:angular`.
 
 ## Install for Solid
 
 ```sh
 npm install 'git+https://github.com/adsqx/solid-kit.git' solid-js
 ```
+
+For a site with its own complete stylesheet, add `solidKitUnstyled()` from `@adsq/solid-kit/vite` to Vite plugins. [Styling options](CUSTOMIZATION.md) include a CSS layer for partial overrides.
 
 The package ships its TSX source, so the page compiles it with its own `vite-plugin-solid` (also for a server and hydration).
 
