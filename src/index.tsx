@@ -1,7 +1,7 @@
 // Reusable building blocks. Each one is a plain element with slots (props that take JSX) and CSS
 // variables for its look, so a card in a popover, a chat bubble or an analytics tile share one
 // implementation and differ only by data-tone and a few variables (kit.css documents them).
-import { For, Show, createMemo, createUniqueId, onCleanup, onMount, splitProps, type JSX } from "solid-js";
+import { For, Show, children, createMemo, createUniqueId, onCleanup, onMount, splitProps, type JSX } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import "./kit.css";
 
@@ -22,14 +22,17 @@ export type CardProps = Look & {
 };
 
 export function CardHeader(props: Pick<CardProps, "eyebrow" | "title" | "hint" | "actions" | "level"> & { id?: string }) {
-  return <Show when={props.title || props.eyebrow || props.actions}>
-    <header class="kit-card-head">
+  // A slot is a getter: read once here, or its elements would be built for every read.
+  const hint = children(() => props.hint), actions = children(() => props.actions);
+  const filled = (slot: typeof hint) => slot.toArray().some(part => part || part === 0) || undefined;
+  return <Show when={props.title || props.eyebrow || filled(actions)}>
+    <header class="kit-card-head" data-hint={filled(hint)} data-actions={filled(actions)}>
       <div>
         <Show when={props.eyebrow}><span class="kit-eyebrow">{props.eyebrow}</span></Show>
         <Show when={props.title}><Dynamic component={`h${props.level ?? 3}`} id={props.id} class="kit-title">{props.title}</Dynamic></Show>
-        <Show when={props.hint}><p class="kit-hint">{props.hint}</p></Show>
+        <Show when={filled(hint)}><p class="kit-hint">{hint()}</p></Show>
       </div>
-      <Show when={props.actions}><div class="kit-actions">{props.actions}</div></Show>
+      <Show when={filled(actions)}><div class="kit-actions">{actions()}</div></Show>
     </header>
   </Show>;
 }
