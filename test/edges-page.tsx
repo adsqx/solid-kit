@@ -72,6 +72,8 @@ render(() => <main style={{ display: "grid", gap: "2rem", padding: "1rem", "grid
   <section class="kit-stack"><Dressed live={mine()}/></section>
   <section id="whole" class="kit-stack"><k.Card {...whole()}>Words</k.Card><k.TextField {...whole()} label="Whole"/><k.KitButton {...whole()}>Whole</k.KitButton><k.NavItem {...whole()} href="#w">Whole</k.NavItem><k.KitLink {...whole()} href="#w">Whole</k.KitLink>
     <k.Checkbox {...whole()} checked onChange={() => say("kept")}>Whole</k.Checkbox><k.Stat {...whole()} label="Whole" value="1"/><k.Progress {...whole()} label="Whole" value={30}/><k.Bubble {...whole()}>Whole</k.Bubble><k.Fold {...whole()} title="Whole">Whole</k.Fold><k.CheckIcon {...whole()}/><k.Avatar {...whole()} name="Whole"/></section>
+  <section style={{ width: "240px" }}><button type="button" onClick={() => setMine(mine() === "wide" ? "mine" : "wide")}>Widen</button>
+    <k.Table label="Quotes" head={<tr><th>Name</th><th>Units</th></tr>} parts={{ table: { style: { "min-width": mine() === "wide" ? "540px" : "0" } } }}><tr><td>Alpha</td><td>1</td></tr></k.Table></section>
   <section><k.Tabs value="off"><k.TabsList aria-label="Off first"><k.TabsTrigger value="on">On</k.TabsTrigger><k.TabsTrigger value="off" disabled>Off</k.TabsTrigger></k.TabsList></k.Tabs></section>
   <k.ChatInput label="Write" value="Hello" onInput={() => undefined} onSend={() => say("sent")} disabled={busy()}/>
   <k.Toaster limit={2} time={400} onPointerEnter={() => say("over")}/>

@@ -1,7 +1,7 @@
 // Blocks that show records: a table, a list of rows and a list of facts. They lay themselves out by
 // their own width (container queries), so the same block fits a page, the right column and a phone.
-import { type JSX } from "solid-js";
-import { dress, part, root, slot, type Part, type Slot } from "./presentation";
+import { createSignal, onCleanup, onMount, type JSX } from "solid-js";
+import { dress, give, part, root, slot, type Part, type Slot } from "./presentation";
 import "./data.css";
 
 export type TableProps = Part<HTMLDivElement> & { label: string; head: Slot; children: Slot; stack?: boolean | undefined; parts?: {
@@ -10,7 +10,14 @@ export type TableProps = Part<HTMLDivElement> & { label: string; head: Slot; chi
 /** Native table in its own scroller. Cells align right; `data-left` turns one left, `data-tone` colours it.
  * `stack`: on a narrow width each record becomes a small block and shows the cells' `data-label`. */
 export function Table(props: TableProps) {
-  const attrs = root(props, ["label", "head", "children", "stack", "parts"], "kit-table"), table = part("", props, "table"), head = part("", props, "head"), body = part("", props, "body");
+  let scroller!: HTMLDivElement;
+  const [wide, setWide] = createSignal(false), attrs = root(props, ["label", "head", "children", "stack", "parts", "ref"], "kit-table", { get "data-overflowing"() { return wide() || undefined; }, ref: (element: HTMLDivElement) => { scroller = element; give(props.ref, element); } }), table = part("", props, "table"), head = part("", props, "head"), body = part("", props, "body");
+  onMount(() => {
+    // A mask costs a layer of its own even where it hides nothing: only a table that does not fit gets one.
+    const sizes = new ResizeObserver(() => setWide(scroller.scrollWidth > scroller.clientWidth + 1));
+    sizes.observe(scroller); sizes.observe(scroller.firstElementChild!);
+    onCleanup(() => sizes.disconnect());
+  });
   return <div tabIndex={0} role="region" aria-label={props.label} {...attrs}>
     <table {...table} data-stack={props.stack || undefined}><thead {...head}>{props.head}</thead><tbody {...body}>{props.children}</tbody></table>
   </div>;
