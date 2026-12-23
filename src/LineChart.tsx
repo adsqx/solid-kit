@@ -1,6 +1,6 @@
 // One line over time with an area, an optional base line, a crosshair and a readout. SVG: a few
 // hundred points, redrawn only when data or width change; the crosshair moves two elements.
-import { For, Show, createMemo, createSignal, createUniqueId, onCleanup, onMount, splitProps, type JSX } from "solid-js";
+import { For, Show, createMemo, createSignal, createUniqueId, onCleanup, onMount, type JSX } from "solid-js";
 import { give, part, root, styleWith, type Part } from "./presentation";
 import "./line.css";
 import { stamps } from "./time";
@@ -30,7 +30,7 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children" | "onPoin
   const id = createUniqueId(), height = () => props.height ?? 230, bottom = 24, top = 12;
   const [width, setWidth] = createSignal(0), [at, setAt] = createSignal(-1);
   let host!: HTMLDivElement;
-  const [own, rest] = splitProps(props, ["points", "label", "format", "base", "baseLabel", "compare", "tone", "height", "empty", "parts", "style", "ref"]), attrs = root("kit-line", rest), svg = part("", own, "svg"), tip = part("kit-tip", own, "tooltip");
+  const attrs = root(props, ["points", "label", "format", "base", "baseLabel", "compare", "tone", "height", "empty", "parts", "style", "ref"], "kit-line"), svg = part("", props, "svg"), tip = part("kit-tip", props, "tooltip");
   onMount(() => { const size = new ResizeObserver(([entry]) => { if (entry) setWidth(Math.round(entry.contentRect.width)); }); size.observe(host); onCleanup(() => size.disconnect()); });
   const view = createMemo(() => {
     const rows = props.points, w = width();

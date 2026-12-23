@@ -1,5 +1,6 @@
 // What every block shares: attributes that add to the built-in ones, and slots that are built once.
-import { $PROXY, Show, createMemo, mergeProps, type Accessor, type ComponentProps, type JSX, type ValidComponent } from "solid-js";
+import { $PROXY, createMemo, mergeProps, splitProps, type Accessor, type ComponentProps, type JSX, type ValidComponent } from "solid-js";
+import { isServer, spread, ssrElement } from "solid-js/web";
 
 export type Slot = JSX.Element;
 /** `data-*` may be given in an object too, not only as an attribute in JSX. */
@@ -10,19 +11,26 @@ export type Look = { class?: string | undefined; classList?: Record<string, bool
 /** `as` takes any element or component, a router's link for one, and then the block takes its attributes too. */
 export type As<C extends ValidComponent, Own> = Own & { as?: C | ((props: any) => JSX.Element) | undefined } & Omit<ComponentProps<C>, keyof Own | "as">;
 
-export const cls = (base: string, extra?: string) => extra ? base + " " + extra : base;
+export const cls = (base: string, extra?: string) => base && extra ? base + " " + extra : base || extra || "";
 const own = Object.getOwnPropertyDescriptor;
 const plain = (value: object) => !($PROXY in value);
 
-/** The attributes of a block's root: the rest that splitProps made for this block, with the built-in class in front.
- * Keep the result in a constant and spread that: a call inside {...} makes Solid build a proxy for every element. */
-export function root<A extends object>(builtIn: string, rest: A): A & { class?: string | undefined } {
-  const given = own(rest, "class");
-  // Merged props come as a proxy, or, while a server renders, with getters that cannot be replaced.
-  if (!plain(rest) || given && !given.configurable) return mergeProps(rest, { get class() { return cls(builtIn, (rest as { class?: string | undefined }).class); } }) as A & { class?: string | undefined };
-  if (given?.get) { const read = given.get; Object.defineProperty(rest, "class", { get: () => cls(builtIn, read()), enumerable: true, configurable: true }); }
-  else (rest as { class?: string | undefined }).class = cls(builtIn, given?.value);
-  return rest;
+/** The attributes of a block's root: all props that the block does not know itself, with the built-in class in front, and `more`,
+ * which the page cannot change. Each prop is looked at once. Keep the result in a constant and spread that alone: a call or a
+ * second attribute next to {...attrs} makes Solid merge the props again for every element. */
+export function root<P extends object, K extends keyof P>(props: P, known: readonly K[], builtIn: string, more?: object): Omit<P, K> & { class?: string | undefined } {
+  type Attrs = Omit<P, K> & { class?: string | undefined };
+  if (!plain(props)) { const rest = splitProps(props, known)[1] as unknown as Attrs; return mergeProps(rest, more ?? {}, { get class() { return cls(builtIn, rest.class) || undefined; } }) as unknown as Attrs; }
+  const attrs = (more ?? {}) as Record<string, unknown>;
+  if (builtIn && !("class" in props)) attrs["class"] = builtIn;
+  for (const key of Object.keys(props)) {
+    if (key in attrs || known.includes(key as K)) continue;
+    const given = own(props, key)!, { get } = given;
+    if (key === "class") Object.defineProperty(attrs, key, get ? { get: () => cls(builtIn, get()), enumerable: true, configurable: true } : { value: cls(builtIn, given.value), enumerable: true, configurable: true, writable: true });
+    else if (get) Object.defineProperty(attrs, key, given);
+    else attrs[key] = given.value;
+  }
+  return attrs as Attrs;
 }
 
 /** A prop that holds attributes for an inner element (`triggerProps`). Constant when the page wrote constants; when there is
@@ -50,8 +58,21 @@ export function part<P extends { parts?: object | undefined }, K extends keyof P
   return mergeProps(live, { get class() { return cls(builtIn, live.class); } }) as unknown as Result;
 }
 
-/** Anything to show? 0 is a value, an empty list or `false` is not. */
-export const has = (value: unknown): boolean => value === 0 || (Array.isArray(value) ? value.some(has) : Boolean(value));
+/** Adds attributes to an element that its markup has already made; the built-in class goes in and comes back with the page's own.
+ * Only what the page asked for costs time, so an element that nobody touched stays a plain copy of its template. */
+export function adorn(node: Slot, attrs: (builtIn: string) => object, svg = false): Slot {
+  if (!isServer) { const element = node as Element; spread(element, attrs(element.getAttribute("class") ?? ""), svg, true); return element; }
+  // On the server the element is text. An attribute that is written twice counts once, the first one.
+  const html = (node as unknown as { t: string }).t, [head, tag, builtIn] = /^(<[\w-]+(?: data-hk=\S+?)?)(?: class="([^"]*)")?(?=[ />])/.exec(html)!;
+  const made = (ssrElement("i", attrs(builtIn ?? ""), "", false) as unknown as { t: string }).t;
+  return { t: tag + made.slice(2, made.indexOf("></i>")) + html.slice(head.length) } as unknown as Slot;
+}
+/** Gives an inner element what the page said about it in `parts`. */
+export const dress = <P extends { parts?: object | undefined }, K extends keyof Parts<P>>(node: Slot, props: P, name: K): Slot =>
+  fixed(props, "parts") && !(props.parts as Parts<P> | undefined)?.[name] ? node : adorn(node, builtIn => part(builtIn, props, name));
+
+/** Anything to show? 0 is a value; `false`, an empty list or a fragment that turns out empty is not. */
+export const has = (value: unknown): boolean => value === 0 || (Array.isArray(value) ? value.some(has) : typeof value === "function" ? has(value()) : Boolean(value));
 
 /** Does this prop stay as it is for good? Solid hands constants over as plain values and everything live as a getter. */
 export function fixed(props: object, key: PropertyKey): boolean {
@@ -60,7 +81,9 @@ export function fixed(props: object, key: PropertyKey): boolean {
 }
 /** Shows what `make` builds while `on`. When the answer cannot change it is a plain condition, without a computation. */
 export function when(constant: boolean, on: Accessor<boolean>, make: () => Slot): Slot {
-  return constant ? on() ? make() : undefined : <Show when={on()}>{make()}</Show>;
+  if (constant) return on() ? make() : undefined;
+  const shown = createMemo(on);  // <Show> does the same with three memos and a component
+  return createMemo(() => shown() ? make() : undefined) as unknown as Slot;
 }
 
 /** JSX in a prop is a getter: every read builds its elements again. This reads it once. */
@@ -78,7 +101,7 @@ export function slot<P extends object, K extends keyof P>(props: P, key: K, make
   if (!given && plain(props)) return undefined;
   if (given && "value" in given) { const value = given.value; return has(value) ? make(() => value) : undefined; }
   const value = createMemo(() => props[key]);
-  return <Show when={has(value())}>{make(value as Accessor<NonNullable<P[K]>>)}</Show>;
+  return when(false, () => has(value()), () => make(value as Accessor<NonNullable<P[K]>>));
 }
 
 export function styleWith(style: string | JSX.CSSProperties | undefined, name: string, value: string) {

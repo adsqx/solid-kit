@@ -24,7 +24,7 @@ export function Popover(props: PopoverProps) {
   const open = createMemo(() => props.open ?? shown());  // read in event handlers: a compound `open` must not start a computation there
   const set = (next: boolean) => { show(next); props.onOpenChange?.(next); if (!next) props.onClose?.(); };
   const close = () => { if (open()) set(false); };
-  const [own, rest] = splitProps(bag(props, "rootProps"), ["ref", "onFocusOut"]), attrs = root("kit-popover", rest);
+  const own = bag(props, "rootProps"), attrs = root(own, ["ref", "onFocusOut"], "kit-popover");
   const trigger: TriggerProps = {
     onClick: event => { if (!event.defaultPrevented) set(!open()); }, "aria-haspopup": "dialog",
     get "aria-expanded"() { return open(); }, get "aria-controls"() { return open() ? props.panelId ?? id : undefined; },

@@ -42,13 +42,12 @@ function OpenDialog(props: DialogProps) {
   const onClose = createMemo(() => props.onClose);  // read in event handlers: a conditional handler must not start a computation there
   const close = () => onClose()?.();
   const beyond = (event: MouseEvent) => { const box = dialog.getBoundingClientRect(); return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom; };
-  const [own, rest] = splitProps(props, ["open", "title", "closeLabel", "onClose", "inline", "children", "onCancel", "ref", "parts", "description", "footer", "outside", "side", "onClick", "onPointerDown", "onKeyDown"]);
-  const attrs = root("kit-dialog", rest), bar = part("kit-dialog-head", own, "header"), body = part("kit-dialog-body", own, "body");
-  const [head, named] = splitProps(part("kit-title", own, "heading"), ["ref"]);
-  return <dialog {...attrs} ref={element => { dialog = element; give(own.ref, element); }} data-side={own.side}
+  const attrs = root(props, ["open", "title", "closeLabel", "onClose", "inline", "children", "onCancel", "ref", "parts", "description", "footer", "outside", "side", "onClick", "onPointerDown", "onKeyDown"], "kit-dialog"), bar = part("kit-dialog-head", props, "header"), body = part("kit-dialog-body", props, "body");
+  const [head, named] = splitProps(part("kit-title", props, "heading"), ["ref"]);
+  return <dialog {...attrs} ref={element => { dialog = element; give(props.ref, element); }} data-side={props.side}
     aria-labelledby={attrs["aria-labelledby"] ?? id} aria-describedby={attrs["aria-describedby"] ?? (has(described()) ? id + "-about" : undefined)}
     onKeyDown={event => {
-      invoke(own.onKeyDown, event);
+      invoke(props.onKeyDown, event);
       // The browser asks with `cancel` only once; at the second Escape it closes the window whatever the page says.
       if (event.key === "Escape" && !event.isComposing && !event.defaultPrevented) { event.preventDefault(); dialog.dispatchEvent(new Event("cancel", { cancelable: true })); }
     }}
@@ -59,16 +58,16 @@ function OpenDialog(props: DialogProps) {
     }}
     onCancel={event => {
       if (event.target !== dialog) return;  // a file field inside cancels too
-      invoke(own.onCancel, event);
+      invoke(props.onCancel, event);
       if (!event.defaultPrevented) { event.preventDefault(); close(); }
     }}
-    onPointerDown={event => { invoke(own.onPointerDown, event); pressed = event.target === dialog && beyond(event); }}
-    onClick={event => { invoke(own.onClick, event); if (own.outside && pressed && event.target === dialog) close(); }}>
-    <header {...bar}><div><h2 {...named} ref={element => { heading = element; give(head.ref, element); }} tabindex="-1" id={id}>{own.title}</h2>
+    onPointerDown={event => { invoke(props.onPointerDown, event); pressed = event.target === dialog && beyond(event); }}
+    onClick={event => { invoke(props.onClick, event); if (props.outside && pressed && event.target === dialog) close(); }}>
+    <header {...bar}><div><h2 {...named} ref={element => { heading = element; give(head.ref, element); }} tabindex="-1" id={id}>{props.title}</h2>
       <Show when={has(described())}><p class="kit-hint" id={id + "-about"}>{described()}</p></Show></div>
-      <Show when={onClose() && own.closeLabel}><KitButton look="icon" aria-label={own.closeLabel} onClick={close}><CloseIcon/></KitButton></Show></header>
-    {"children" in own && <div {...body}>{own.children}</div>}
-    {slot(own, "footer", footer => { const foot = part("kit-dialog-foot", own, "footer"); return <footer {...foot}>{footer()}</footer>; })}
+      <Show when={onClose() && props.closeLabel}><KitButton look="icon" aria-label={props.closeLabel} onClick={close}><CloseIcon/></KitButton></Show></header>
+    {"children" in props && <div {...body}>{props.children}</div>}
+    {slot(props, "footer", footer => { const foot = part("kit-dialog-foot", props, "footer"); return <footer {...foot}>{footer()}</footer>; })}
   </dialog>;
 }
 

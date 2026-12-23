@@ -4,14 +4,14 @@ import { KitButton } from "./button";
 import { Card, Fold, type CardProps } from "./card";
 import { InputGroup } from "./field";
 import { CheckIcon, CloseIcon, CopyIcon, DownIcon, SendIcon } from "./icons";
-import { bag, cls, give, has, invoke, once, part, root, slot, styleWith, type Part, type Slot } from "./presentation";
+import { bag, cls, dress, fixed, give, has, invoke, once, root, slot, styleWith, when, type Part, type Slot } from "./presentation";
 import { Spinner } from "./values";
 import "./chat.css";
 
 /** The scrolling box of a conversation. While the reader is at the end it follows new words; when they scroll up it stays,
  * and a button leads back. Old messages out of view are neither laid out nor painted. */
 export function ChatLog(props: Part<HTMLDivElement> & { label: string; endLabel?: string | undefined }) {
-  const [own, rest] = splitProps(props, ["label", "endLabel", "children", "ref", "onScroll"]), attrs = root("kit-chat", rest), [end, setEnd] = createSignal(true);
+  const attrs = root(props, ["label", "endLabel", "children", "ref", "onScroll"], "kit-chat"), [end, setEnd] = createSignal(true);
   let box!: HTMLDivElement, list!: HTMLDivElement, last = 0;
   const down = () => { box.scrollTop = box.scrollHeight; last = box.scrollTop; };
   // The second message (the first may be a button for older ones) and where it was: older messages above must not push the talk away.
@@ -34,9 +34,9 @@ export function ChatLog(props: Part<HTMLDivElement> & { label: string; endLabel?
     size.observe(list); size.observe(box);
     onCleanup(() => size.disconnect());
   });
-  return <div class="kit-chat-frame"><div tabIndex={0} role="log" aria-label={own.label} {...attrs} ref={element => { box = element; give(own.ref, element); }}
-    onScroll={event => { invoke(own.onScroll, event); look(); }}><div class="kit-chat-list" ref={list}>{own.children}</div></div>
-    <Show when={!end()}><KitButton look="icon" class="kit-chat-end" aria-label={own.endLabel ?? "To the newest message"} onClick={() => { setEnd(true); down(); }}><DownIcon/></KitButton></Show></div>;
+  return <div class="kit-chat-frame"><div tabIndex={0} role="log" aria-label={props.label} {...attrs} ref={element => { box = element; give(props.ref, element); }}
+    onScroll={event => { invoke(props.onScroll, event); look(); }}><div class="kit-chat-list" ref={list}>{props.children}</div></div>
+    <Show when={!end()}><KitButton look="icon" class="kit-chat-end" aria-label={props.endLabel ?? "To the newest message"} onClick={() => { setEnd(true); down(); }}><DownIcon/></KitButton></Show></div>;
 }
 
 export type BubbleProps = Omit<CardProps, "as" | "title" | "eyebrow" | "hint"> & {
@@ -45,11 +45,13 @@ export type BubbleProps = Omit<CardProps, "as" | "title" | "eyebrow" | "hint"> &
 };
 /** One message: a Card with a side. Tools, pictures and a Trace go inside like in any card. */
 export function Bubble(props: BubbleProps) {
-  const [own, card] = splitProps(props, ["from", "author", "time", "lead", "busy", "rootProps", "class", "children"]), [, rest] = splitProps(bag(own, "rootProps"), []), attrs = root("kit-bubble", rest), author = once(own, "author"), time = once(own, "time");
-  return <article {...attrs} data-from={own.from ?? "them"} aria-busy={own.busy || undefined}>
-    {slot(own, "lead", lead => <span class="kit-bubble-lead">{lead()}</span>)}
-    <div><Show when={has(author()) || has(time())}><div class="kit-bubble-by">{author()}<Show when={has(time())}><small>{time()}</small></Show></div></Show>
-      <Card {...card} as="div" tone={card.tone ?? (own.from === "me" ? "accent" : own.from === "plain" ? "ghost" : "plain")} class={cls("kit-bubble-card", own.class)}>{own.children}</Card></div></article>;
+  const author = once(props, "author"), time = once(props, "time"), constant = fixed(props, "author") && fixed(props, "time");
+  const attrs = root(bag(props, "rootProps"), [], "kit-bubble", { get "data-from"() { return props.from ?? "them"; }, get "aria-busy"() { return props.busy || undefined; } });
+  const card = root(props, ["from", "author", "time", "lead", "busy", "rootProps"], "kit-bubble-card", { as: "div", get tone() { return props.tone ?? (props.from === "me" ? "accent" : props.from === "plain" ? "ghost" : "plain"); } });
+  return <article {...attrs}>
+    {slot(props, "lead", lead => <span class="kit-bubble-lead">{lead()}</span>)}
+    <div>{when(constant, () => has(author()) || has(time()), () => <div class="kit-bubble-by">{author()}{when(constant, () => has(time()), () => <small>{time()}</small>)}</div>)}
+      <Card {...card as CardProps}/></div></article>;
 }
 
 export type StepState = "waiting" | "running" | "done" | "failed";
@@ -65,21 +67,21 @@ export function Trace(props: Omit<Parameters<typeof Fold>[0], "badge"> & { state
 const Mark = (props: { state: StepState; labels?: Words | undefined }) => <span class="kit-trace-mark" data-state={props.state} role="img" aria-label={props.labels?.[props.state] ?? said[props.state]}>{marks[props.state]()}</span>;
 /** One step. With `input`, `output` or children it opens; without them it is a line, and with `href` a link. */
 export function TraceStep(props: Omit<Part<HTMLLIElement>, "title"> & { title: Slot; href?: string | undefined; state?: StepState | undefined; /** How long it took, what it cost. */ note?: Slot; icon?: Slot; input?: Slot; output?: Slot; inputLabel?: Slot; outputLabel?: Slot; open?: boolean | undefined; labels?: Words | undefined }) {
-  const [own, rest] = splitProps(props, ["title", "href", "state", "note", "icon", "input", "output", "inputLabel", "outputLabel", "open", "labels", "children"]), attrs = root("kit-step", rest), words = useContext(Said);
-  const input = once(own, "input"), output = once(own, "output"), more = once(own, "children"), folds = createMemo(() => has(input()) || has(output()) || has(more()));
-  const head = () => <><Show when={own.icon} fallback={<Mark state={own.state ?? "done"} labels={own.labels ?? words()}/>}>{icon => <span class="kit-trace-mark" data-state={own.state ?? "done"}>{icon()}</span>}</Show>{own.title}</>;
+  const attrs = root(props, ["title", "href", "state", "note", "icon", "input", "output", "inputLabel", "outputLabel", "open", "labels", "children"], "kit-step", { get "aria-busy"() { return props.state === "running" || undefined; } }), words = useContext(Said);
+  const input = once(props, "input"), output = once(props, "output"), more = once(props, "children"), folds = createMemo(() => has(input()) || has(output()) || has(more()));
+  const head = () => <><Show when={props.icon} fallback={<Mark state={props.state ?? "done"} labels={props.labels ?? words()}/>}>{icon => <span class="kit-trace-mark" data-state={props.state ?? "done"}>{icon()}</span>}</Show>{props.title}</>;
   // Words that still come are written into the same block.
   const code = (label: () => Slot, body: Accessor<Slot>) => { const text = createMemo(() => typeof body() === "string"); return <Show when={text()} fallback={body()}><CodeBlock title={label()}>{body()}</CodeBlock></Show>; };
-  return <li {...attrs} aria-busy={own.state === "running" || undefined}>
-    <Show when={folds()} fallback={<div class="kit-step-line"><span class="kit-title"><Show when={own.href} fallback={head()}><a href={own.href}>{head()}</a></Show></span>{slot(own, "note", note => <small>{note()}</small>)}</div>}>
-      <Fold open={own.open} title={head()} badge={slot(own, "note", note => <small>{note()}</small>)}>
-        <Show when={has(input())}>{code(() => own.inputLabel ?? "Input", input)}</Show><Show when={has(output())}>{code(() => own.outputLabel ?? "Output", output)}</Show>{more()}</Fold></Show></li>;
+  return <li {...attrs}>
+    <Show when={folds()} fallback={<div class="kit-step-line"><span class="kit-title"><Show when={props.href} fallback={head()}><a href={props.href}>{head()}</a></Show></span>{slot(props, "note", note => <small>{note()}</small>)}</div>}>
+      <Fold open={props.open} title={head()} badge={slot(props, "note", note => <small>{note()}</small>)}>
+        <Show when={has(input())}>{code(() => props.inputLabel ?? "Input", input)}</Show><Show when={has(output())}>{code(() => props.outputLabel ?? "Output", output)}</Show>{more()}</Fold></Show></li>;
 }
 
 /** Code, JSON or terminal output with a button that copies it. Give coloured markup as children and the plain text as `text`. */
 export function CodeBlock(props: Omit<Part<HTMLElement>, "title"> & { title?: Slot; text?: string | undefined; copyLabel?: string | undefined; /** Line numbers. */ lines?: boolean | undefined; parts?: { code?: Part<HTMLElement> | undefined } | undefined }) {
-  const [own, rest] = splitProps(props, ["title", "text", "copyLabel", "lines", "children", "parts"]), attrs = root("kit-code-block", rest), body = part("", own, "code"), [copied, setCopied] = createSignal(false), content = once(own, "children");
-  const plain = () => { const all = own.text ?? content(); return typeof all === "string" ? all : undefined; };
+  const attrs = root(props, ["title", "text", "copyLabel", "lines", "children", "parts"], "kit-code-block"), [copied, setCopied] = createSignal(false), content = once(props, "children");
+  const plain = () => { const all = props.text ?? content(); return typeof all === "string" ? all : undefined; };
   let code!: HTMLElement, timer = 0;
   onCleanup(() => clearTimeout(timer));
   const copy = async () => {
@@ -87,16 +89,16 @@ export function CodeBlock(props: Omit<Part<HTMLElement>, "title"> & { title?: Sl
     try { await navigator.clipboard.writeText(plain() ?? code.textContent ?? ""); } catch { getSelection()?.selectAllChildren(code); return; }
     setCopied(true); clearTimeout(timer); timer = window.setTimeout(() => setCopied(false), 1600);
   };
-  return <figure {...attrs}><figcaption><span>{own.title}</span><KitButton look="icon" aria-label={own.copyLabel ?? "Copy"} onClick={copy}><Show when={copied()} fallback={<CopyIcon/>}><CheckIcon/></Show></KitButton></figcaption>
-    <pre tabindex="0" data-lines={own.lines || undefined}><code {...body} ref={code}><Show when={own.lines && plain() !== undefined} fallback={content() ?? own.text}>{plain()!.split("\n").map(line => <span>{line + "\n"}</span>)}</Show></code></pre></figure>;
+  return <figure {...attrs}><figcaption><span>{props.title}</span><KitButton look="icon" aria-label={props.copyLabel ?? "Copy"} onClick={copy}><Show when={copied()} fallback={<CopyIcon/>}><CheckIcon/></Show></KitButton></figcaption>
+    <pre tabindex="0" data-lines={props.lines || undefined}>{dress(<code ref={code}><Show when={props.lines && plain() !== undefined} fallback={content() ?? props.text}>{plain()!.split("\n").map(line => <span>{line + "\n"}</span>)}</Show></code>, props, "code")}</pre></figure>;
 }
 
 /** A file that goes with a message, or waits to. */
 export function Attachment(props: Omit<Part<HTMLDivElement>, "children"> & { name: string; note?: Slot; icon?: Slot; src?: string | undefined; /** Percent sent so far. */ progress?: number | undefined; onRemove?: (() => void) | undefined; removeLabel?: string | undefined }) {
-  const [own, rest] = splitProps(props, ["name", "note", "icon", "src", "progress", "onRemove", "removeLabel", "style"]), attrs = root("kit-attachment", rest);
-  return <div {...attrs} style={own.progress === undefined ? own.style : styleWith(own.style, "--at", own.progress + "%")} data-busy={own.progress !== undefined && own.progress < 100 || undefined}>
-    {own.src ? <img src={own.src} alt="" loading="lazy"/> : own.icon}<span><strong>{own.name}</strong>{slot(own, "note", note => <small>{note()}</small>)}</span>
-    <Show when={own.onRemove}><KitButton look="icon" aria-label={own.removeLabel ?? "Remove " + own.name} onClick={() => own.onRemove?.()}><CloseIcon/></KitButton></Show></div>;
+  const attrs = root(props, ["name", "note", "icon", "src", "progress", "onRemove", "removeLabel", "style"], "kit-attachment");
+  return <div {...attrs} style={props.progress === undefined ? props.style : styleWith(props.style, "--at", props.progress + "%")} data-busy={props.progress !== undefined && props.progress < 100 || undefined}>
+    {props.src ? <img src={props.src} alt="" loading="lazy"/> : props.icon}<span><strong>{props.name}</strong>{slot(props, "note", note => <small>{note()}</small>)}</span>
+    <Show when={props.onRemove}><KitButton look="icon" aria-label={props.removeLabel ?? "Remove " + props.name} onClick={() => props.onRemove?.()}><CloseIcon/></KitButton></Show></div>;
 }
 
 /** Where a message is written: it grows with the text, Enter sends, Shift+Enter breaks the line. While `busy` the button stops the answer. */

@@ -1,6 +1,6 @@
 // Thin instrument ring, as a static SVG: a hairline, 72 ticks, a dashed
 // inner circle and one arc per share. Nothing runs per frame; arcs move only when the data changes.
-import { For, createMemo, splitProps, type JSX } from "solid-js";
+import { For, createMemo, type JSX } from "solid-js";
 
 import { part, root, type Part } from "./presentation";
 import "./ring.css";
@@ -13,7 +13,7 @@ const spoke = (inner: number, step: number, keep: (i: number) => boolean) => Arr
 const fine = spoke(95.6, 5, i => i % 6 !== 0), major = spoke(92.4, 5, i => i % 6 === 0);
 
 export function RingDial(props: Omit<Part<HTMLDivElement>, "children"> & { shares: readonly Share[]; label: string; children?: JSX.Element; parts?: { svg?: JSX.SvgSVGAttributes<SVGSVGElement> | undefined; center?: Part<HTMLDivElement> | undefined } | undefined }) {
-  const [own, rest] = splitProps(props, ["shares", "label", "children", "parts"]), attrs = root("kit-ring", rest), center = part("kit-ring-center", own, "center"), svg = part("", own, "svg");
+  const attrs = root(props, ["shares", "label", "children", "parts"], "kit-ring"), center = part("kit-ring-center", props, "center"), svg = part("", props, "svg");
   const arcs = createMemo(() => {
     const total = props.shares.reduce((sum, item) => sum + Math.max(0, item.value), 0);
     let from = 0;

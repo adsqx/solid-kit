@@ -2,7 +2,7 @@
 import { For, Show, createComputed, createMemo, createSignal, createUniqueId, on, onMount, sharedConfig, splitProps, untrack, type JSX } from "solid-js";
 import { isServer } from "solid-js/web";
 import { KitButton } from "./button";
-import { FormField, type CommonField } from "./field";
+import { FormField, fieldProps, type CommonField } from "./field";
 import { BackIcon, CalendarIcon, NextIcon } from "./icons";
 import { Clear, Must, type ClearProps } from "./native";
 import { Popover } from "./popover";
@@ -32,7 +32,7 @@ export type CalendarProps = CalendarBase & (OneDay | ManyDays);
 const names = ["min", "max", "off", "lang", "weekStart", "jump", "monthLabel", "yearLabel", "backLabel", "nextLabel", "value", "onValueChange", "range"] as const;
 
 export function Calendar(props: CalendarProps) {
-  const [own, rest] = splitProps(props as CalendarBase & { value: Day | DayRange | undefined; onValueChange: (value: Day | DayRange) => void; range?: boolean | undefined }, [...names, "label", "months", "renderDay", "ref", "onKeyDown", "onPointerLeave"]), attrs = root("kit-calendar", rest), id = createUniqueId();
+  const own = props as CalendarBase & { value: Day | DayRange | undefined; onValueChange: (value: Day | DayRange) => void; range?: boolean | undefined }, attrs = root(own, [...names, "label", "months", "renderDay", "ref", "onKeyDown", "onPointerLeave"], "kit-calendar"), id = createUniqueId();
   const chosen = (): DayRange => own.range ? own.value as DayRange : { from: own.value as Day | undefined, to: own.value as Day | undefined };
   const inside = (day: Day) => (!own.min || day >= own.min) && (!own.max || day <= own.max), free = (day: Day) => inside(day) && !own.off?.(day);
   const clamp = (day: Day) => own.min && day < own.min ? own.min : own.max && day > own.max ? own.max : day;
@@ -102,20 +102,20 @@ export function Calendar(props: CalendarProps) {
 
 /** A field that opens a Calendar under it. With `name` a form sends the day, or a range as `from/to`. Other attributes go to the button. */
 export function DatePicker(props: Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, keyof CommonField | keyof Common | "value" | "onClick" | "type" | "children"> & CommonField & Common & ClearProps & (OneDay | ManyDays) & { placeholder?: string | undefined; required?: boolean | undefined; months?: number | undefined; format?: Intl.DateTimeFormatOptions | undefined; label: string }) {
-  const [field, calendar, own, rest] = splitProps(props, ["label", "hint", "error", "icon", "suffix", "parts", "id", "rootClass", "aria-describedby", "aria-invalid"], [...names, "months"], ["placeholder", "required", "format", "name", "onClear", "clearLabel", "ref"]), attrs = root("kit-select-button", rest);
+  const [field, calendar, rest] = splitProps(props, fieldProps, [...names, "months"]), attrs = root(rest, ["placeholder", "required", "format", "name", "onClear", "clearLabel", "ref"], "kit-select-button");
   let button!: HTMLButtonElement;
   const words = () => {
-    const shape = format(calendar.lang, own.format ?? { dateStyle: "medium" });
+    const shape = format(calendar.lang, rest.format ?? { dateStyle: "medium" });
     if (!calendar.range) return calendar.value ? shape.format(ms(calendar.value as Day)) : "";
     const { from, to } = calendar.value as DayRange;
     return from ? to ? shape.formatRange(ms(from), ms(to)) : shape.format(ms(from)) + " –" : "";
   };
   const sent = () => calendar.range ? [(calendar.value as DayRange).from, (calendar.value as DayRange).to].filter(Boolean).join("/") : calendar.value as Day ?? "";
-  return <FormField {...field} rootClass={cls("kit-date", field.rootClass)}>{state => <>{own.name && <input type="hidden" name={own.name} value={sent()} disabled={rest.disabled}/>}<Popover label={props.label} align="start" gap={6} class="kit-date-panel" trigger={open => <button type="button" {...attrs} ref={element => { button = element; give(own.ref, element); }} aria-required={own.required} {...state} {...open}>
-      <Show when={words()} fallback={<span class="kit-placeholder">{own.placeholder ?? "\u00a0"}</span>}><span>{words()}</span></Show><CalendarIcon/></button>}>{close => <Calendar {...calendar as unknown as Omit<CalendarProps & ManyDays, "label">} label={props.label} ref={(host: HTMLElement) => queueMicrotask(() => host.querySelector<HTMLElement>(".kit-day[tabindex='0']")?.focus())} onValueChange={(value: DayRange) => {
+  return <FormField {...field} rootClass={cls("kit-date", field.rootClass)}>{state => <>{rest.name && <input type="hidden" name={rest.name} value={sent()} disabled={rest.disabled}/>}<Popover label={props.label} align="start" gap={6} class="kit-date-panel" trigger={open => <button type="button" {...attrs} ref={element => { button = element; give(rest.ref, element); }} aria-required={rest.required} {...state} {...open}>
+      <Show when={words()} fallback={<span class="kit-placeholder">{rest.placeholder ?? "\u00a0"}</span>}><span>{words()}</span></Show><CalendarIcon/></button>}>{close => <Calendar {...calendar as unknown as Omit<CalendarProps & ManyDays, "label">} label={props.label} ref={(host: HTMLElement) => queueMicrotask(() => host.querySelector<HTMLElement>(".kit-day[tabindex='0']")?.focus())} onValueChange={(value: DayRange) => {
       (calendar.onValueChange as (value: DayRange) => void)(value);
       if (!calendar.range || value.to) close();
     }}/>}</Popover>
-    <Clear when={Boolean(sent()) && !rest.disabled} onClear={own.onClear} clearLabel={own.clearLabel} focus={() => button.focus()}/>
-    <Must when={own.required && !rest.disabled && !sent()} focus={() => button.focus()}/></>}</FormField>;
+    <Clear when={Boolean(sent()) && !rest.disabled} onClear={rest.onClear} clearLabel={rest.clearLabel} focus={() => button.focus()}/>
+    <Must when={rest.required && !rest.disabled && !sent()} focus={() => button.focus()}/></>}</FormField>;
 }

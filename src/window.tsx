@@ -31,12 +31,12 @@ export function createWindow(count: Accessor<number>, size: Accessor<number>, ov
 
 /** A long list of rows of one height. Give the box a height: with `height`, or with CSS. */
 export function VirtualList<T>(props: Omit<Part<HTMLDivElement>, "children"> & { of: readonly T[]; by: (item: T) => Key; size: number; height?: string | undefined; label: string; fallback?: Slot; children: (item: Accessor<T>, index: Accessor<number>) => Slot }) {
-  const [own, rest] = splitProps(props, ["of", "by", "size", "height", "label", "fallback", "children", "ref", "style"]), attrs = root("kit-window", rest), view = createWindow(() => own.of.length, () => own.size);
+  const attrs = root(props, ["of", "by", "size", "height", "label", "fallback", "children", "ref", "style"], "kit-window"), view = createWindow(() => props.of.length, () => props.size);
   let box!: HTMLDivElement;
   onMount(() => view.watch(box));
-  return <div tabIndex={0} role="region" aria-label={own.label} {...attrs} ref={element => { box = element; give(own.ref, element); }} style={own.height ? styleWith(own.style, "height", own.height) : own.style}>
-    <ul class="kit-rows" style={{ "padding-top": view.range()[0] * own.size + "px", "padding-bottom": (own.of.length - view.range()[1]) * own.size + "px", "--kit-row-size": own.size + "px" }}>
-      <Each of={own.of.slice(...view.range())} by={own.by} fallback={own.fallback}>{(item, index) => own.children(item, () => view.range()[0] + index())}</Each></ul></div>;
+  return <div tabIndex={0} role="region" aria-label={props.label} {...attrs} ref={element => { box = element; give(props.ref, element); }} style={props.height ? styleWith(props.style, "height", props.height) : props.style}>
+    <ul class="kit-rows" style={{ "padding-top": view.range()[0] * props.size + "px", "padding-bottom": (props.of.length - view.range()[1]) * props.size + "px", "--kit-row-size": props.size + "px" }}>
+      <Each of={props.of.slice(...view.range())} by={props.by} fallback={props.fallback}>{(item, index) => props.children(item, () => view.range()[0] + index())}</Each></ul></div>;
 }
 
 export type Column<T> = {

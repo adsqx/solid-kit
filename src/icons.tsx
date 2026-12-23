@@ -1,7 +1,11 @@
 import type { JSX } from "solid-js";
+import { adorn } from "./presentation";
 
-const icon = (d: string) => (attrs: JSX.SvgSVGAttributes<SVGSVGElement>) => <svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor"
-  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {...attrs}><path d={d}/></svg>;
+const icon = (d: string) => (attrs: JSX.SvgSVGAttributes<SVGSVGElement>) => {
+  const drawing = <svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={/*@once*/ d}/></svg>;
+  for (const _ in attrs) return adorn(drawing, () => attrs, true);
+  return drawing;
+};
 export const ChevronIcon = /*#__PURE__*/ icon("M4 6.2L8 10l4-3.8");
 export const CloseIcon = /*#__PURE__*/ icon("M3.5 3.5l9 9m0-9l-9 9");
 export const SendIcon = /*#__PURE__*/ icon("M8 13V3M3.8 7.2L8 3l4.2 4.2");

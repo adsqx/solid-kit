@@ -1,7 +1,7 @@
 // Select and Combobox are one picker: the same list in the same card, opened from a button or from a text field.
 import { Show, createMemo, createSignal, createUniqueId, splitProps, type JSX } from "solid-js";
 import { Each } from "./each";
-import { FormField, type CommonField } from "./field";
+import { FormField, fieldProps, type CommonField } from "./field";
 import { CloseIcon } from "./icons";
 import { left } from "./layer";
 import { Options, createOptions, normalized, type ListOption } from "./list";
@@ -90,9 +90,9 @@ function pick<T extends ListOption>(props: PickerProps<T> & { renderValue?: Sele
       }
     }
   };
-  const [field] = splitProps(props as PickerProps<T>, ["label", "hint", "error", "icon", "suffix", "parts", "id", "aria-describedby", "aria-invalid"]);
-  const [, rest] = splitProps(props as PickerProps<T> & ComboboxProps<T> & SelectProps<T>, ["label", "hint", "error", "icon", "suffix", "parts", "id", "aria-describedby", "aria-invalid", "options", "placeholder", "disabled", "required", "name", "value", "onValueChange", "noResults",
-    "renderOption", "renderValue", "onClear", "clearLabel", "removeLabel", "filter", "onQuery", "loading", "inputProps", "ref", "onFocusOut"]), attrs = root(typing ? "kit-choice-root kit-combobox" : "kit-choice-root kit-select", rest);
+  const [field] = splitProps(props as PickerProps<T> & CommonField, fieldProps);
+  const attrs = root(props as PickerProps<T> & CommonField & ComboboxProps<T> & SelectProps<T>, [...fieldProps, "options", "placeholder", "disabled", "required", "name", "value", "onValueChange", "noResults",
+    "renderOption", "renderValue", "onClear", "clearLabel", "removeLabel", "filter", "onQuery", "loading", "inputProps", "ref", "onFocusOut"], typing ? "kit-choice-root kit-combobox" : "kit-choice-root kit-select");
   const aria = { role: "combobox", get "aria-expanded"() { return open(); }, get "aria-controls"() { return open() ? list.listId : undefined; }, get "aria-activedescendant"() { return open() ? list.activeId() : undefined; } } as const;
   const input = splitProps(typing ? bag(typing, "inputProps") : {} as NonNullable<ComboboxProps["inputProps"]>, ["ref", "class", "id"]);
   return <div {...attrs} ref={element => { host = element; give(props.ref, element); }}

@@ -47,11 +47,11 @@ export type MenuItemProps = Omit<NativeButton, "onSelect" | "type" | "role"> & {
   /** The menu stays open after it. */ keep?: boolean | undefined;
 };
 export function MenuItem(props: MenuItemProps & { role?: "menuitem" | "menuitemcheckbox" | "menuitemradio" | undefined }) {
-  const close = useContext(MenuContext), [own, rest] = splitProps(props, ["onSelect", "icon", "note", "tone", "label", "keep", "children", "onClick"]), attrs = root("kit-choice-item", rest);
-  return <button role="menuitem" data-kit-action="" aria-label={own.label} data-label={own.label} {...attrs} type="button" tabindex="-1" data-tone={own.tone}
+  const close = useContext(MenuContext), attrs = root(props, ["onSelect", "icon", "note", "tone", "label", "keep", "children", "onClick"], "kit-choice-item");
+  return <button role="menuitem" data-kit-action="" aria-label={props.label} data-label={props.label} {...attrs} type="button" tabindex="-1" data-tone={props.tone}
     onPointerMove={event => { if (event.pointerType === "mouse" && document.activeElement !== event.currentTarget) event.currentTarget.focus({ preventScroll: true }); }}
-    onClick={event => { invoke(own.onClick, event); if (event.defaultPrevented) return; if (!own.keep) close(); own.onSelect?.(); }}>
-    {own.icon}<span>{own.children ?? own.label}</span>{slot(own, "note", note => <small>{note()}</small>)}</button>;
+    onClick={event => { invoke(props.onClick, event); if (event.defaultPrevented) return; if (!props.keep) close(); props.onSelect?.(); }}>
+    {props.icon}<span>{props.children ?? props.label}</span>{slot(props, "note", note => <small>{note()}</small>)}</button>;
 }
 /** An item that is on or off; as `radio` it is one of a few. */
 export function MenuCheck(props: Omit<MenuItemProps, "onSelect" | "icon" | "onChange"> & { checked: boolean; onChange: (checked: boolean) => void; radio?: boolean | undefined }) {
@@ -109,9 +109,9 @@ export function ActionMenu(props: ActionMenuProps) {
   const close = (restore = false) => { if (!open()) return; if (restore) trigger.focus({ preventScroll: true }); set(false); };
   createEffect(() => { if (open() && !usable()) close(); });
   const [own, button] = splitProps(bag(props, "triggerProps"), ["ref", "class", "aria-label"]);
-  const [mine, rest] = splitProps(props, ["label", "triggerContent", "triggerProps", "align", "actions", "children", "ref", "onFocusOut"]), attrs = root("kit-choice-root", rest);
-  return <div {...attrs} ref={element => { host = element; give(mine.ref, element); }}
-    onFocusOut={event => { invoke(mine.onFocusOut, event); if (left(host, event)) close(); }}>
+  const attrs = root(props, ["label", "triggerContent", "triggerProps", "align", "actions", "children", "ref", "onFocusOut"], "kit-choice-root");
+  return <div {...attrs} ref={element => { host = element; give(props.ref, element); }}
+    onFocusOut={event => { invoke(props.onFocusOut, event); if (left(host, event)) close(); }}>
     <KitButton look={bar ? "quiet" : "soft"} {...button} class={cls("kit-menu-trigger", own.class)} role={bar ? "menuitem" : undefined} data-kit-trigger=""
       aria-label={own["aria-label"] ?? props.label} aria-haspopup="menu" aria-expanded={Boolean(open())} aria-controls={open() ? id : undefined}
       ref={element => { trigger = element; give(own.ref, element); }}
@@ -126,7 +126,7 @@ export function ActionMenu(props: ActionMenuProps) {
 const LONG = 550;
 /** The menu of the right mouse button, a long press or the menu key, over whatever is inside. */
 export function ContextMenu(props: Omit<Part<HTMLDivElement>, "children"> & { label: string; actions?: readonly MenuAction[] | undefined; menu?: Slot; children: Slot }) {
-  const [own, rest] = splitProps(props, ["label", "actions", "menu", "children", "onContextMenu", "onPointerDown", "onPointerMove", "onPointerUp", "onPointerCancel"]), attrs = root("kit-context", rest);
+  const attrs = root(props, ["label", "actions", "menu", "children", "onContextMenu", "onPointerDown", "onPointerMove", "onPointerUp", "onPointerCancel"], "kit-context");
   const [at, open] = createSignal<{ x: number; y: number }>();
   let before: HTMLElement | null = null, timer = 0, from = { x: 0, y: 0 };
   const close = (restore = false) => { if (!at()) return; if (restore) before?.focus({ preventScroll: true }); open(undefined); };
@@ -136,12 +136,12 @@ export function ContextMenu(props: Omit<Part<HTMLDivElement>, "children"> & { la
   onCleanup(lift);
   return <div {...attrs} onContextMenu={event => {
     lift();
-    invoke(own.onContextMenu, event);
+    invoke(props.onContextMenu, event);
     if (event.defaultPrevented) return;
     event.preventDefault();
     show(event.clientX, event.clientY);
   }} onPointerDown={event => {
-    invoke(own.onPointerDown, event);
+    invoke(props.onPointerDown, event);
     lift();
     if (event.pointerType !== "touch" || !event.isPrimary || event.defaultPrevented || event.target.closest("[role=menu]")) return;
     const area = event.currentTarget;
@@ -153,29 +153,29 @@ export function ContextMenu(props: Omit<Part<HTMLDivElement>, "children"> & { la
       area.addEventListener("click", swallow, true);
       for (const end of ["pointerup", "pointercancel"]) area.addEventListener(end, () => setTimeout(() => area.removeEventListener("click", swallow, true), 50), { once: true });
     }, LONG);
-  }} onPointerMove={event => { invoke(own.onPointerMove, event); if (Math.hypot(event.clientX - from.x, event.clientY - from.y) > 10) lift(); }}
-    onPointerUp={event => { invoke(own.onPointerUp, event); lift(); }} onPointerCancel={event => { invoke(own.onPointerCancel, event); lift(); }}>{own.children}
+  }} onPointerMove={event => { invoke(props.onPointerMove, event); if (Math.hypot(event.clientX - from.x, event.clientY - from.y) > 10) lift(); }}
+    onPointerUp={event => { invoke(props.onPointerUp, event); lift(); }} onPointerCancel={event => { invoke(props.onPointerCancel, event); lift(); }}>{props.children}
     <Show when={at()} keyed>{({ x, y }) => <MenuContext.Provider value={() => close(true)}>
-      <MenuPanel label={own.label} anchor={() => ({ left: x, right: x, top: y, bottom: y, width: 0, height: 0 })} placement={() => ({ gap: 2 })} onClose={close}>
-        {own.actions && <Actions of={own.actions}/>}{own.menu}</MenuPanel></MenuContext.Provider>}</Show></div>;
+      <MenuPanel label={props.label} anchor={() => ({ left: x, right: x, top: y, bottom: y, width: 0, height: 0 })} placement={() => ({ gap: 2 })} onClose={close}>
+        {props.actions && <Actions of={props.actions}/>}{props.menu}</MenuPanel></MenuContext.Provider>}</Show></div>;
 }
 
 /** A row of ActionMenus that works as one: arrows walk along it, and an open menu hands over to its neighbour. */
 export function Menubar(props: Part<HTMLDivElement> & { label: string }) {
-  const [own, rest] = splitProps(props, ["label", "children", "onKeyDown", "onPointerOver", "ref"]), attrs = root("kit-menubar", rest);
+  const attrs = root(props, ["label", "children", "onKeyDown", "onPointerOver", "ref"], "kit-menubar");
   let bar!: HTMLDivElement;
   const triggers = () => Array.from(bar.querySelectorAll<HTMLButtonElement>("[data-kit-trigger]")).filter(item => !item.disabled);
   const only = (one: Element | undefined) => { for (const item of triggers()) item.tabIndex = item === one ? 0 : -1; };
   onMount(() => only(triggers()[0]));
-  return <div role="menubar" aria-label={own.label} {...attrs} ref={element => { bar = element; give(own.ref, element); }}
+  return <div role="menubar" aria-label={props.label} {...attrs} ref={element => { bar = element; give(props.ref, element); }}
     onFocusIn={event => { const one = event.target.closest("[data-kit-trigger]"); if (one) only(one); }}
     onPointerOver={event => {
-      invoke(own.onPointerOver, event);
+      invoke(props.onPointerOver, event);
       const one = event.pointerType === "mouse" ? event.target.closest<HTMLButtonElement>("[data-kit-trigger]:not(:disabled)") : undefined, shown = triggers().find(item => item.getAttribute("aria-expanded") === "true");
       if (one && shown && one !== shown) { one.focus({ preventScroll: true }); one.click(); }  // one menu is open: the pointer opens the next
     }}
     onKeyDown={event => {
-      invoke(own.onKeyDown, event);
+      invoke(props.onKeyDown, event);
       const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key], all = triggers();
       if (!step || event.defaultPrevented) return;
       event.preventDefault();
@@ -183,5 +183,5 @@ export function Menubar(props: Part<HTMLDivElement> & { label: string }) {
       const next = all[(at + step * (getComputedStyle(bar).direction === "rtl" ? -1 : 1) + all.length) % all.length];
       next?.focus();
       if (was) next?.click();
-    }}><BarContext.Provider value={true}>{own.children}</BarContext.Provider></div>;
+    }}><BarContext.Provider value={true}>{props.children}</BarContext.Provider></div>;
 }

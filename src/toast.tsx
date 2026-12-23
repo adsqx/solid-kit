@@ -10,11 +10,10 @@ import "./toast.css";
 export type ToastProps = Omit<Part<HTMLDivElement>, "title" | "onClose"> & { title: Slot; tone?: Tone | undefined; actions?: Slot; closeLabel: string; onClose: () => void; parts?: { content?: Part<HTMLDivElement> | undefined; close?: JSX.ButtonHTMLAttributes<HTMLButtonElement> | undefined } | undefined };
 /** What has just happened, floating over any page; a reader says it when it is free. */
 export function Toast(props: ToastProps) {
-  const [own, rest] = splitProps(props, ["title", "tone", "actions", "closeLabel", "onClose", "children", "parts"]);
-  const attrs = root("kit-toast", rest), content = part("", own, "content"), close = part("", own, "close"), [button, given] = splitProps(close, ["onClick"]);
-  return <div role="status" {...attrs}><span class="kit-dot" data-tone={own.tone ?? "flat"}/>
-    <div {...content}><strong>{own.title}</strong>{slot(own, "children", body => <p>{body()}</p>)}</div>
-    {own.actions}<KitButton look="icon" {...given} aria-label={own.closeLabel} onClick={event => { invoke(button.onClick, event); if (!event.defaultPrevented) own.onClose(); }}><CloseIcon/></KitButton></div>;
+  const attrs = root(props, ["title", "tone", "actions", "closeLabel", "onClose", "children", "parts"], "kit-toast"), content = part("", props, "content"), close = part("", props, "close"), [button, given] = splitProps(close, ["onClick"]);
+  return <div role="status" {...attrs}><span class="kit-dot" data-tone={props.tone ?? "flat"}/>
+    <div {...content}><strong>{props.title}</strong>{slot(props, "children", body => <p>{body()}</p>)}</div>
+    {props.actions}<KitButton look="icon" {...given} aria-label={props.closeLabel} onClick={event => { invoke(button.onClick, event); if (!event.defaultPrevented) props.onClose(); }}><CloseIcon/></KitButton></div>;
 }
 
 export type Note = { id: number; title: Slot; text?: Slot; tone?: Tone | undefined; actions?: ((close: () => void) => Slot) | undefined; /** ms on the screen; 0 stays until closed */ time?: number | undefined };
@@ -39,7 +38,7 @@ toast.promise = async <T,>(work: Promise<T>, say: { loading: Slot; done: Slot | 
 /** The place where toasts appear. Time stands still while the pointer or the focus is on them, and while nobody sees the page. */
 export function Toaster(props: Part<HTMLElement> & { label?: string | undefined; closeLabel?: string | undefined; limit?: number | undefined; time?: number | undefined; position?: "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end" | undefined }) {
   let region!: HTMLElement, home!: HTMLDivElement, from: Element | null = null;
-  const [own, rest] = splitProps(props, ["label", "closeLabel", "limit", "time", "position", "ref", "onPointerEnter", "onPointerLeave", "onFocusIn", "onFocusOut"]), attrs = root("kit-toaster", rest);
+  const attrs = root(props, ["label", "closeLabel", "limit", "time", "position", "ref", "onPointerEnter", "onPointerLeave", "onFocusIn", "onFocusOut"], "kit-toaster");
   const [over, setOver] = createSignal(false), [inside, setInside] = createSignal(false), [away, setAway] = createSignal(false), held = createMemo(() => over() || inside() || away());
   // Above whatever is open now: the top layer is a stack, and the newest is on top. Everything outside an open modal window can
   // neither be pressed nor read out, so for that time the toasts live in the window.
@@ -47,7 +46,7 @@ export function Toaster(props: Part<HTMLElement> & { label?: string | undefined;
     const modal = document.activeElement?.closest("dialog:modal") ?? windows().at(-1) ?? Array.from(document.querySelectorAll("dialog:modal")).at(-1), place = modal ?? home;
     if (region.parentNode !== place) {
       place.append(region);
-      modal?.addEventListener("close", () => { if (region.parentNode === modal && home.isConnected) { home.append(region); raise(); } }, { once: true });  // the page's own <dialog>
+      modal?.addEventListener("close", () => { if (region.parentNode === modal && home.isConnected) { home.append(region); raise(); } }, { once: true });  // the page's props <dialog>
     }
     if (region.matches(":popover-open")) region.hidePopover();
     region.showPopover();
@@ -66,17 +65,17 @@ export function Toaster(props: Part<HTMLElement> & { label?: string | undefined;
     onCleanup(() => { region.remove(); document.removeEventListener("visibilitychange", look); });
   });
   const ids = createMemo<readonly number[]>(before => { const now = notes().map(note => note.id); return now.length === before.length && now.every((id, at) => id === before[at]) ? before : now; }, []);
-  return <div class="kit-toaster-home" ref={home}><section {...attrs} ref={element => { region = element; give(own.ref, element); }} aria-label={own.label ?? "Notifications"} data-position={own.position ?? "bottom-end"}
-    onPointerEnter={event => { invoke(own.onPointerEnter, event); setOver(true); }} onPointerLeave={event => { invoke(own.onPointerLeave, event); setOver(false); }}
-    onFocusIn={event => { invoke(own.onFocusIn, event); if (!inside()) from = event.relatedTarget as Element | null; setInside(true); }}
-    onFocusOut={event => { invoke(own.onFocusOut, event); if (!(event.relatedTarget instanceof Node && region.contains(event.relatedTarget))) setInside(false); }}>
+  return <div class="kit-toaster-home" ref={home}><section {...attrs} ref={element => { region = element; give(props.ref, element); }} aria-label={props.label ?? "Notifications"} data-position={props.position ?? "bottom-end"}
+    onPointerEnter={event => { invoke(props.onPointerEnter, event); setOver(true); }} onPointerLeave={event => { invoke(props.onPointerLeave, event); setOver(false); }}
+    onFocusIn={event => { invoke(props.onFocusIn, event); if (!inside()) from = event.relatedTarget as Element | null; setInside(true); }}
+    onFocusOut={event => { invoke(props.onFocusOut, event); if (!(event.relatedTarget instanceof Node && region.contains(event.relatedTarget))) setInside(false); }}>
     <div aria-live="polite" class="kit-toaster-list"><For each={ids()}>{(id, index) => {
       const find = () => notes().find(note => note.id === id);
       let shown = find()!;
       const note = () => shown = find() ?? shown, close = () => toast.close(id);
-      return <><Timer time={note().time ?? own.time ?? 5000} held={held()} end={close}/>
-        <Show when={index() >= ids().length - (own.limit ?? 4)}><Shown onEnter={raise} onLeave={pass}
-          role={note().tone === "down" ? "alert" : "none"} title={note().title} tone={note().tone} closeLabel={own.closeLabel ?? "Close"} onClose={close} actions={note().actions?.(close)}>{note().text}</Shown></Show></>;
+      return <><Timer time={note().time ?? props.time ?? 5000} held={held()} end={close}/>
+        <Show when={index() >= ids().length - (props.limit ?? 4)}><Shown onEnter={raise} onLeave={pass}
+          role={note().tone === "down" ? "alert" : "none"} title={note().title} tone={note().tone} closeLabel={props.closeLabel ?? "Close"} onClose={close} actions={note().actions?.(close)}>{note().text}</Shown></Show></>;
     }}</For></div>
   </section></div>;
 }
