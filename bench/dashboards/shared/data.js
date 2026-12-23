@@ -16,8 +16,14 @@ export function list(rows, query, mode, descending) {
     )
     .sort(descending ? (a, b) => b.value - a.value : (a, b) => a.id - b.id);
 }
-export function tick(rows) {
-  return rows.map((r) => (r.id % 6 === 1 ? { ...r, value: r.value + 1 } : r));
+export function tick(rows, amount = 1) {
+  return rows.map((r) => (r.id % 6 === 1 ? { ...r, value: r.value + amount } : r));
+}
+export const rankStep = index => index % 2 ? -173 : 173;
+export function createTickStep() {
+  const ranks = new URLSearchParams(location.search).get("replay") === "rank";
+  let index = 0;
+  return () => ranks ? rankStep(index++) : 1;
 }
 export const metric = (rows, mode) => [
   ["Records", rows.length],

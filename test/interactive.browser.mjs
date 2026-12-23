@@ -28,6 +28,29 @@ await onEveryScreen("interactive-fixture.html", async (page, profile) => {
   await page.getByRole("button", {name:"Save preferences"}).click();
   assert.equal(await page.locator("#saved").textContent(), "Hello / weekly");
   assert.equal(await page.getByTestId("styled-wait").evaluate(el=>el.classList.contains("wait-alt")), true);
+  const quoteScroller = page.getByRole("region", {name:"Quote history"});
+  const quoteTable = quoteScroller.getByRole("table");
+  const widthToggle = page.getByRole("button", {name:"Toggle table width"});
+  assert.equal(await quoteScroller.getAttribute("data-outer-ref"),"ok");
+  assert.equal(await quoteTable.getAttribute("data-inner-ref"),"ok");
+  assert.equal(await quoteScroller.evaluate(el=>getComputedStyle(el).maskImage),"none");
+  assert.equal(await quoteTable.getByRole("row").count(),3);
+  await widthToggle.click();
+  await page.waitForFunction(()=>document.querySelector('[aria-label="Quote history"]')?.hasAttribute("data-overflowing"));
+  const wide = await quoteScroller.evaluate(el=>({
+    overflowing:el.scrollWidth>el.clientWidth,
+    masked:getComputedStyle(el).maskImage!=="none",
+    supports:CSS.supports("animation-timeline: scroll()"),
+  }));
+  assert.equal(wide.overflowing,true);
+  if(wide.supports) assert.equal(wide.masked,true);
+  await quoteScroller.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(()=>document.activeElement?.scrollLeft>0);
+  assert.equal(await quoteScroller.evaluate(el=>document.activeElement===el),true);
+  await widthToggle.click();
+  await page.waitForFunction(()=>!document.querySelector('[aria-label="Quote history"]')?.hasAttribute("data-overflowing"));
+  assert.equal(await quoteScroller.evaluate(el=>getComputedStyle(el).maskImage),"none");
   const manual = page.getByRole("tablist", { name: "Dashboard tabs" });
   const first = manual.getByRole("tab", { name: "Overview" });
   const trades = manual.getByRole("tab", { name: "Trades" });

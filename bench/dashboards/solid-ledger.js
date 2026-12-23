@@ -14,9 +14,9 @@ export function createLedger(query, mode, descending, selected) {
     get value() { return values[row.id]; },
   }));
   const changed = rows.filter((row) => row.id % 6 === 1);
-  function update() {
+  function update(amount = 1) {
     batch(() => {
-      for (const { id } of changed) setValue(id, (value) => value + 1);
+      for (const { id } of changed) setValue(id, (value) => value + amount);
     });
   }
   const items = createMemo(() => { if (probe) probe.lists++; return list(rows, query(), mode(), descending()); });

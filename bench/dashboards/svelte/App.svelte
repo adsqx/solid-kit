@@ -1,6 +1,7 @@
 <script>
   import { tick } from "svelte";
-  import { seed, list, metric, groups, skin } from "../shared/data.js";
+  import { seed, list, metric, groups, skin, createTickStep } from "../shared/data.js";
+  import { runRankUpdate } from "../shared/rank-focus.js";
   let rows = $state(seed.map(row => ({...row})));
   let query = $state(""), mode = $state("analytics");
   let descending = $state(false), theme = $state("studio");
@@ -12,8 +13,12 @@
   let scale = $derived(Math.max(...group.map(x => +x[1])));
   let entry = $derived(selected === null ? undefined : rows[selected - 1]);
   const changedIndices = seed.flatMap((r,i) => r.id % 6 === 1 ? [i] : []);
+  const step = createTickStep();
   function update() {
-    for (const index of changedIndices) rows[index].value++;
+    runRankUpdate(descending, () => {
+      const amount = step();
+      for (const index of changedIndices) rows[index].value += amount;
+    });
   }
   async function inspect(id, e) {
     opener = e.currentTarget;

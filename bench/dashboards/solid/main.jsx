@@ -9,10 +9,12 @@ import {
   Dialog,
 } from "@adsq/solid-kit";
 import "@adsq/solid-kit/tokens.css";
-import { skin } from "../shared/data";
+import { skin, createTickStep } from "../shared/data";
 import { createLedger } from "../solid-ledger";
+import { runRankUpdate } from "../shared/rank-focus.js";
 import "../shared/site.css";
 function App() {
+  const step = createTickStep();
   const [query, q] = createSignal(""),
     [mode, m] = createSignal("analytics"),
     [sort, s] = createSignal(false),
@@ -43,7 +45,7 @@ function App() {
         >
           Change skin
         </KitButton>
-        <KitButton class="action" onClick={update}>
+        <KitButton class="action" onClick={() => runRankUpdate(sort(), () => update(step()))}>
           Update values
         </KitButton>
       </div>

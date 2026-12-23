@@ -37,3 +37,5 @@ Graph diagnostics run separately; `FIXED_TABLE=1` tries common fixed column geom
 For public components, see [the library's native props and part hooks](../../CUSTOMIZATION.md). For numbers, see [measured results](RESULTS.md).
 
 [Follow-up: matched-width table layout and separate paint/compositor traces](LAYOUT.md) tests fixed table geometry without switching the default.
+
+[Follow-up: rank-changing updates and focus](RANK.md) drills into keyboard behavior when prices actually change the order.

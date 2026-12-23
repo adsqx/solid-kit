@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 import { render } from "solid-js/web";
-import { ActionMenu, Combobox, Tabs, TabsList, TabsPanel, TabsTrigger, Card, Row, Notifications, TextAreaField, SelectField, Wait } from "../src/index";
+import { ActionMenu, Combobox, Tabs, TabsList, TabsPanel, TabsTrigger, Card, Row, Notifications, TextAreaField, SelectField, Table, Wait } from "../src/index";
 const [status, setStatus] = createSignal("");
 const [value, setValue] = createSignal<string | null>(null);
 const options = [
@@ -15,6 +15,7 @@ const actions = [
 ];
 const [notices, setNotices] = createSignal([{id:"market", title:"Market alert", note:"Volume tripled", unread:true}]);
 const [skin, changeSkin] = createSignal(false);
+const [wideTable, setWideTable] = createSignal(false);
 const [saved, save] = createSignal("");
 render(()=><main>
   <h1>Interactive fixtures</h1>
@@ -60,4 +61,13 @@ render(()=><main>
     style={{"--kit-radius":"3px"}} renderOption={option=><span data-rendered={option.value}>{option.label}</span>}/>
   <button id="tail">After combobox</button>
   <output id="selected">{status()} | {value()}</output>
+  <button type="button" onClick={()=>setWideTable(!wideTable())}>Toggle table width</button>
+  <div style={{width:"240px","max-width":"100%"}}>
+    <Table label="Quote history" ref={element => { element.dataset["outerRef"] = "ok"; }}
+      parts={{table:{style:{"min-width":wideTable() ? "540px" : "0px"},ref:element=>{element.dataset["innerRef"]="ok";}}}}
+      head={<tr><th scope="col">Symbol</th><th scope="col">Units</th></tr>}>
+      <tr><td>Alpha</td><td>103</td></tr>
+      <tr><td>Beta</td><td>214</td></tr>
+    </Table>
+  </div>
 </main>, document.getElementById("app")!);
