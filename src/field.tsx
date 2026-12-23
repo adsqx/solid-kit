@@ -37,7 +37,7 @@ export type ControlState = { id: string; "aria-describedby"?: string | undefined
 export const fieldProps = ["label", "hint", "error", "icon", "suffix", "id", "rootClass", "parts", "aria-describedby", "aria-invalid"] as const;
 
 /** Shared label/description/validation wiring. Render one control with the supplied native attrs. */
-export const FormField = (props: CommonField & { children: (control: ControlState) => Slot }) => frame(props, "kit-field", props.children);
+export const FormField = (props: CommonField & { children: (control: ControlState) => Slot }) => frame(props, "kit-field", state => <>{props.children(state)}</>);
 
 function frame(props: CommonField, kind: string, control: (state: ControlState) => Slot) {
   const generated = createUniqueId(), id = () => props.id ?? "kit-input-" + generated, hint = once(props, "hint"), error = once(props, "error");

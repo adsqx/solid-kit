@@ -10,6 +10,7 @@ export function App() {
   return <main>
     <For each={Object.entries(catalog)}>{([name, make]) => <section data-block={name}>{make(own, slot => <i data-slot={slot}>{slot}</i>)}</section>}</For>
     <Dressed live="mine"/>
+    <k.Card id="hostile" title="Hostile" parts={{ title: { title: `"></i><img src=x onerror="hurt()">` } }}/>
     <k.Calendar label="Today" value={undefined} jump onValueChange={() => undefined}/>
     <k.KitButton onClick={() => setCount(count() + 1)}>Count {count()}</k.KitButton>
     <k.Card title={<>Live {count()}</>} hint={count() > 1 ? "Two" : undefined}>Card</k.Card>

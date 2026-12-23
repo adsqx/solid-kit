@@ -65,7 +65,7 @@ export function adorn(node: Slot, attrs: (builtIn: string) => object, svg = fals
   // On the server the element is text. An attribute that is written twice counts once, the first one.
   const html = (node as unknown as { t: string }).t, [head, tag, builtIn] = /^(<[\w-]+(?: data-hk=\S+?)?)(?: class="([^"]*)")?(?=[ />])/.exec(html)!;
   const made = (ssrElement("i", attrs(builtIn ?? ""), "", false) as unknown as { t: string }).t;
-  return { t: tag + made.slice(2, made.indexOf("></i>")) + html.slice(head.length) } as unknown as Slot;
+  return { t: tag + made.slice(2, -"></i>".length) + html.slice(head.length) } as unknown as Slot;
 }
 /** Gives an inner element what the page said about it in `parts`. */
 export const dress = <P extends { parts?: object | undefined }, K extends keyof Parts<P>>(node: Slot, props: P, name: K): Slot =>

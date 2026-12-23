@@ -17,6 +17,17 @@ await onEveryScreen("edges.html", async (page, profile) => {
     assert.deepEqual(await page.evaluate(() => window.undressed("mine")), []);
     await tell("mine", "other two"); assert.deepEqual(await page.evaluate(() => window.undressed("other two")), []); await tell("mine", "mine");
   });
+  await check("a block whose props all come from a signal follows it", async () => {
+    const seen = () => page.locator("#whole [data-n]").evaluateAll(all => all.map(element => [element.tagName.toLowerCase(), element.getAttribute("class").trim(), element.dataset.n, element.getAttribute("type") ?? element.dataset.tone ?? ""].join("|")));
+    const blocks = (word, n) => ["section|kit-card|plain", "input||text", "button|kit-button|button", "a|kit-choice-item kit-nav-item|", "a|kit-button|", "input|kit-check|checkbox", "div|kit-stat|", "div|kit-progress|", "div|kit-bubble-card|plain", "details|kit-fold|", "svg||", "span|kit-avatar|"]
+      .map(line => { const [tag, name, last] = line.split("|"); return [tag, [name, word].filter(Boolean).join(" "), n, last].join("|"); });
+    assert.deepEqual((await seen()).map(line => line.replace(/kit-card (?=kit-bubble)/, "")), blocks("one", "1"));
+    await page.getByRole("heading", { name: "First" }).first().waitFor();
+    await tell("whole", { class: "two", title: "Second", hint: "More", "data-n": 2 });
+    assert.deepEqual((await seen()).map(line => line.replace(/kit-card (?=kit-bubble)/, "")), blocks("two", "2"));
+    await page.getByRole("heading", { name: "Second" }).first().waitFor(); await page.locator("#whole .kit-card-head .kit-hint", { hasText: "More" }).first().waitFor();
+    const box = page.locator("#whole input[type=checkbox]"); await box.click(); assert.equal(await box.isChecked(), true); assert.deepEqual(await said(), ["kept"]);
+  });
   await check("the keyboard gets into tabs whose chosen one does not work", async () => {
     assert.equal(await page.getByRole("tablist", { name: "Off first" }).getByRole("tab", { name: "On" }).getAttribute("tabindex"), "0");
   });

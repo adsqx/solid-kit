@@ -10,8 +10,8 @@ const cities = [{ value: "pl", label: "Berlin" }, { value: "de", label: "Bergen"
 const [said, setSaid] = createSignal<readonly string[]>([]), say = (word: string) => { setSaid(all => [...all, word]); };
 const [open, setOpen] = createSignal(""), [tick, setTick] = createSignal(0), [tall, setTall] = createSignal(20), [city, setCity] = createSignal<string>(), [many, setMany] = createSignal<string[]>([]), [found, setFound] = createSignal(cities), [day, setDay] = createSignal<string>();
 const [page, setPage] = createSignal(1), [high, setHigh] = createSignal<string>(), [sort, setSort] = createSignal(1), [slides, setSlides] = createSignal(1), [older, setOlder] = createSignal(0), [news, setNews] = createSignal(""), [output, setOutput] = createSignal("a"), [side, setSide] = createSignal(false), [code, setCode] = createSignal(""), [pressed, setPressed] = createSignal("a"), [busy, setBusy] = createSignal(false);
-const [mine, setMine] = createSignal("mine");
-Object.assign(window, { undressed, mine: setMine, said: () => said(), forget: () => setSaid([]), tick: () => setTick(tick() + 1), tall: setTall, toast: k.toast, open: setOpen, high: setHigh, sort: setSort, slides: setSlides, older: setOlder, news: setNews, output: setOutput, side: setSide, busy: setBusy });
+const [mine, setMine] = createSignal("mine"), [whole, setWhole] = createSignal<{ class?: string; title?: string; "data-n": number; hint?: string }>({ class: "one", title: "First", "data-n": 1 });
+Object.assign(window, { undressed, mine: setMine, whole: setWhole, said: () => said(), forget: () => setSaid([]), tick: () => setTick(tick() + 1), tall: setTall, toast: k.toast, open: setOpen, high: setHigh, sort: setSort, slides: setSlides, older: setOlder, news: setNews, output: setOutput, side: setSide, busy: setBusy });
 const live = () => cities.map(item => ({ ...item, label: item.label + " " + tick() })), rows = () => [1, 2, 3, 4, 5].map(id => ({ id, price: (id * sort()) % 7 }));
 
 render(() => <main style={{ display: "grid", gap: "2rem", padding: "1rem", "grid-template-columns": "minmax(0,1fr)" }}>
@@ -70,6 +70,8 @@ render(() => <main style={{ display: "grid", gap: "2rem", padding: "1rem", "grid
     <For each={Array.from({ length: older() }, (_, index) => older() - index)}>{item => <k.Bubble>{"Older " + item}</k.Bubble>}</For><For each={Array.from({ length: 20 }, (_, index) => index)}>{item => <k.Bubble>{"Message " + item}</k.Bubble>}</For><Show when={news()}><k.Bubble>{news()}</k.Bubble></Show></k.ChatLog></div>
   <k.Trace title="Steps" open state="done" labels={{ done: "gotowe" }}><k.TraceStep title="Call" open output={output()}/></k.Trace>
   <section class="kit-stack"><Dressed live={mine()}/></section>
+  <section id="whole" class="kit-stack"><k.Card {...whole()}>Words</k.Card><k.TextField {...whole()} label="Whole"/><k.KitButton {...whole()}>Whole</k.KitButton><k.NavItem {...whole()} href="#w">Whole</k.NavItem><k.KitLink {...whole()} href="#w">Whole</k.KitLink>
+    <k.Checkbox {...whole()} checked onChange={() => say("kept")}>Whole</k.Checkbox><k.Stat {...whole()} label="Whole" value="1"/><k.Progress {...whole()} label="Whole" value={30}/><k.Bubble {...whole()}>Whole</k.Bubble><k.Fold {...whole()} title="Whole">Whole</k.Fold><k.CheckIcon {...whole()}/><k.Avatar {...whole()} name="Whole"/></section>
   <section><k.Tabs value="off"><k.TabsList aria-label="Off first"><k.TabsTrigger value="on">On</k.TabsTrigger><k.TabsTrigger value="off" disabled>Off</k.TabsTrigger></k.TabsList></k.Tabs></section>
   <k.ChatInput label="Write" value="Hello" onInput={() => undefined} onSend={() => say("sent")} disabled={busy()}/>
   <k.Toaster limit={2} time={400} onPointerEnter={() => say("over")}/>
