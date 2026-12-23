@@ -8,6 +8,7 @@ export function App() {
   const [count, setCount] = createSignal(0), [city, setCity] = createSignal<string | null>("pl"), [open, setOpen] = createSignal(false);
   return <main>
     <For each={Object.entries(catalog)}>{([name, make]) => <section data-block={name}>{make(own, slot => <i data-slot={slot}>{slot}</i>)}</section>}</For>
+    <k.Calendar label="Today" value={undefined} jump onValueChange={() => undefined}/>
     <k.KitButton onClick={() => setCount(count() + 1)}>Count {count()}</k.KitButton>
     <k.Card title={<>Live {count()}</>} hint={count() > 1 ? "Two" : undefined}>Card</k.Card>
     <k.Select label="Live city" options={cities} value={city()} onValueChange={setCity}/>

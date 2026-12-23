@@ -5,8 +5,7 @@
 .kit-stat[data-size=s] .kit-stat-value {font-size:.95rem;}
 .kit-stat[data-size=l] .kit-stat-value {font-size:clamp(1.6rem,2.4vw,2.1rem);letter-spacing:-.04em;line-height:1.1;}
 .kit-stat-detail {color:var(--muted);font-size:.75rem;}
-:is(.kit-stat-value,.kit-badge,.kit-field-hint,.kit-table :is(td,b),.kit-row small,.kit-row b,.kit-facts :is(dt,dd))[data-tone=up] {color:var(--positive);}
-:is(.kit-stat-value,.kit-badge,.kit-field-hint,.kit-table :is(td,b),.kit-row small,.kit-row b,.kit-facts :is(dt,dd))[data-tone=down] {color:var(--negative);}
+:is(.kit-stat-value,.kit-badge)[data-tone=up] {color:var(--positive);} :is(.kit-stat-value,.kit-badge)[data-tone=down] {color:var(--negative);}
 
 .kit-badge {display:inline-flex;align-items:center;gap:.3rem;padding:.12rem .55rem;border-radius:1rem;background:color-mix(in srgb,currentColor 8%,transparent);color:var(--muted);font-size:.72rem;font-weight:560;font-variant-numeric:tabular-nums;white-space:nowrap;}
 .kit-badge[data-tone=accent] {color:var(--accent);}
@@ -41,7 +40,7 @@
 .kit-dot[data-tone=up] {background:var(--positive);} .kit-dot[data-tone=down] {background:var(--negative);}
 .kit-badge > svg {width:.9em;height:.9em;} .kit-empty > svg {width:1.6rem;height:1.6rem;}
 .kit-kbd {display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;box-sizing:border-box;padding:0 .35rem;border:1px solid var(--border);border-bottom-width:2px;border-radius:.4rem;background:var(--control);color:var(--muted);font:600 .68rem/1 inherit;font-family:inherit;}
-.kit-alert {display:flex;align-items:flex-start;gap:.7rem;} .kit-alert > div {flex:1;min-width:0;} .kit-alert strong {display:block;font-weight:620;} .kit-alert div > div {margin-top:.15rem;color:var(--muted);} .kit-alert-icon {display:grid;padding-top:.1rem;color:var(--tone);} .kit-alert-icon > svg {width:1.1rem;height:1.1rem;}
+.kit-alert {display:flex;align-items:flex-start;gap:.7rem;} .kit-alert > div {flex:1;min-width:0;} .kit-alert > div > strong:first-child {display:block;font-weight:620;} .kit-alert > div > strong + div {margin-top:.15rem;color:var(--muted);} .kit-alert-icon {display:grid;padding-top:.1rem;color:var(--tone);} .kit-alert-icon > svg {width:1.1rem;height:1.1rem;}
 /* The bar is scaled, not resized: no layout while it moves. */
 .kit-progress {position:relative;height:var(--kit-progress,.4rem);overflow:hidden;border-radius:1rem;background:color-mix(in srgb,var(--ink) 14%,transparent);}
 .kit-progress::after {content:"";position:absolute;inset:0;border-radius:inherit;background:var(--kit-progress-fill,var(--accent));transform:scaleX(var(--at));transform-origin:0 50%;transition:transform .3s;} [dir=rtl] .kit-progress::after {transform-origin:100% 50%;}

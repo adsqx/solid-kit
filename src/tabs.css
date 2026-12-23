@@ -6,3 +6,4 @@
 .kit-tabs-trigger[aria-selected=true] {border-color:var(--kit-line,var(--border));background:var(--kit-fill,var(--sheet));color:var(--ink);}
 .kit-tabs-list[data-look=line] {gap:1rem;border-bottom:1px solid var(--border);} .kit-tabs-list[data-look=line] > .kit-tabs-trigger {margin-bottom:-1px;padding-inline:.1rem;border-width:0 0 2px;border-radius:0;} .kit-tabs-list[data-look=line] > .kit-tabs-trigger[aria-selected=true] {border-color:var(--accent);background:none;}
 :is(.kit-tabs-trigger,.kit-tabs-panel):focus-visible {outline:2px solid var(--kit-focus,var(--accent));outline-offset:2px;} @media (pointer:coarse) {.kit-tabs-trigger {min-height:44px;}}
+@media (forced-colors:active) {.kit-tabs-trigger[aria-selected=true] {border-color:Highlight;}}

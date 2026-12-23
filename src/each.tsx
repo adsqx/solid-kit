@@ -17,7 +17,13 @@ export function Each<T>(props: { of: readonly T[]; by: (item: T) => string | num
       if (newest.get(key) !== item) cells.get(key)?.(() => item);
     }
     newest = items;
-    return same ? before : [...items.keys()];
+    if (same) return before;
+    // The browser drops the focus of an element that is moved to another place.
+    if (before.length) {
+      const now = document.activeElement;
+      if (now instanceof HTMLElement && now !== document.body) queueMicrotask(() => { if (now.isConnected && document.activeElement === document.body) now.focus({ preventScroll: true }); });
+    }
+    return [...items.keys()];
   }, []);
   return <For each={keys()} fallback={props.fallback}>{(key, index) => {
     const [value, set] = createSignal<T>(newest.get(key)!);

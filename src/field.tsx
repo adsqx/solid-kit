@@ -95,7 +95,7 @@ export function CodeField(props: Omit<JSX.InputHTMLAttributes<HTMLInputElement>,
 }) {
   const [field, own, input] = splitProps(props, fieldProps, ["length", "value", "onInput", "onComplete", "letters"]), size = () => own.length ?? 6;
   return <FormField {...field} rootClass={cls("kit-code", field.rootClass)}>{control => <>
-    <input inputmode={own.letters ? "text" : "numeric"} autocomplete="one-time-code" {...input} {...control} maxLength={size()} value={own.value} onInput={event => {
+    <input inputmode={own.letters ? "text" : "numeric"} autocomplete="one-time-code" {...input} {...control} value={own.value} onInput={event => {
       const clean = event.currentTarget.value.replace(own.letters ? /[^\p{L}\p{N}]/gu : /\D/g, "").slice(0, size());
       event.currentTarget.value = clean;
       own.onInput(clean);

@@ -1,8 +1,10 @@
 // Days as text, "2026-05-04": no time zone can move them, they sort and compare as they are, and a form sends them unchanged.
-import { For, Show, createComputed, createMemo, createSignal, createUniqueId, on, splitProps, untrack } from "solid-js";
+import { For, Show, createComputed, createMemo, createSignal, createUniqueId, on, onMount, sharedConfig, splitProps, untrack, type JSX } from "solid-js";
+import { isServer } from "solid-js/web";
 import { KitButton } from "./button";
 import { FormField, type CommonField } from "./field";
 import { BackIcon, CalendarIcon, NextIcon } from "./icons";
+import { Clear, Must, type ClearProps } from "./native";
 import { Popover } from "./popover";
 import { cls, give, invoke, root, type Part, type Slot } from "./presentation";
 import "./calendar.css";
@@ -22,12 +24,12 @@ function firstDay(lang: string | undefined) {
   catch { return 1; }
 }
 
-type Common = { min?: Day | undefined; max?: Day | undefined; /** Days that cannot be chosen. */ off?: ((day: Day) => boolean) | undefined; lang?: string | undefined; weekStart?: number | undefined; /** Lists of months and years in the title, for a day far away. */ jump?: boolean | undefined; backLabel?: string | undefined; nextLabel?: string | undefined };
+type Common = { min?: Day | undefined; max?: Day | undefined; /** Days that cannot be chosen. */ off?: ((day: Day) => boolean) | undefined; lang?: string | undefined; weekStart?: number | undefined; /** Lists of months and years in the title, for a day far away. */ jump?: boolean | undefined; monthLabel?: string | undefined; yearLabel?: string | undefined; backLabel?: string | undefined; nextLabel?: string | undefined };
 type OneDay = { value: Day | undefined; onValueChange: (value: Day) => void; range?: false | undefined };
 type ManyDays = { range: true; value: DayRange; onValueChange: (value: DayRange) => void };
 type CalendarBase = Omit<Part<HTMLDivElement>, "children"> & Common & { label?: string | undefined; months?: number | undefined; renderDay?: ((day: Day, number: number) => Slot) | undefined };
 export type CalendarProps = CalendarBase & (OneDay | ManyDays);
-const names = ["min", "max", "off", "lang", "weekStart", "jump", "backLabel", "nextLabel", "value", "onValueChange", "range"] as const;
+const names = ["min", "max", "off", "lang", "weekStart", "jump", "monthLabel", "yearLabel", "backLabel", "nextLabel", "value", "onValueChange", "range"] as const;
 
 export function Calendar(props: CalendarProps) {
   const [own, rest] = splitProps(props as CalendarBase & { value: Day | DayRange | undefined; onValueChange: (value: Day | DayRange) => void; range?: boolean | undefined }, [...names, "label", "months", "renderDay", "ref", "onKeyDown", "onPointerLeave"]), attrs = root("kit-calendar", rest), id = createUniqueId();
@@ -35,9 +37,12 @@ export function Calendar(props: CalendarProps) {
   const inside = (day: Day) => (!own.min || day >= own.min) && (!own.max || day <= own.max), free = (day: Day) => inside(day) && !own.off?.(day);
   const clamp = (day: Day) => own.min && day < own.min ? own.min : own.max && day > own.max ? own.max : day;
   const [cursor, setCursor] = createSignal(clamp(chosen().from ?? today())), [view, setView] = createSignal(cursor().slice(0, 7)), [over, hover] = createSignal<Day>();
+  // A server has its own day and its own language: the days come when the page is alive.
+  const [here, arrive] = createSignal(!isServer && !sharedConfig.context);
+  onMount(() => arrive(true));
   const now = today(), start = createMemo(() => own.weekStart ?? firstDay(own.lang));
   const title = createMemo(() => format(own.lang, { month: "long", year: "numeric" })), full = createMemo(() => format(own.lang, { dateStyle: "full" }));
-  const week = createMemo(() => { const short = format(own.lang, { weekday: "short" }), long = format(own.lang, { weekday: "long" }); return Array.from({ length: 7 }, (_, index) => { const time = Date.UTC(2024, 0, start() + index); return [short.format(time), long.format(time)] as const; }); });
+  const week = createMemo(() => { if (!here()) return Array.from({ length: 7 }, () => ["\u00a0", ""] as const); const short = format(own.lang, { weekday: "short" }), long = format(own.lang, { weekday: "long" }); return Array.from({ length: 7 }, (_, index) => { const time = Date.UTC(2024, 0, start() + index); return [short.format(time), long.format(time)] as const; }); });
   let host!: HTMLDivElement;
   const turn = (months: number) => { const next = clamp(plusMonths(view() + "-01", months)); setView(next.slice(0, 7)); setCursor(clamp(plusMonths(cursor(), months))); };
   const walk = (day: Day) => {
@@ -68,18 +73,20 @@ export function Calendar(props: CalendarProps) {
   const month = (offset: number) => {
     const first = createMemo(() => plusMonths(view() + "-01", offset)), label = `${id}-${offset}`;
     const weeks = createMemo(() => {
+      if (!here()) return Array.from({ length: 5 }, () => Array<Day | null>(7).fill(null));
       const day = first(), blank = (new Date(ms(day)).getUTCDay() - start() + 7) % 7, days = Number(plus(plusMonths(day, 1), -1).slice(8)), list: (Day | null)[][] = [];
       for (let at = -blank; at < days; at += 7) list.push(Array.from({ length: 7 }, (_, index) => at + index < 0 || at + index >= days ? null : plus(day, at + index)));
       return list;
     });
     const years = () => { const from = Number((own.min ?? now).slice(0, 4)) - (own.min ? 0 : 100), to = Number((own.max ?? now).slice(0, 4)) + (own.max ? 0 : 10); return Array.from({ length: to - from + 1 }, (_, index) => String(from + index)); };
-    const jump = (year: string, month: string) => { const next = clamp(`${year}-${month}-01`); setView(next.slice(0, 7)); setCursor(next); };
+    // The list goes back to the month that is shown when the chosen one is out of range.
+    const jump = (list: HTMLSelectElement, year: string, month: string) => { const next = clamp(`${year}-${month}-01`); setView(next.slice(0, 7)); setCursor(next); list.value = next.split("-")[list.value.length > 2 ? 0 : 1]!; };
     return <div class="kit-month">
       <div class="kit-month-head">
         <Show when={offset === 0} fallback={<span/>}><KitButton look="icon" aria-label={own.backLabel ?? "Previous month"} disabled={Boolean(own.min && view() <= own.min.slice(0, 7))} onClick={() => turn(-1)}><BackIcon/></KitButton></Show>
-        <Show when={own.jump && offset === 0} fallback={<span class="kit-title" id={label} aria-live="polite">{title().format(ms(first()))}</span>}><span class="kit-month-jump" id={label}>
-          <select aria-label="Month" onChange={event => jump(view().slice(0, 4), event.currentTarget.value)}><For each={Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0"))}>{value => <option value={value} selected={value === view().slice(5)}>{format(own.lang, { month: "long" }).format(Date.UTC(2024, Number(value) - 1, 1))}</option>}</For></select>
-          <select aria-label="Year" onChange={event => jump(event.currentTarget.value, view().slice(5))}><For each={years()}>{value => <option value={value} selected={value === view().slice(0, 4)}>{value}</option>}</For></select></span></Show>
+        <Show when={own.jump && offset === 0 && here()} fallback={<span class="kit-title" id={label} aria-live="polite">{here() ? title().format(ms(first())) : "\u00a0"}</span>}><span class="kit-month-jump" id={label}>
+          <select aria-label={own.monthLabel ?? "Month"} onChange={event => jump(event.currentTarget, view().slice(0, 4), event.currentTarget.value)}><For each={Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0"))}>{value => <option value={value} selected={value === view().slice(5)}>{format(own.lang, { month: "long" }).format(Date.UTC(2024, Number(value) - 1, 1))}</option>}</For></select>
+          <select aria-label={own.yearLabel ?? "Year"} onChange={event => jump(event.currentTarget, event.currentTarget.value, view().slice(5))}><For each={years()}>{value => <option value={value} selected={value === view().slice(0, 4)}>{value}</option>}</For></select></span></Show>
         <Show when={offset === (own.months ?? 1) - 1} fallback={<span/>}><KitButton look="icon" aria-label={own.nextLabel ?? "Next month"} disabled={Boolean(own.max && plusMonths(view() + "-01", own.months ?? 1) > own.max)} onClick={() => turn(1)}><NextIcon/></KitButton></Show></div>
       <table role="grid" aria-labelledby={label} aria-multiselectable={own.range || undefined}><thead><tr><For each={week()}>{([short, long]) => <th scope="col" abbr={long}>{short}</th>}</For></tr></thead>
         <tbody><For each={weeks()}>{days => <tr>{days.map(day => {
@@ -93,9 +100,10 @@ export function Calendar(props: CalendarProps) {
   return <div role="group" aria-label={own.label} {...attrs} ref={element => { host = element; give(own.ref, element); }} onKeyDown={key} onPointerLeave={event => { invoke(own.onPointerLeave, event); hover(undefined); }}><For each={Array.from({ length: own.months ?? 1 }, (_, index) => index)}>{month}</For></div>;
 }
 
-/** A field that opens a Calendar under it. With `name` a form sends the day, or a range as `from/to`. */
-export function DatePicker(props: CommonField & Common & (OneDay | ManyDays) & { placeholder?: string | undefined; disabled?: boolean | undefined; name?: string | undefined; months?: number | undefined; format?: Intl.DateTimeFormatOptions | undefined; label: string; class?: string | undefined }) {
-  const [field, calendar, own] = splitProps(props, ["label", "hint", "error", "icon", "suffix", "parts", "id", "rootClass", "aria-describedby", "aria-invalid"], [...names, "months"]);
+/** A field that opens a Calendar under it. With `name` a form sends the day, or a range as `from/to`. Other attributes go to the button. */
+export function DatePicker(props: Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, keyof CommonField | keyof Common | "value" | "onClick" | "type" | "children"> & CommonField & Common & ClearProps & (OneDay | ManyDays) & { placeholder?: string | undefined; required?: boolean | undefined; months?: number | undefined; format?: Intl.DateTimeFormatOptions | undefined; label: string }) {
+  const [field, calendar, own, rest] = splitProps(props, ["label", "hint", "error", "icon", "suffix", "parts", "id", "rootClass", "aria-describedby", "aria-invalid"], [...names, "months"], ["placeholder", "required", "format", "name", "onClear", "clearLabel", "ref"]), attrs = root("kit-select-button", rest);
+  let button!: HTMLButtonElement;
   const words = () => {
     const shape = format(calendar.lang, own.format ?? { dateStyle: "medium" });
     if (!calendar.range) return calendar.value ? shape.format(ms(calendar.value as Day)) : "";
@@ -103,9 +111,11 @@ export function DatePicker(props: CommonField & Common & (OneDay | ManyDays) & {
     return from ? to ? shape.formatRange(ms(from), ms(to)) : shape.format(ms(from)) + " –" : "";
   };
   const sent = () => calendar.range ? [(calendar.value as DayRange).from, (calendar.value as DayRange).to].filter(Boolean).join("/") : calendar.value as Day ?? "";
-  return <FormField {...field} rootClass={cls("kit-date", field.rootClass)}>{state => <>{own.name && <input type="hidden" name={own.name} value={sent()} disabled={own.disabled}/>}<Popover label={props.label} align="start" gap={6} class="kit-date-panel" trigger={open => <button type="button" class="kit-select-button" disabled={own.disabled} {...state} {...open}>
+  return <FormField {...field} rootClass={cls("kit-date", field.rootClass)}>{state => <>{own.name && <input type="hidden" name={own.name} value={sent()} disabled={rest.disabled}/>}<Popover label={props.label} align="start" gap={6} class="kit-date-panel" trigger={open => <button type="button" {...attrs} ref={element => { button = element; give(own.ref, element); }} aria-required={own.required} {...state} {...open}>
       <Show when={words()} fallback={<span class="kit-placeholder">{own.placeholder ?? "\u00a0"}</span>}><span>{words()}</span></Show><CalendarIcon/></button>}>{close => <Calendar {...calendar as unknown as Omit<CalendarProps & ManyDays, "label">} label={props.label} ref={(host: HTMLElement) => queueMicrotask(() => host.querySelector<HTMLElement>(".kit-day[tabindex='0']")?.focus())} onValueChange={(value: DayRange) => {
       (calendar.onValueChange as (value: DayRange) => void)(value);
       if (!calendar.range || value.to) close();
-    }}/>}</Popover></>}</FormField>;
+    }}/>}</Popover>
+    <Clear when={Boolean(sent()) && !rest.disabled} onClear={own.onClear} clearLabel={own.clearLabel} focus={() => button.focus()}/>
+    <Must when={own.required && !rest.disabled && !sent()} focus={() => button.focus()}/></>}</FormField>;
 }

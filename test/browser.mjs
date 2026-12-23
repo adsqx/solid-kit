@@ -31,8 +31,8 @@ export async function onEveryScreen(entry, run, { hydratable = false, html = asy
     });
     await new Promise(done => server.listen(0, "127.0.0.1", done));
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--disable-dev-shm-usage"], headless: true });
-    // Two pages of one browser do not share focus or state, so the screens run side by side.
-    await Promise.all([["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["Pixel 7"]]].map(async ([profile, options]) => {
+    // Two pages of one browser do not share focus or state, so the screens run side by side. Both say what is wrong.
+    const screens = await Promise.allSettled([["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["Pixel 7"]]].map(async ([profile, options]) => {
       const context = await browser.newContext({ ...options, permissions: ["clipboard-read", "clipboard-write"] }), page = await context.newPage(), errors = [];
       page.setDefaultTimeout(5000);
       page.on("pageerror", error => errors.push(error.message));
@@ -43,6 +43,9 @@ export async function onEveryScreen(entry, run, { hydratable = false, html = asy
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, profile + " page is wider than the screen");
       await context.close();
     }));
+    const wrong = screens.flatMap(screen => screen.status === "rejected" ? [screen.reason] : []);
+    if (wrong.length > 1) throw new AggregateError(wrong, wrong.map(error => error.message).join("\n"));
+    if (wrong.length) throw wrong[0];
   } finally {
     await browser?.close();
     if (server) await new Promise(done => server.close(done));

@@ -1,6 +1,6 @@
 import { splitProps, type JSX, type ValidComponent } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { root } from "./presentation";
+import { root, type As } from "./presentation";
 import "./button.css";
 
 export type ButtonLook = {
@@ -13,7 +13,7 @@ export function KitButton(props: KitButtonProps) {
   return <button type="button" {...attrs} data-look={own.look ?? "soft"} data-tone={own.tone} aria-busy={own.busy || own["aria-busy"]}/>;
 }
 /** The same looks for a link; `arrow` marks the way to another page. `as` takes a router's own link. */
-export function KitLink(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement> & ButtonLook & { arrow?: boolean | undefined; as?: ValidComponent | undefined }) {
-  const [own, rest] = splitProps(props, ["look", "tone", "arrow", "as", "children"]), attrs = root("kit-button", rest);
+export function KitLink<C extends ValidComponent = "a">(props: As<C, ButtonLook & { arrow?: boolean | undefined; children?: JSX.Element }>) {
+  const [own, rest] = splitProps(props as As<"a", ButtonLook & { arrow?: boolean | undefined; children?: JSX.Element }>, ["look", "tone", "arrow", "as", "children"]), attrs = root("kit-button", rest);
   return <Dynamic component={own.as ?? "a"} {...attrs} data-look={own.look ?? "text"} data-tone={own.tone}>{own.children}{own.arrow && <span aria-hidden="true">→</span>}</Dynamic>;
 }

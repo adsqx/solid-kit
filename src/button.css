@@ -1,7 +1,7 @@
 .kit-button {display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:var(--kit-control-height,2.5rem);box-sizing:border-box;margin:0;padding:0 1rem;border:1px solid var(--kit-button-line,var(--border));border-radius:var(--kit-button-radius,var(--kit-control-radius,.8rem));background:var(--control);color:var(--ink);font:inherit;font-size:.86rem;font-weight:560;cursor:pointer;transition:background-color .15s,border-color .15s,opacity .15s,transform .15s;}
 .kit-button:hover:not(:disabled) {background:var(--control-active);}
 .kit-button:active:not(:disabled) {transform:scale(.98);}
-.kit-button:disabled {opacity:.45;cursor:not-allowed;}
+.kit-button:is(:disabled,[aria-disabled=true]) {opacity:.45;cursor:not-allowed;}
 .kit-button[data-look=solid] {--solid:var(--ink);border-color:var(--solid);background:var(--solid);color:var(--sheet);}
 .kit-button[data-look=solid][data-tone=up] {--solid:var(--positive);} .kit-button[data-look=solid][data-tone=down] {--solid:var(--negative);}
 .kit-button[data-look=solid]:hover:not(:disabled) {background:var(--solid);opacity:.88;}

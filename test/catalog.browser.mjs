@@ -11,6 +11,6 @@ await onEveryScreen("catalog.html", async (page, profile) => {
     if (left) wrong.push(`${name} left ${left} listeners on the page`);
   }
   assert.deepEqual(wrong, []);
-  assert.equal(await page.locator("#app > *").count(), 0);
+  await page.waitForFunction(() => !document.querySelector("#app > *"));  // the closing animations end too
   console.log(`Catalog: ${Object.keys(answers).length} blocks on ${profile}: every slot built once, class/style/data-* taken, nothing left behind`);
 });

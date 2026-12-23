@@ -15,7 +15,7 @@ export { Checkbox, RadioGroup, Segments, Switch, Toggle, ToggleGroup, type Radio
 export { Combobox, Select, type ComboOption, type ComboboxProps, type SelectProps } from "./select";
 export type { ListOption } from "./list";
 export { Command, CommandDialog, type CommandItem, type CommandProps } from "./command";
-export { ActionMenu, ContextMenu, MenuCheck, MenuItem, MenuLabel, MenuLine, Menubar, SubMenu, type ActionMenuProps, type MenuAction, type MenuItemProps } from "./menu";
+export { ActionMenu, ContextMenu, MenuCheck, MenuItem, MenuGroup, MenuLabel, MenuLine, Menubar, SubMenu, type ActionMenuProps, type MenuAction, type MenuItemProps } from "./menu";
 export { Tabs, TabsList, TabsPanel, TabsTrigger, type TabsListProps, type TabsPanelProps, type TabsProps, type TabsTriggerProps } from "./tabs";
 export { Breadcrumb, NavGroup, NavItem, NavMenu, Pagination, Sidebar, createMedia } from "./navigation";
 export { Calendar, DatePicker, today, type CalendarProps, type Day, type DayRange } from "./calendar";

@@ -1,10 +1,10 @@
 // Ways through an app. Rows of a sidebar and of a menu are the same element with the same look.
-import { For, Show, createMemo, createSignal, onCleanup, onMount, splitProps, type JSX, type ValidComponent } from "solid-js";
+import { For, Show, createMemo, createSignal, onCleanup, onMount, splitProps, type ValidComponent } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { KitButton, KitLink } from "./button";
 import { Sheet } from "./dialog";
 import { BackIcon, NextIcon } from "./icons";
-import { part, root, slot, type Part, type Slot } from "./presentation";
+import { part, root, slot, type As, type Part, type Slot } from "./presentation";
 import "./list.css";
 import "./navigation.css";
 
@@ -12,7 +12,7 @@ import "./navigation.css";
 export function Breadcrumb(props: Omit<Part<HTMLElement>, "children"> & { label?: string | undefined; items: readonly { label: Slot; href?: string | undefined }[]; as?: ValidComponent | undefined }) {
   const [own, rest] = splitProps(props, ["label", "items", "as"]), attrs = root("kit-crumbs", rest);
   return <nav aria-label={own.label ?? "Breadcrumb"} {...attrs}><ol><For each={own.items}>{(item, index) => <li>
-    <Show when={item.href !== undefined && index() < own.items.length - 1} fallback={<span aria-current={index() === own.items.length - 1 ? "page" : undefined}>{item.label}</span>}><KitLink as={own.as} href={item.href}>{item.label}</KitLink></Show></li>}</For></ol></nav>;
+    <Show when={item.href !== undefined && index() < own.items.length - 1} fallback={<span aria-current={index() === own.items.length - 1 ? "page" : undefined}>{item.label}</span>}><KitLink as={own.as as "a"} href={item.href}>{item.label}</KitLink></Show></li>}</For></ol></nav>;
 }
 
 /** 1 … 4 5 6 … 20. With `href` the pages are links. */
@@ -26,14 +26,16 @@ export function Pagination(props: Omit<Part<HTMLElement>, "children" | "onChange
     if (last > 1) list.push(last);
     return list;
   });
-  const go = (page: number, content: Slot, label?: string) => {
-    const same = { "aria-label": label, get "aria-current"() { return !label && own.page === page ? "page" as const : undefined; }, onClick: () => own.onChange?.(page) };
-    return own.href ? <KitLink look="quiet" as={own.as} href={own.href(page)} {...same}>{content}</KitLink> : <KitButton look="quiet" {...same}>{content}</KitButton>;
+  const go = (page: () => number, content: () => Slot, label?: () => string) => {
+    const there = () => page() >= 1 && page() <= own.pages;
+    const same = { get "aria-label"() { return label?.(); }, get "aria-current"() { return !label && own.page === page() ? "page" as const : undefined; }, onClick: () => { if (there()) own.onChange?.(page()); } };
+    // At the end an arrow is only said to be off: a button that is really off would drop the focus.
+    return <Show when={own.href && there()} fallback={<KitButton look="quiet" aria-disabled={!there() || undefined} {...same}>{content()}</KitButton>}><KitLink look="quiet" as={own.as as "a"} href={own.href!(page())} {...same}>{content()}</KitLink></Show>;
   };
   return <nav aria-label={own.label ?? "Pages"} {...attrs}>
-    <Show when={own.page > 1} fallback={<KitButton look="quiet" disabled aria-label={own.backLabel ?? "Previous page"}><BackIcon/></KitButton>}>{go(own.page - 1, <BackIcon/>, own.backLabel ?? "Previous page")}</Show>
-    <For each={shown()}>{page => typeof page === "number" ? go(page, page) : <span aria-hidden="true">…</span>}</For>
-    <Show when={own.page < own.pages} fallback={<KitButton look="quiet" disabled aria-label={own.nextLabel ?? "Next page"}><NextIcon/></KitButton>}>{go(own.page + 1, <NextIcon/>, own.nextLabel ?? "Next page")}</Show></nav>;
+    {go(() => own.page - 1, () => <BackIcon/>, () => own.backLabel ?? "Previous page")}
+    <For each={shown()}>{page => typeof page === "number" ? go(() => page, () => page) : <span aria-hidden="true">…</span>}</For>
+    {go(() => own.page + 1, () => <NextIcon/>, () => own.nextLabel ?? "Next page")}</nav>;
 }
 
 /** Top navigation: links next to each other, and Popover for the ones that open a card. */
@@ -42,10 +44,10 @@ export function NavMenu(props: Part<HTMLElement> & { label: string }) {
   return <nav aria-label={own.label} {...attrs}/>;
 }
 
-type NavItemProps = Omit<JSX.AnchorHTMLAttributes<HTMLAnchorElement>, "onClick"> & { icon?: Slot; note?: Slot; active?: boolean | undefined; as?: ValidComponent | undefined; onClick?: ((event: MouseEvent) => void) | undefined };
+type NavOwn = { icon?: Slot; note?: Slot; active?: boolean | undefined; children?: Slot; href?: string | undefined; onClick?: ((event: MouseEvent) => void) | undefined };
 /** One place to go: a link with `href`, a button without it. */
-export function NavItem(props: NavItemProps) {
-  const [own, rest] = splitProps(props, ["icon", "note", "active", "as", "children"]), attrs = root("kit-choice-item kit-nav-item", rest);
+export function NavItem<C extends ValidComponent = "a">(props: As<C, NavOwn>) {
+  const [own, rest] = splitProps(props as As<"a", NavOwn>, ["icon", "note", "active", "as", "children"]), attrs = root("kit-choice-item kit-nav-item", rest);
   return <Dynamic component={own.as ?? ("href" in props ? "a" : "button")} type={"href" in props || own.as ? undefined : "button"} {...attrs} aria-current={own.active ? "page" : undefined}>
     {slot(own, "icon", icon => <span class="kit-nav-icon" aria-hidden="true">{icon()}</span>)}<span>{own.children}</span>{slot(own, "note", note => <small>{note()}</small>)}</Dynamic>;
 }
@@ -63,5 +65,5 @@ export function Sidebar(props: Part<HTMLElement> & { label: string; header?: Slo
   const attrs = root("kit-sidebar", rest), body = part("kit-sidebar-body", own, "body");
   const inside = () => <><div {...body}>{own.children}</div>{slot(own, "footer", footer => <div class="kit-sidebar-foot">{footer()}</div>)}</>;
   return <Show when={small()} fallback={<nav aria-label={own.label} {...attrs} data-slim={own.slim || undefined}>{slot(own, "header", header => <div class="kit-sidebar-head">{header()}</div>)}{inside()}</nav>}>
-    <Sheet side="left" open={Boolean(own.open)} title={own.header ?? own.label} aria-label={own.label} closeLabel={own.closeLabel ?? "Close"} onClose={() => own.onClose?.()}><nav aria-label={own.label} class="kit-sidebar" data-sheet="">{inside()}</nav></Sheet></Show>;
+    <Sheet side="left" open={Boolean(own.open)} title={own.header ?? own.label} aria-label={own.label} closeLabel={own.closeLabel ?? "Close"} onClose={() => own.onClose?.()}><nav aria-label={own.label} {...attrs} data-sheet="">{inside()}</nav></Sheet></Show>;
 }

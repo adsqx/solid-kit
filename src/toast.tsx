@@ -1,7 +1,8 @@
-import { For, Show, createSignal, onCleanup, onMount, splitProps, type JSX } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, on, onCleanup, onMount, splitProps, untrack, type JSX } from "solid-js";
 import { KitButton } from "./button";
 import { CloseIcon } from "./icons";
-import { give, part, root, slot, type Part, type Slot } from "./presentation";
+import { leave, windows } from "./layer";
+import { give, invoke, part, root, slot, type Part, type Slot } from "./presentation";
 import type { Tone } from "./values";
 import "./values.css";
 import "./toast.css";
@@ -10,10 +11,10 @@ export type ToastProps = Omit<Part<HTMLDivElement>, "title" | "onClose"> & { tit
 /** What has just happened, floating over any page; a reader says it when it is free. */
 export function Toast(props: ToastProps) {
   const [own, rest] = splitProps(props, ["title", "tone", "actions", "closeLabel", "onClose", "children", "parts"]);
-  const attrs = root("kit-toast", rest), content = part("", own, "content"), close = part("", own, "close");
+  const attrs = root("kit-toast", rest), content = part("", own, "content"), close = part("", own, "close"), [button, given] = splitProps(close, ["onClick"]);
   return <div role="status" {...attrs}><span class="kit-dot" data-tone={own.tone ?? "flat"}/>
     <div {...content}><strong>{own.title}</strong>{slot(own, "children", body => <p>{body()}</p>)}</div>
-    {own.actions}<KitButton look="icon" {...close} aria-label={own.closeLabel} onClick={() => own.onClose()}><CloseIcon/></KitButton></div>;
+    {own.actions}<KitButton look="icon" {...given} aria-label={own.closeLabel} onClick={event => { invoke(button.onClick, event); if (!event.defaultPrevented) own.onClose(); }}><CloseIcon/></KitButton></div>;
 }
 
 export type Note = { id: number; title: Slot; text?: Slot; tone?: Tone | undefined; actions?: ((close: () => void) => Slot) | undefined; /** ms on the screen; 0 stays until closed */ time?: number | undefined };
@@ -35,34 +36,55 @@ toast.promise = async <T,>(work: Promise<T>, say: { loading: Slot; done: Slot | 
   catch (error) { toast.update(id, { title: word(say.failed, error), tone: "down", time: undefined }); throw error; }
 };
 
-/** The place where toasts appear. Time stands still while the pointer or the focus is on them. */
+/** The place where toasts appear. Time stands still while the pointer or the focus is on them, and while nobody sees the page. */
 export function Toaster(props: Part<HTMLElement> & { label?: string | undefined; closeLabel?: string | undefined; limit?: number | undefined; time?: number | undefined; position?: "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end" | undefined }) {
-  let region!: HTMLElement, home!: HTMLDivElement;
-  const [own, rest] = splitProps(props, ["label", "closeLabel", "limit", "time", "position", "ref"]), attrs = root("kit-toaster", rest), [held, hold] = createSignal(false);
-  onMount(() => { region.popover = "manual"; onCleanup(() => region.remove()); });
+  let region!: HTMLElement, home!: HTMLDivElement, from: Element | null = null;
+  const [own, rest] = splitProps(props, ["label", "closeLabel", "limit", "time", "position", "ref", "onPointerEnter", "onPointerLeave", "onFocusIn", "onFocusOut"]), attrs = root("kit-toaster", rest);
+  const [over, setOver] = createSignal(false), [inside, setInside] = createSignal(false), [away, setAway] = createSignal(false), held = createMemo(() => over() || inside() || away());
   // Above whatever is open now: the top layer is a stack, and the newest is on top. Everything outside an open modal window can
   // neither be pressed nor read out, so for that time the toasts live in the window.
   const raise = () => {
-    const modal = Array.from(document.querySelectorAll<HTMLDialogElement>("dialog:modal")).at(-1), place = modal ?? home;
+    const modal = document.activeElement?.closest("dialog:modal") ?? windows().at(-1) ?? Array.from(document.querySelectorAll("dialog:modal")).at(-1), place = modal ?? home;
     if (region.parentNode !== place) {
       place.append(region);
-      modal?.addEventListener("close", () => { if (region.parentNode !== modal || !home.isConnected) return; home.append(region); if (notes().length) raise(); }, { once: true });
+      modal?.addEventListener("close", () => { if (region.parentNode === modal && home.isConnected) { home.append(region); raise(); } }, { once: true });  // the page's own <dialog>
     }
     if (region.matches(":popover-open")) region.hidePopover();
     region.showPopover();
   };
+  // The browser forgets the focus of what is removed: it goes to the next toast, or back to where it came from.
+  const pass = () => {
+    const next = region.querySelector(".kit-toast:not(.kit-leaving) button") ?? from;
+    if (next instanceof HTMLElement && next.isConnected) next.focus({ preventScroll: true });
+    setInside(region.contains(document.activeElement));
+  };
+  onMount(() => {
+    const look = () => setAway(document.hidden);
+    region.popover = "manual"; region.showPopover();  // before the first toast: a reader follows only a place that it knows
+    look(); document.addEventListener("visibilitychange", look);
+    createEffect(on(windows, () => untrack(raise), { defer: true }));
+    onCleanup(() => { region.remove(); document.removeEventListener("visibilitychange", look); });
+  });
+  const ids = createMemo<readonly number[]>(before => { const now = notes().map(note => note.id); return now.length === before.length && now.every((id, at) => id === before[at]) ? before : now; }, []);
   return <div class="kit-toaster-home" ref={home}><section {...attrs} ref={element => { region = element; give(own.ref, element); }} aria-label={own.label ?? "Notifications"} data-position={own.position ?? "bottom-end"}
-    onPointerEnter={() => hold(true)} onPointerLeave={() => hold(false)} onFocusIn={() => hold(true)} onFocusOut={() => hold(false)}>
-    <div aria-live="polite" class="kit-toaster-list"><For each={notes().slice(-(own.limit ?? 4)).map(note => note.id)}>{id => {
+    onPointerEnter={event => { invoke(own.onPointerEnter, event); setOver(true); }} onPointerLeave={event => { invoke(own.onPointerLeave, event); setOver(false); }}
+    onFocusIn={event => { invoke(own.onFocusIn, event); if (!inside()) from = event.relatedTarget as Element | null; setInside(true); }}
+    onFocusOut={event => { invoke(own.onFocusOut, event); if (!(event.relatedTarget instanceof Node && region.contains(event.relatedTarget))) setInside(false); }}>
+    <div aria-live="polite" class="kit-toaster-list"><For each={ids()}>{(id, index) => {
       const find = () => notes().find(note => note.id === id);
       let shown = find()!;
       const note = () => shown = find() ?? shown, close = () => toast.close(id);
-      onMount(raise);
-      onCleanup(() => { if (!notes().length && region.isConnected && region.matches(":popover-open")) region.hidePopover(); });
       return <><Timer time={note().time ?? own.time ?? 5000} held={held()} end={close}/>
-        <Toast role={note().tone === "down" ? "alert" : "none"} title={note().title} tone={note().tone} closeLabel={own.closeLabel ?? "Close"} onClose={close} actions={note().actions?.(close)}>{note().text}</Toast></>;
+        <Show when={index() >= ids().length - (own.limit ?? 4)}><Shown onEnter={raise} onLeave={pass}
+          role={note().tone === "down" ? "alert" : "none"} title={note().title} tone={note().tone} closeLabel={own.closeLabel ?? "Close"} onClose={close} actions={note().actions?.(close)}>{note().text}</Shown></Show></>;
     }}</For></div>
   </section></div>;
+}
+function Shown(props: ToastProps & { onEnter: () => void; onLeave: () => void }) {
+  let card!: HTMLDivElement;
+  const [own, rest] = splitProps(props, ["onEnter", "onLeave"]);
+  onMount(() => { own.onEnter(); onCleanup(() => { leave(card, true); if (card.contains(document.activeElement)) queueMicrotask(own.onLeave); }); });
+  return <Toast ref={card} {...rest}/>;
 }
 function Timer(props: { time: number; held: boolean; end: () => void }) {
   return <Show when={props.time > 0 && !props.held && props.time} keyed>{time => { const timer = setTimeout(() => props.end(), time); onCleanup(() => clearTimeout(timer)); return undefined; }}</Show>;

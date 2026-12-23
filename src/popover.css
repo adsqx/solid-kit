@@ -1,4 +1,4 @@
-.kit-popover {position:relative;display:inline-flex;}
+.kit-popover {position:relative;display:inline-flex;} .kit-popover-panel:focus {outline:0;}
 /* In the top layer: layer.ts says where, and how much height is left (--kit-room). */
 .kit-popover-panel {
   position:fixed;inset:auto;z-index:60;margin:0;width:min(var(--kit-panel-width,24rem),calc(100vw - 1rem));height:auto;max-height:min(var(--kit-panel-height,34rem),var(--kit-room,100dvh));
@@ -12,6 +12,6 @@
 .kit-hover {display:contents;}
 .kit-tooltip {
   position:fixed;inset:auto;margin:0;width:max-content;max-width:min(18rem,calc(100vw - 1rem));box-sizing:border-box;padding:.35rem .6rem;border:1px solid var(--kit-line,var(--border));border-radius:var(--kit-tooltip-radius,.55rem);
-  background:var(--kit-tooltip-fill,var(--ink));color:var(--kit-tooltip-ink,var(--sheet));font-size:.76rem;font-weight:500;line-height:1.4;text-align:start;white-space:normal;overflow:visible;pointer-events:none;animation:kit-pop .12s ease-out;
+  background:var(--kit-tooltip-fill,var(--ink));color:var(--kit-tooltip-ink,var(--sheet));font-size:.76rem;font-weight:500;line-height:1.4;text-align:start;white-space:normal;overflow:visible;animation:kit-pop .12s ease-out;
 }
 @media (prefers-reduced-motion:reduce) {.kit-popover-panel,.kit-tooltip {animation:none;}}

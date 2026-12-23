@@ -1,9 +1,11 @@
 // Panels over the page. They live in the browser's top layer (popover="manual"), so no scrolling box, mask or z-index can
 // cut them, and they stay where they are in the document: theme variables, focus order and events need no portal.
-import { onCleanup } from "solid-js";
+import { createSignal, onCleanup } from "solid-js";
 
-type Layer = { inside: (node: Node) => boolean; close: (why: "escape" | "outside") => void; native?: boolean | undefined };
-const layers: Layer[] = [];
+type Layer = { inside: (node: Node) => boolean; close: (why: "escape" | "outside") => void; /** A modal window: the browser guards it. */ native?: HTMLElement | undefined };
+const layers: Layer[] = [], [windows, setWindows] = createSignal<readonly HTMLElement[]>([]);
+/** The open windows of the kit, the topmost last. */
+export { windows };
 const key = (event: KeyboardEvent) => {
   const top = layers.at(-1);
   if (event.key !== "Escape" || event.isComposing || !top || top.native) return;
@@ -22,9 +24,35 @@ const press = (event: Event) => {
 export function layer(entry: Layer) {
   if (!layers.length) { document.addEventListener("keydown", key, true); document.addEventListener("pointerdown", press, true); }
   layers.push(entry);
+  if (entry.native) setWindows(all => [...all, entry.native!]);
   onCleanup(() => {
     layers.splice(layers.indexOf(entry), 1);
+    if (entry.native) setWindows(all => all.filter(item => item !== entry.native));
     if (!layers.length) { document.removeEventListener("keydown", key, true); document.removeEventListener("pointerdown", press, true); }
+  });
+}
+
+/** Has the focus left `host` for good? Not when a window opened over it: from there it comes back. */
+export function left(host: Element, event: FocusEvent) {
+  const next = event.relatedTarget;
+  if (!(next instanceof Element) || host.contains(next)) return false;
+  const over = next.closest("dialog:modal");
+  return !over || over.contains(host);
+}
+
+/** The closing animation (`.kit-leaving`). For Solid and for the page the block is gone at once: its values may be too. What
+ * still moves is the element it left behind, back in the top layer. `pin`: it was in the flow, so it stays where it was. */
+export function leave(element: HTMLElement, pin = false) {
+  const home = element.parentNode, at = pin ? element.getBoundingClientRect() : undefined;
+  if (!home || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  queueMicrotask(() => {
+    if (!home.isConnected || element.isConnected) return;
+    if (at) Object.assign(element.style, { position: "fixed", inset: `${at.top}px auto auto ${at.left}px`, width: at.width + "px", margin: "0" });
+    element.removeAttribute("id"); element.setAttribute("aria-hidden", "true"); element.classList.add("kit-leaving");
+    element.inert = true; element.popover = "manual";
+    home.append(element); element.showPopover();
+    const end = () => element.remove();
+    Promise.all(element.getAnimations().map(animation => animation.finished)).then(end, end);
   });
 }
 
@@ -33,6 +61,23 @@ export type Align = "start" | "center" | "end";
 export type Placement = { side?: Side | undefined; align?: Align | undefined; gap?: number | undefined };
 type Box = { left: number; right: number; top: number; bottom: number; width: number; height: number };
 const across = { top: "bottom", bottom: "top", left: "right", right: "left" } as const, edge = 8;
+
+/** Tells when an element moves without a scroll and without a new size: something above it grew, or went away. */
+function follow(target: Element, moved: () => void) {
+  let watch: IntersectionObserver | undefined;
+  const start = () => {
+    watch?.disconnect();
+    // The box that is watched is the element's own place: whatever moves the element takes a part of it out of the box.
+    const at = target.getBoundingClientRect(), page = document.documentElement, cut = (space: number) => -Math.floor(space) + "px";
+    let first = true;
+    watch = new IntersectionObserver(() => { if (first) first = false; else { moved(); start(); } }, { root: document, threshold: steps,
+      rootMargin: [at.top, page.clientWidth - at.right, page.clientHeight - at.bottom, at.left].map(cut).join(" ") });
+    watch.observe(target);
+  };
+  start();
+  onCleanup(() => watch!.disconnect());
+}
+const steps = /*#__PURE__*/ Array.from({ length: 101 }, (_, index) => index / 100);
 
 /** Puts an open panel next to its anchor: turns to the other side when there is no room, stays inside the window and says
  * how much height is left (--kit-room) and how wide the anchor is (--kit-anchor). */
@@ -72,6 +117,7 @@ export function float(panel: HTMLElement, anchor: () => Element | Box | null | u
   const scroll = (event: Event) => { if (!(event.target instanceof Node) || !panel.contains(event.target)) place(); };
   const size = new ResizeObserver(measure);
   size.observe(panel);
+  if (target instanceof Element) { size.observe(target); follow(target, place); }
   window.addEventListener("scroll", scroll, { capture: true, passive: true });
   window.addEventListener("resize", measure);
   onCleanup(() => { size.disconnect(); window.removeEventListener("scroll", scroll, true); window.removeEventListener("resize", measure); });

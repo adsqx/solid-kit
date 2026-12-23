@@ -1,12 +1,13 @@
 // Only compiled, never run: what the types of the kit must accept, infer and refuse. Each @ts-expect-error fails when its line starts to pass.
-import type { JSX } from "solid-js";
-import { ActionMenu, Badge, Calendar, Card, ChatInput, Combobox, DataTable, DatePicker, Dialog, Each, KitButton, KitLink, RadioGroup, Row, Segments, Select, Sheet, Slider, Tabs, TextField, Toggle, ToggleGroup, VirtualList, toast, type Column, type DayRange } from "../src/index";
+import type { Component, JSX } from "solid-js";
+import { ActionMenu, Badge, Calendar, Card, ChatInput, Combobox, DataTable, DatePicker, Dialog, Each, KitButton, KitLink, NavItem, RadioGroup, Row, Segments, Select, Sheet, Slider, Tabs, TextField, Toggle, ToggleGroup, VirtualList, toast, type Column, type DayRange } from "../src/index";
 
 type Same<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const same = <A, B>(_: Same<A, B>) => undefined;
 type City = { value: string; label: string; people: number };
 type Order = { id: number; name: string };
 declare const cities: readonly City[], orders: Order[], maybe: boolean;
+declare const A: Component<Omit<JSX.AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & { href: string; end?: boolean; activeClass?: string }>;
 declare const element: (node: HTMLButtonElement) => void, field: (node: HTMLInputElement) => void;
 
 export const accepted: JSX.Element[] = [
@@ -28,7 +29,11 @@ export const accepted: JSX.Element[] = [
   <KitButton ref={element} type="submit" data-id={1} aria-pressed={maybe} onClick={event => event.currentTarget.form} classList={{ on: maybe }}>x</KitButton>,
   <TextField ref={field} label="a" autocomplete="email" inputMode="email" onInput={event => event.currentTarget.value}/>,
   <Card as="section" parts={{ title: { "data-title": "" } }} on:scroll={() => undefined}/>,
-  <KitLink as={props => <a {...props}/>} href="/">x</KitLink>,
+  <KitLink as={props => <a {...props}/>} href="/">x</KitLink>, <KitLink href="/" target="_blank" arrow>x</KitLink>,
+  // With a router's link the block takes what the router takes.
+  <KitLink as={A} href="/" end activeClass="on" look="quiet">x</KitLink>, <NavItem as={A} href="/" end icon="x">x</NavItem>, <NavItem href="/">x</NavItem>, <NavItem onClick={() => undefined}>x</NavItem>,
+  // Nothing chosen yet, and the page says so with undefined.
+  <Select label="a" options={cities} value={maybe ? "pl" : undefined} onValueChange={value => same<typeof value, string>(true)}/>, <Combobox<City> label="a" options={cities} value="pl" onValueChange={(value, city) => same<[typeof value, typeof city], [string, City]>(true)}/>,
   // `undefined` is the same as not given.
   <Badge tone={maybe ? "up" : undefined}>x</Badge>, <Dialog open title="a" onClose={maybe ? () => undefined : undefined}/>, <Sheet open title="a" side={maybe ? "left" : undefined} onClose={() => undefined}/>,
 ];
@@ -41,6 +46,8 @@ export const refused: unknown[] = [
   <Badge tone="blue">x</Badge>,
   // @ts-expect-error a control without a name
   <TextField type="text"/>,
+  // @ts-expect-error the router's link has no such thing
+  <KitLink as={A} href="/" ends>x</KitLink>,
   // @ts-expect-error a window without a title
   <Dialog open onClose={() => undefined}/>,
   // @ts-expect-error one value, but the handler wants a list

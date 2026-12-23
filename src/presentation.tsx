@@ -1,11 +1,14 @@
 // What every block shares: attributes that add to the built-in ones, and slots that are built once.
-import { $PROXY, Show, createMemo, mergeProps, type Accessor, type JSX } from "solid-js";
+import { $PROXY, Show, createMemo, mergeProps, type Accessor, type ComponentProps, type JSX, type ValidComponent } from "solid-js";
 
 export type Slot = JSX.Element;
 /** `data-*` may be given in an object too, not only as an attribute in JSX. */
 export type Data = { [name: `data-${string}`]: string | number | boolean | undefined };
 export type Part<T extends Element> = JSX.HTMLAttributes<T> & Data;
 export type Look = { class?: string | undefined; classList?: Record<string, boolean | undefined> | undefined; style?: JSX.CSSProperties | undefined };
+
+/** `as` takes any element or component, a router's link for one, and then the block takes its attributes too. */
+export type As<C extends ValidComponent, Own> = Own & { as?: C | ((props: any) => JSX.Element) | undefined } & Omit<ComponentProps<C>, keyof Own | "as">;
 
 export const cls = (base: string, extra?: string) => extra ? base + " " + extra : base;
 const own = Object.getOwnPropertyDescriptor;

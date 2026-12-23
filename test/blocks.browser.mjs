@@ -107,7 +107,7 @@ await onEveryScreen("blocks.html", async (page, profile) => {
   await page.getByRole("tooltip", { name: "A hint" }).or(page.getByText("A hint")).waitFor();
   assert.equal(await button("Hinted").evaluate(element => document.getElementById(element.getAttribute("aria-describedby"))?.textContent), "A hint");
   await press("Escape");
-  assert.equal(await page.getByText("A hint").count(), 0);
+  await page.getByText("A hint").waitFor({ state: "detached" });
   await button("Pop").click(); await button("Inside").click();
   assert.equal(await focused(button("Pop")), true);
 

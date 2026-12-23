@@ -1,10 +1,11 @@
 // Choosing from a list with the keyboard, once for Select, Combobox and Command: the focus stays in the control and
 // aria-activedescendant names the row it is on.
-import { For, Show, createMemo, createSelector, createSignal, type Accessor } from "solid-js";
+import { Show, createMemo, createSelector, createSignal, createUniqueId, type Accessor } from "solid-js";
+import { Each } from "./each";
 import { cls, type Slot } from "./presentation";
 import "./list.css";
 
-export type ListOption = { value: string; label: string; /** Options under one name follow each other. */ group?: string | undefined; disabled?: boolean | undefined };
+export type ListOption = { value: string; label: string; /** Options of one name stand together under it. */ group?: string | undefined; disabled?: boolean | undefined };
 /** Text as people type it: no case, no accents. */
 export const normalized = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase().replaceAll("ł", "l");
 
@@ -12,12 +13,17 @@ export type OptionList<T extends ListOption> = ReturnType<typeof createOptions<T
 export function createOptions<T extends ListOption>(choices: Accessor<readonly T[]>, base: string) {
   const [active, setActive] = createSignal<string>(), id = (value: string) => base + "-option-" + encodeURIComponent(value);
   const option = createMemo(() => { const value = active(); return value === undefined ? undefined : choices().find(item => item.value === value && !item.disabled); });
+  const groups = createMemo(() => {
+    const all = new Map<string | undefined, T[]>();
+    for (const item of choices()) { const same = all.get(item.group); if (same) same.push(item); else all.set(item.group, [item]); }
+    return [...all];
+  });
   return {
-    choices, id, listId: base + "-list", option, setActive,
+    groups, id, listId: base + "-list", option, setActive,
     activeId: () => { const now = option(); return now && id(now.value); },
     /** By steps from the row it is on; with none, from the end the step comes from. */
     move(delta: number) {
-      const open = choices().filter(item => !item.disabled), at = open.findIndex(item => item.value === active());
+      const open = groups().flatMap(([, items]) => items).filter(item => !item.disabled), at = open.findIndex(item => item.value === active());
       const next = open[at < 0 ? (delta > 0 ? 0 : open.length - 1) : (at + delta + open.length) % open.length];
       setActive(next?.value);
       if (next) queueMicrotask(() => document.getElementById(id(next.value))?.scrollIntoView({ block: "nearest" }));
@@ -26,13 +32,17 @@ export function createOptions<T extends ListOption>(choices: Accessor<readonly T
 }
 
 export function Options<T extends ListOption>(props: { list: OptionList<T>; label: string; chosen: (value: string) => boolean; many?: boolean | undefined; onPick: (option: T) => void; render?: ((option: T) => Slot) | undefined; empty?: Slot; class?: string | undefined }) {
-  const choices = props.list.choices, active = createSelector(() => props.list.option());
+  const { groups, id, listId } = props.list, active = createSelector(() => props.list.option()?.value);
+  const rows = (of: Accessor<readonly T[]>) => <Each of={of()} by={option => option.value}>{option =>
+    <div role="option" id={id(option().value)} class="kit-choice-item" aria-selected={props.chosen(option().value)} aria-disabled={option().disabled || undefined} data-active={active(option().value) || undefined}
+      onClick={() => { if (!option().disabled) props.onPick(option()); }}>{props.render?.(option()) ?? option().label}</div>}</Each>;
+  // A press in the list leaves the focus in the control.
   return <>
-    <div id={props.list.listId} role="listbox" aria-label={props.label} aria-multiselectable={props.many || undefined} class={cls("kit-choice-list", props.class)}>
-      <For each={choices()}>{(option, index) => <>
-        {option.group && <Show when={choices()[index() - 1]?.group !== option.group}><div class="kit-choice-label" role="presentation">{option.group}</div></Show>}
-        <div role="option" id={props.list.id(option.value)} class="kit-choice-item" aria-selected={props.chosen(option.value)} aria-disabled={option.disabled || undefined}
-          data-active={active(option) || undefined} onMouseDown={event => event.preventDefault()} onClick={() => { if (!option.disabled) props.onPick(option); }}>{props.render?.(option) ?? option.label}</div></>}</For>
+    <div id={listId} role="listbox" aria-label={props.label} aria-multiselectable={props.many || undefined} class={cls("kit-choice-list", props.class)} onMouseDown={event => event.preventDefault()}>
+      <Each of={groups()} by={([name]) => name ?? ""}>{group => {
+        const [name] = group(), items = () => group()[1], title = createUniqueId();
+        return name ? <div role="group" aria-labelledby={title}><div class="kit-choice-label" id={title}>{name}</div>{rows(items)}</div> : rows(items);
+      }}</Each>
     </div>
-    <Show when={!choices().length}><div class="kit-choice-empty" role="status">{props.empty ?? "No results"}</div></Show></>;
+    <Show when={!groups().length}><div class="kit-choice-empty" role="status">{props.empty ?? "No results"}</div></Show></>;
 }

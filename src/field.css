@@ -8,7 +8,7 @@
 .kit-field-box:is(#kit,.kit-field-box) > select {appearance:none;padding-right:2.1rem;cursor:pointer;background:linear-gradient(45deg,transparent 50%,var(--muted) 50%) right 18px center / 5px 5px no-repeat,linear-gradient(135deg,var(--muted) 50%,transparent 50%) right 13px center / 5px 5px no-repeat;}
 .kit-field-box option {background:var(--sheet);color:var(--ink);}
 .kit-field-box ::placeholder {color:var(--muted);opacity:.8;}
-.kit-field-hint {color:var(--muted);font-size:.74rem;}
+.kit-field-hint {color:var(--muted);font-size:.74rem;} .kit-field-hint[data-tone=up] {color:var(--positive);} .kit-field-hint[data-tone=down] {color:var(--negative);}
 .kit-field[data-bare] > .kit-field-label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 .kit-field-icon {display:grid;flex:none;padding-left:.8rem;color:var(--muted);} .kit-field-icon svg {width:1.1rem;height:1.1rem;}
 .kit-field-box > .kit-coin {margin-left:.6rem;} .kit-field-suffix {display:inline-flex;align-items:center;gap:.5rem;flex:none;padding-right:.8rem;color:var(--muted);font-size:.78rem;font-weight:560;} .kit-field-suffix > .kit-button[data-look=icon] {margin-right:-.5rem;}
@@ -16,12 +16,15 @@
 .kit-slider {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .8rem;min-width:0;color:var(--muted);font-size:.78rem;}
 .kit-slider > output {color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;}
 .kit-slider:is(#kit,.kit-slider) > input {grid-column:1 / -1;appearance:none;width:100%;height:1.5rem;min-height:0;margin:0;padding:0;border:0;background:linear-gradient(90deg,var(--accent) var(--at),var(--border) var(--at)) center / 100% 3px no-repeat;cursor:pointer;}
+[dir=rtl] .kit-slider:is(#kit,.kit-slider) > input {background-image:linear-gradient(270deg,var(--accent) var(--at),var(--border) var(--at));}
 .kit-slider > input::-webkit-slider-thumb {appearance:none;width:1rem;height:1rem;border:3px solid var(--sheet);border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px var(--border);}
 .kit-slider > input::-moz-range-thumb {box-sizing:border-box;width:1rem;height:1rem;border:3px solid var(--sheet);border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px var(--border);}
 @media (pointer:coarse) {.kit-slider:is(#kit,.kit-slider) > input {height:44px;}}
 .kit-slider > input:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
 @media (pointer:coarse) {.kit-field-box:is(#kit,.kit-field-box) > :is(input,select,textarea) {min-height:44px;font-size:1rem;}}
-.kit-field-box > [aria-invalid=true] {caret-color:var(--negative);} .kit-field-box:has(> [aria-invalid=true]) {border-color:color-mix(in srgb,var(--negative) 70%,transparent);} .kit-field-box:has(> :disabled) {opacity:.55;}
+.kit-field-box > [aria-invalid=true] {caret-color:var(--negative);} .kit-field-box:has(> [aria-invalid=true],> .kit-popover > [aria-invalid=true]) {border-color:color-mix(in srgb,var(--negative) 70%,transparent);} .kit-field-box:has(> :disabled:not(.kit-button),> .kit-popover > :disabled) {opacity:.55;}
+/* The browser says here what is missing. */
+.kit-field-box:is(#kit,.kit-field-box) > .kit-must {position:absolute;inset:auto auto 0 50%;flex:none;width:1px;height:1px;min-height:0;padding:0;opacity:0;pointer-events:none;} .kit-field-box:has(> .kit-must) {position:relative;}
 .kit-field-box > textarea[data-grow] {field-sizing:content;min-height:2.6rem;max-height:var(--kit-grow,14rem);}
 .kit-select-button {display:flex;flex:1;align-items:center;gap:.5rem;min-width:0;min-height:var(--kit-control-height,2.6rem);margin:0;padding:.4rem .8rem;border:0;border-radius:inherit;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer;outline:0;}
 .kit-select-button > span {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .kit-placeholder {color:var(--muted);} .kit-select-button > svg {flex:none;color:var(--muted);}

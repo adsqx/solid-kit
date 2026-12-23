@@ -1,5 +1,5 @@
 // Lines, frames and moving parts of a page.
-import { createSignal, onMount, splitProps } from "solid-js";
+import { createSignal, onCleanup, onMount, splitProps } from "solid-js";
 import { KitButton } from "./button";
 import { BackIcon, NextIcon } from "./icons";
 import { give, invoke, part, root, styleWith, type Part, type Slot } from "./presentation";
@@ -58,8 +58,8 @@ export function Split(props: Omit<Part<HTMLDivElement>, "children" | "onChange">
 }
 
 /** Slides on native scrolling: a finger, a wheel, the arrows and the two buttons all move the same strip. */
-export function Carousel(props: Omit<Part<HTMLDivElement>, "onChange"> & { label: string; backLabel?: string | undefined; nextLabel?: string | undefined; onChange?: ((index: number) => void) | undefined; parts?: { track?: Part<HTMLDivElement> | undefined } | undefined }) {
-  const [own, rest] = splitProps(props, ["label", "backLabel", "nextLabel", "onChange", "children", "parts"]), attrs = root("kit-carousel", rest), [strip, more] = splitProps(part("kit-carousel-track", own, "track"), ["ref", "onScroll"]);
+export function Carousel(props: Omit<Part<HTMLDivElement>, "onChange"> & { label: string; backLabel?: string | undefined; nextLabel?: string | undefined; /** What a reader says of a slide: "2 / 5" unless you say it better. */ slideLabel?: ((index: number, count: number) => string) | undefined; onChange?: ((index: number) => void) | undefined; parts?: { track?: Part<HTMLDivElement> | undefined } | undefined }) {
+  const [own, rest] = splitProps(props, ["label", "backLabel", "nextLabel", "slideLabel", "onChange", "children", "parts"]), attrs = root("kit-carousel", rest), [strip, more] = splitProps(part("kit-carousel-track", own, "track"), ["ref", "onScroll"]);
   let track!: HTMLDivElement, at = 0;
   const [ends, setEnds] = createSignal([true, false], { equals: (a, b) => a[0] === b[0] && a[1] === b[1] });
   const look = () => {
@@ -70,7 +70,20 @@ export function Carousel(props: Omit<Part<HTMLDivElement>, "onChange"> & { label
     if (now !== at) { at = now; own.onChange?.(now); }
   };
   const go = (step: number) => track.children[Math.max(0, Math.min(track.children.length - 1, at + step))]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "nearest", inline: "start" });
-  onMount(look);
+  // Slides come and go, and a hidden tab has no width until it is shown.
+  onMount(() => {
+    const name = () => {
+      Array.from(track.children).forEach((slide, index, all) => {
+        if (slide.hasAttribute("role") && !slide.hasAttribute("data-kit-slide")) return;  // the page has said what it is
+        slide.setAttribute("data-kit-slide", ""); slide.setAttribute("role", "group"); slide.setAttribute("aria-roledescription", "slide");
+        slide.setAttribute("aria-label", own.slideLabel?.(index, all.length) ?? `${index + 1} / ${all.length}`);
+      });
+      look();
+    };
+    const size = new ResizeObserver(look), slides = new MutationObserver(name);
+    name(); size.observe(track); slides.observe(track, { childList: true });
+    onCleanup(() => { size.disconnect(); slides.disconnect(); });
+  });
   return <div role="region" aria-roledescription="carousel" aria-label={own.label} {...attrs}>
     <div tabIndex={0} role="group" aria-label={own.label} {...more} ref={element => { track = element; give(strip.ref, element); }} onScroll={event => { invoke(strip.onScroll, event); look(); }}>{own.children}</div>
     <KitButton look="icon" class="kit-carousel-back" aria-label={own.backLabel ?? "Previous"} disabled={ends()[0]} onClick={() => go(-1)}><BackIcon/></KitButton>
