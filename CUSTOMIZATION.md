@@ -22,6 +22,7 @@ Two things to know:
 
 - **An icon that a list keeps is a function**, `icon: () => <HomeIcon/>`, when it shows in more than one place. JSX makes one real element, and one element
   can only be in one place at a time.
+- **Name a part only where you change it.** A part that nobody touched is a plain copy of its template and costs nothing.
 - **Handlers run before the kit's own.** `event.preventDefault()` in yours stops what the kit would do, where the browser event allows it (`onKeyDown`, `onCancel`).
 
 ## Variables
@@ -39,6 +40,10 @@ Colours and surfaces are in [`src/tokens.css`](src/tokens.css): `--background`, 
 | The rest | `--kit-avatar`, `--kit-coin`, `--kit-day`, `--kit-day-radius`, `--kit-code`, `--kit-slide`, `--kit-sidebar`, `--kit-sidebar-height`, `--kit-command-height`, `--kit-skeleton-radius` |
 
 A skin is a set of these under one attribute. [`src/skins.css`](src/skins.css) has `neutral` (close to shadcn's default), `terminal` and `soft`: copy one and change the values.
+A value that differs by theme is written once, for both: `--kit-line: var(--kit-dark, #333) var(--kit-light, #ddd)`. It then follows the nearest `data-theme`, however themes and skins nest.
+
+A panel, a window or a toast that closes plays its closing animation with the class `kit-leaving`. It takes no clicks and readers do not see it. Give that class
+another `animation` to change it; with reduced motion there is none.
 
 ## With Tailwind 4
 
@@ -55,7 +60,7 @@ export default { plugins: [solidKitLayer(), tailwindcss(), solid()] };
 @import "tailwindcss";
 ```
 
-Then `<Card class="rounded-none p-10 bg-red-500">` does what it says.
+Then `<Card class="rounded-none p-10 bg-none bg-red-500">` does what it says. `bg-none` is there because a card's surface is a gradient, and a gradient covers a colour.
 
 ## With any state
 
@@ -77,6 +82,17 @@ export const Orders = () => <>
   ]}/>
 </>;
 ```
+
+**Search on a server.** `<Combobox onQuery={load} loading={busy()} options={found()}/>` calls you with every change of the text and then shows `options` as they are;
+without `onQuery` it filters them itself. A chosen option keeps its name when it is no longer in the list. `Command` has `onQuery` too.
+
+**Forms.** Every field takes `name` and `required` and goes with a native form, `Select`, `Combobox`, `DatePicker`, `RadioGroup` and `Segments` too. `onClear` shows a button that empties
+the field. Your page holds the values, so a reset is yours as well: set them in `onReset`.
+
+**Links of a router.** `<KitLink as={A} href="/orders">` and `<NavItem as={A} href="/orders" end>` take the router's own link and its props, with their types.
+
+**Another language.** The words that the kit says itself are props with an English default: `closeLabel`, `clearLabel`, `removeLabel`, `allLabel`, `monthLabel`, `slideLabel`, `labels` on a `Trace`.
+Calendars follow `lang`, then the language of the page.
 
 The same with Solid's own `createStore` or signals. For data that changes many times a second:
 
@@ -148,7 +164,7 @@ export const Assistant = () => <ChatLog label="Conversation">
 | Checkbox, Radio Group, Switch, Slider, Input OTP | `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `CodeField` |
 | Combobox, Select, Native Select | `Combobox` and `Select` (one or many, groups), `SelectField` |
 | Command | `Command`, `CommandDialog` |
-| Context Menu, Dropdown Menu, Menubar | `ContextMenu`, `ActionMenu` with `MenuItem`, `SubMenu`, `MenuCheck`, `MenuLabel`, `MenuLine`; `Menubar` |
+| Context Menu, Dropdown Menu, Menubar | `ContextMenu`, `ActionMenu` with `MenuItem`, `SubMenu`, `MenuCheck`, `MenuGroup`, `MenuLabel`, `MenuLine`; `Menubar` |
 | Data Table | `DataTable`: sorting, choosing rows, pages, a window over many rows. shadcn/ui builds this from TanStack Table |
 | Dialog, Drawer, Sheet, Popover, Hover Card, Tooltip | `Dialog`; `Sheet`, with `side="bottom"` for a drawer; `Popover`, `HoverCard`, `Tooltip` |
 | Field, Form, Input, Input Group, Label, Textarea | `TextField`, `TextAreaField`, `FormField`, `Field`, `InputGroup`. Checking the values stays with the page |
@@ -171,5 +187,5 @@ Every name exported by 0.1 is still there. What can show in your page:
 
 ## What is checked, and what is not
 
-Checked in Chromium, at a desktop and a phone size: every block with its slots, own attributes, listeners and leftovers; keys, focus and layers; live tables;
-a server render and hydration. **Not checked:** Firefox, Safari, real phones, VoiceOver, NVDA, and pages from right to left.
+Checked in Chromium, at a desktop and a phone size: every block with its slots, own attributes, `parts`, listeners and leftovers; keys, focus and layers; live tables;
+a server render and hydration, also with a server on another day; the types under every strict option of TypeScript. **Not checked:** Firefox, Safari, real phones, VoiceOver, NVDA, and pages from right to left.

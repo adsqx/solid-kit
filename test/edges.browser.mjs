@@ -12,6 +12,15 @@ await onEveryScreen("edges.html", async (page, profile) => {
     await page.evaluate(() => { window.open(""); window.side(false); window.toast.close(); }); await press("Escape"); await pause(160);
   };
 
+  // Parts.
+  await check("a part takes what the page gives it next to its own class, also from a signal", async () => {
+    assert.deepEqual(await page.evaluate(() => window.undressed("mine")), []);
+    await tell("mine", "other two"); assert.deepEqual(await page.evaluate(() => window.undressed("other two")), []); await tell("mine", "mine");
+  });
+  await check("the keyboard gets into tabs whose chosen one does not work", async () => {
+    assert.equal(await page.getByRole("tablist", { name: "Off first" }).getByRole("tab", { name: "On" }).getAttribute("tabindex"), "0");
+  });
+
   // Windows.
   await check("a window stays while the page does not close it", async () => {
     await button("Open kept").click();
@@ -252,19 +261,19 @@ await onEveryScreen("edges.html", async (page, profile) => {
   await check("a toast from before is above a window that opens later, and closing it gives the focus back", async () => {
     await page.evaluate(() => { window.toast("Earlier", { time: 0 }); window.toast("Later one", { time: 0 }); });
     await tell("open", "nested"); await pause(250);
-    const close = page.locator(".kit-toast", { hasText: "Later one" }).getByRole("button");
+    const close = page.locator(".kit-toaster .kit-toast", { hasText: "Later one" }).getByRole("button");
     await close.click(); await page.getByText("Later one").waitFor({ state: "detached" });
     assert.equal(await page.getByRole("dialog", { name: "Nested" }).isVisible(), true);
     await press("Escape"); await pause(200);
     assert.equal(await page.getByText("Earlier").isVisible(), true, "it outlives the window");
-    await button("Other").focus(); await page.locator(".kit-toast").getByRole("button").focus(); await press("Enter"); await pause(30);
+    await button("Other").focus(); await page.locator(".kit-toaster .kit-toast").getByRole("button").focus(); await press("Enter"); await pause(30);
     assert.equal(await focused(button("Other")), true);
   });
   await check("time goes on for the ones that wait, stands while the pointer is there, and the page hears of it", async () => {
     await page.mouse.move(1, 1);
     await page.evaluate(() => { for (const text of ["N1", "N2", "N3"]) window.toast(text); });
-    assert.equal(await page.locator(".kit-toast:not(.kit-leaving)").count(), 2); await pause(700);
-    assert.equal(await page.locator(".kit-toast").count(), 0);
+    assert.equal(await page.locator(".kit-toaster .kit-toast:not(.kit-leaving)").count(), 2); await pause(700);
+    assert.equal(await page.locator(".kit-toaster .kit-toast").count(), 0);
     if (phone) return;
     await page.evaluate(() => window.toast("Held")); await page.getByText("Held").hover(); await pause(600);
     assert.equal(await page.getByText("Held").count(), 1); assert.ok((await said()).includes("over"));

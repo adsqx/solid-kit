@@ -1,5 +1,5 @@
 // Tabs: the parts stay separate, so the list can sit in a card's header and the panels anywhere under it.
-import { createContext, createSignal, createUniqueId, onMount, useContext, type Accessor, type JSX } from "solid-js";
+import { createContext, createEffect, createSignal, createUniqueId, untrack, useContext, type Accessor, type JSX } from "solid-js";
 import { give, invoke, root } from "./presentation";
 import "./tabs.css";
 
@@ -12,6 +12,8 @@ type TabsState = {
   select: (value: string) => void;
   focusValue: Accessor<string | undefined>;
   setFocusValue: (value: string | undefined) => void;
+  /** Where the Tab key enters the list: the chosen tab, or the first one that works. */ stop: Accessor<string | undefined>;
+  setStop: (value: string | undefined) => void;
   orientation: Accessor<Orientation>;
   automatic: Accessor<boolean>;
   loop: Accessor<boolean>;
@@ -36,7 +38,7 @@ export type TabsProps = Omit<NativeDiv, "onChange"> & {
 export function Tabs(props: TabsProps) {
   const attrs = root(props, ["value", "defaultValue", "onValueChange", "orientation", "activationMode", "loop", "children"], "kit-tabs");
   const [selected, setSelected] = createSignal(props.defaultValue);
-  const [focusValue, setFocusValue] = createSignal<string>();
+  const [focusValue, setFocusValue] = createSignal<string>(), [stop, setStop] = createSignal<string>();
   const base = "kit-tabs-" + createUniqueId();
   const value = () => props.value ?? selected();
   const state: TabsState = {
@@ -48,6 +50,8 @@ export function Tabs(props: TabsProps) {
     },
     focusValue,
     setFocusValue,
+    stop: () => stop() ?? value(),
+    setStop,
     orientation: () => props.orientation ?? "horizontal",
     automatic: () => props.activationMode !== "manual",
     loop: () => props.loop !== false,
@@ -65,11 +69,10 @@ export function TabsList(props: TabsListProps) {
   let list!: HTMLDivElement;
   const enabledTabs = () => Array.from(list.querySelectorAll<HTMLButtonElement>("button[data-kit-tab]"))
     .filter(tab => !tab.disabled && tab.closest("[data-kit-tablist]") === list);
-  onMount(() => {
-    if (state.value() === undefined) {
-      const first = enabledTabs()[0]?.dataset["kitTab"];
-      if (first !== undefined) state.select(first);
-    }
+  createEffect(() => {
+    const now = state.value(), tabs = enabledTabs().map(tab => tab.dataset["kitTab"]!);
+    if (now === undefined && tabs[0] !== undefined) untrack(() => state.select(tabs[0]!));
+    else state.setStop(tabs.includes(now!) ? now : tabs[0]);
   });
   const navigate: JSX.EventHandler<HTMLDivElement, KeyboardEvent> = event => {
     invoke(props.onKeyDown, event);
@@ -103,7 +106,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
   const selected = () => state.value() === props.value;
   return <button {...attrs} data-kit-tab={props.value} type="button" role="tab"
     id={state.triggerId(props.value)} aria-selected={selected()} aria-controls={state.panelId(props.value)}
-    tabIndex={(state.focusValue() ?? state.value()) === props.value && !props.disabled ? 0 : -1}
+    tabIndex={(state.focusValue() ?? state.stop()) === props.value && !props.disabled ? 0 : -1}
     onFocus={event => {
       invoke(props.onFocus, event);
       if (!event.defaultPrevented && !props.disabled) {

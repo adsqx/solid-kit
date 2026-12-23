@@ -27,6 +27,7 @@ try {
     const taken = await page.waitForFunction(() => window.taken).then(handle => handle.jsonValue());
     assert.equal(taken.same, true, "the browser keeps the elements the server made");
     assert.equal(taken.after, taken.before);
+    assert.deepEqual(taken.dressed, [], "parts are in the HTML of the server and stay in the page");
     const today = page.getByRole("group", { name: "Today" }), day = await page.evaluate(() => { const now = new Date(); return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(part => String(part).padStart(2, "0")).join("-"); });
     assert.equal(await today.locator("[aria-current=date]").getAttribute("data-day"), day, "the day of the browser, not of the server");
     assert.equal(await today.getByRole("columnheader").first().getAttribute("abbr"), "Sunday");
