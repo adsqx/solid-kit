@@ -1,0 +1,1 @@
+export default (props: { row: any }) => <div class="bar" role="progressbar" aria-label={props.row.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={props.row.percent} style={{ "--at": props.row.percent / 100 }}/>;

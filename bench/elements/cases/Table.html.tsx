@@ -1,0 +1,2 @@
+export const Frame = (props: { children: any }) => <div><table class="table" aria-label="Accounts"><thead><tr><th>Account</th><th>Units</th><th>Change</th><th>Region</th></tr></thead><tbody>{props.children}</tbody></table></div>;
+export default (props: { row: any }) => <tr><td>{props.row.name}</td><td>{props.row.value}</td><td class={props.row.tone}>{props.row.change}</td><td>{props.row.note}</td></tr>;

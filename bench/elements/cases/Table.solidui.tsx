@@ -1,0 +1,3 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/registry/ui/table";
+export const Frame = (props: { children: any }) => <Table aria-label="Accounts"><TableHeader><TableRow><TableHead>Account</TableHead><TableHead>Units</TableHead><TableHead>Change</TableHead><TableHead>Region</TableHead></TableRow></TableHeader><TableBody>{props.children}</TableBody></Table>;
+export default (props: { row: any }) => <TableRow><TableCell>{props.row.name}</TableCell><TableCell>{props.row.value}</TableCell><TableCell class={props.row.on ? "text-success-foreground" : "text-error-foreground"}>{props.row.change}</TableCell><TableCell>{props.row.note}</TableCell></TableRow>;
