@@ -1,8 +1,8 @@
 // The one surface of the kit: a page card, the list under a bell, a menu, a calendar and a chat bubble are all this element.
-import { For, Show, children, createUniqueId, splitProps, type Accessor, type JSX } from "solid-js";
+import { For, children, createUniqueId, splitProps, type Accessor, type JSX } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { ChevronIcon } from "./icons";
-import { cls, has, once, part, root, slot, type Part, type Slot } from "./presentation";
+import { cls, fixed, has, once, part, root, slot, when, type Part, type Slot } from "./presentation";
 import "./card.css";
 
 export type CardParts = { header?: Part<HTMLElement>; title?: Part<HTMLHeadingElement>; hint?: Part<HTMLParagraphElement>; actions?: Part<HTMLDivElement>; footer?: Part<HTMLElement> };
@@ -22,20 +22,21 @@ export function CardHeader(props: HeaderProps) { return header(props, once(props
 
 function header(props: HeaderProps, title: Accessor<Slot>, id: Accessor<string | undefined>) {
   // Hint and actions may be fragments that turn out empty: look at what they resolve to.
-  const full = (key: "hint" | "actions") => key in props ? children(() => props[key]) : undefined;
+  const full = (key: "hint" | "actions") => fixed(props, key) ? once(props, key) : children(() => props[key]);
   const eyebrow = once(props, "eyebrow"), hint = full("hint"), actions = full("actions");
-  const hinted = () => has(hint?.toArray()) || undefined, active = () => has(actions?.toArray()) || undefined;
-  return <Show when={has(title()) || has(eyebrow()) || active() || hinted()}>{(() => {
+  const hinted = () => has(hint()) || undefined, active = () => has(actions()) || undefined;
+  const still = { title: fixed(props, "title"), eyebrow: fixed(props, "eyebrow"), hint: fixed(props, "hint"), actions: fixed(props, "actions") };
+  return when(still.title && still.eyebrow && still.hint && still.actions, () => has(title()) || has(eyebrow()) || has(actions()) || has(hint()), () => {
     const head = part("kit-card-head", props, "header"), heading = part("kit-title", props, "title"), note = part("kit-hint", props, "hint"), tools = part("kit-actions", props, "actions");
     return <header {...head} data-hint={hinted()} data-actions={active()}>
       <div>
-        <Show when={has(eyebrow())}><span class="kit-eyebrow">{eyebrow()}</span></Show>
-        <Show when={has(title())}><Dynamic component={`h${props.level ?? 3}`} {...heading} id={id()}>{title()}</Dynamic></Show>
-        <Show when={hinted()}><p {...note}>{hint!()}</p></Show>
+        {when(still.eyebrow, () => has(eyebrow()), () => <span class="kit-eyebrow">{eyebrow()}</span>)}
+        {when(still.title, () => has(title()), () => <Dynamic component={`h${props.level ?? 3}`} {...heading} id={id()}>{title()}</Dynamic>)}
+        {when(still.hint, () => has(hint()), () => <p {...note}>{hint()}</p>)}
       </div>
-      <Show when={active()}><div {...tools}>{actions!()}</div></Show>
+      {when(still.actions, () => has(actions()), () => <div {...tools}>{actions()}</div>)}
     </header>;
-  })()}</Show>;
+  });
 }
 
 export function Card(props: CardProps) {

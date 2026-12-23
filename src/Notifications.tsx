@@ -6,7 +6,7 @@ import { Row, Rows } from "./data";
 import { Each } from "./each";
 import { AlertIcon } from "./icons";
 import { Popover } from "./popover";
-import { bag, cls, invoke, type Part } from "./presentation";
+import { bag, cls, invoke, type Data, type Part } from "./presentation";
 import { Badge, Empty } from "./values";
 import "./notifications.css";
 
@@ -27,7 +27,7 @@ export type NotificationsProps = {
   actions?: JSX.Element;
   footer?: JSX.Element;
   renderRow?: (notice: Notice) => JSX.Element;
-  triggerProps?: JSX.ButtonHTMLAttributes<HTMLButtonElement>;
+  triggerProps?: JSX.ButtonHTMLAttributes<HTMLButtonElement> & Data;
   cardProps?: Part<HTMLElement>;
   listProps?: Part<HTMLUListElement>;
   unreadLabel?: (count: number) => string;

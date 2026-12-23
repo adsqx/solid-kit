@@ -1,3 +1,4 @@
+.kit-toaster-home {display:contents;}
 /* News over any page: --kit-toast-top says how far from the upper edge. */
 .kit-toast {
   position:fixed;z-index:80;inset-block-start:var(--kit-toast-top,.8rem);inset-inline:0;margin-inline:auto;box-sizing:border-box;

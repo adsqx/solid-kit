@@ -1,10 +1,10 @@
 // Days as text, "2026-05-04": no time zone can move them, they sort and compare as they are, and a form sends them unchanged.
-import { For, Show, createMemo, createSignal, createUniqueId, splitProps } from "solid-js";
+import { For, Show, createComputed, createMemo, createSignal, createUniqueId, on, splitProps, untrack } from "solid-js";
 import { KitButton } from "./button";
 import { FormField, type CommonField } from "./field";
 import { BackIcon, CalendarIcon, NextIcon } from "./icons";
 import { Popover } from "./popover";
-import { cls, root, type Part, type Slot } from "./presentation";
+import { cls, give, invoke, root, type Part, type Slot } from "./presentation";
 import "./calendar.css";
 
 export type Day = string;
@@ -25,11 +25,12 @@ function firstDay(lang: string | undefined) {
 type Common = { min?: Day; max?: Day; /** Days that cannot be chosen. */ off?: (day: Day) => boolean; lang?: string; weekStart?: number; /** Lists of months and years in the title, for a day far away. */ jump?: boolean; backLabel?: string; nextLabel?: string };
 type OneDay = { value: Day | undefined; onValueChange: (value: Day) => void; range?: false };
 type ManyDays = { range: true; value: DayRange; onValueChange: (value: DayRange) => void };
-export type CalendarProps = Omit<Part<HTMLDivElement>, "children"> & Common & { label?: string; months?: number; renderDay?: (day: Day, number: number) => Slot } & (OneDay | ManyDays);
+type CalendarBase = Omit<Part<HTMLDivElement>, "children"> & Common & { label?: string; months?: number; renderDay?: (day: Day, number: number) => Slot };
+export type CalendarProps = CalendarBase & (OneDay | ManyDays);
 const names = ["min", "max", "off", "lang", "weekStart", "jump", "backLabel", "nextLabel", "value", "onValueChange", "range"] as const;
 
 export function Calendar(props: CalendarProps) {
-  const [own, rest] = splitProps(props, [...names, "label", "months", "renderDay"]), attrs = root("kit-calendar", rest), id = createUniqueId();
+  const [own, rest] = splitProps(props as CalendarBase & { value: Day | DayRange | undefined; onValueChange: (value: Day | DayRange) => void; range?: boolean }, [...names, "label", "months", "renderDay", "ref", "onKeyDown", "onPointerLeave"]), attrs = root("kit-calendar", rest), id = createUniqueId();
   const chosen = (): DayRange => own.range ? own.value as DayRange : { from: own.value as Day | undefined, to: own.value as Day | undefined };
   const inside = (day: Day) => (!own.min || day >= own.min) && (!own.max || day <= own.max), free = (day: Day) => inside(day) && !own.off?.(day);
   const clamp = (day: Day) => own.min && day < own.min ? own.min : own.max && day > own.max ? own.max : day;
@@ -51,9 +52,12 @@ export function Calendar(props: CalendarProps) {
     const { from, to } = chosen();
     (own.onValueChange as ManyDays["onValueChange"])(!from || to ? { from: day } : day < from ? { from: day, to: from } : { from, to: day });
   };
-  const key = (event: KeyboardEvent) => {
+  // A day set from outside, by a field or another calendar, comes into view.
+  createComputed(on(() => chosen().from, day => { if (day && day !== untrack(cursor)) { setCursor(clamp(day)); setView(clamp(day).slice(0, 7)); } }, { defer: true }));
+  const key = (event: KeyboardEvent & { currentTarget: HTMLDivElement; target: Element }) => {
+    invoke(own.onKeyDown, event);
     const day = (event.target as HTMLElement).dataset.day;
-    if (!day || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!day || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const side = getComputedStyle(host).direction === "rtl" ? -1 : 1, column = (new Date(ms(day)).getUTCDay() - start() + 7) % 7;
     const next = { ArrowLeft: () => plus(day, -side), ArrowRight: () => plus(day, side), ArrowUp: () => plus(day, -7), ArrowDown: () => plus(day, 7), Home: () => plus(day, -column), End: () => plus(day, 6 - column),
       PageUp: () => plusMonths(day, event.shiftKey ? -12 : -1), PageDown: () => plusMonths(day, event.shiftKey ? 12 : 1) }[event.key];
@@ -82,11 +86,11 @@ export function Calendar(props: CalendarProps) {
           if (!day) return <td/>;
           const edge = () => day === span()[0] || day === span()[1], within = () => Boolean(span()[0] && day >= span()[0]! && day <= span()[1]!);
           return <td role="gridcell" aria-selected={within()} data-within={within() || undefined} data-edge={edge() ? (day === span()[0] ? "from " : "") + (day === span()[1] ? "to" : "") : undefined}>
-            <button type="button" class="kit-day" data-day={day} tabindex={day === cursor() ? 0 : -1} disabled={!free(day)} aria-label={full().format(ms(day))} aria-current={day === now ? "date" : undefined} aria-pressed={edge()}
-              onClick={() => pick(day)} onPointerOver={() => { if (own.range) hover(day); }}>{props.renderDay?.(day, Number(day.slice(8))) ?? Number(day.slice(8))}</button></td>;
+            <button type="button" class="kit-day" data-day={day} tabindex={day === cursor() ? 0 : -1} disabled={!inside(day)} aria-disabled={!free(day) || undefined} aria-label={full().format(ms(day))} aria-current={day === now ? "date" : undefined} aria-pressed={edge()}
+              onClick={() => { if (free(day)) pick(day); }} onPointerOver={() => { if (own.range) hover(day); }}>{props.renderDay?.(day, Number(day.slice(8))) ?? Number(day.slice(8))}</button></td>;
         })}</tr>}</For></tbody></table></div>;
   };
-  return <div role="group" aria-label={own.label} {...attrs} ref={element => { host = element; if (typeof attrs.ref === "function") attrs.ref(element); }} onKeyDown={key} onPointerLeave={() => hover(undefined)}><For each={Array.from({ length: own.months ?? 1 }, (_, index) => index)}>{month}</For></div>;
+  return <div role="group" aria-label={own.label} {...attrs} ref={element => { host = element; give(own.ref, element); }} onKeyDown={key} onPointerLeave={event => { invoke(own.onPointerLeave, event); hover(undefined); }}><For each={Array.from({ length: own.months ?? 1 }, (_, index) => index)}>{month}</For></div>;
 }
 
 /** A field that opens a Calendar under it. */

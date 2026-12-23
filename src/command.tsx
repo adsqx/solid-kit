@@ -7,9 +7,10 @@ import { root, type Part, type Slot } from "./presentation";
 import { Kbd } from "./values";
 
 export type CommandItem = ListOption & { onSelect?: () => void; icon?: Slot; /** Keys that do the same. */ keys?: string; /** More words to find it by. */ words?: string };
-export type CommandProps = Omit<Part<HTMLDivElement>, "children" | "onSelect"> & {
+type CommandList = {
   label: string; items: readonly CommandItem[]; placeholder?: string; empty?: Slot; footer?: Slot; onSelect?: (item: CommandItem) => void; renderItem?: (item: CommandItem) => Slot;
 };
+export type CommandProps = Omit<Part<HTMLDivElement>, "children" | "onSelect"> & CommandList;
 /** How well a name fits what was typed: the start of a word is best, then a piece of it, then the letters in order. 0: no. */
 function fit(name: string, query: string) {
   const at = name.indexOf(query);
@@ -52,8 +53,8 @@ export function Command(props: CommandProps) {
   </div>;
 }
 /** The same in a window; choosing closes it. Bind your own keys to `open`. */
-export function CommandDialog(props: Pick<DialogProps, "open" | "class" | "style"> & { onClose: () => void } & Omit<CommandProps, "class" | "style">) {
-  const [box, command] = splitProps(props, ["open", "onClose", "class", "style"]);
-  return <Dialog open={box.open} onClose={box.onClose} outside title={command.label} class={"kit-command-dialog " + (box.class ?? "")} style={box.style}>
-    <Command {...command} onSelect={item => { box.onClose(); command.onSelect?.(item); }}/></Dialog>;
+export function CommandDialog(props: Omit<DialogProps, "title" | "children" | "onSelect" | "onClose" | keyof CommandList> & CommandList & { onClose: () => void }) {
+  const [command, box] = splitProps(props, ["label", "items", "placeholder", "empty", "footer", "onSelect", "renderItem"]), attrs = root("kit-command-dialog", box);
+  return <Dialog outside {...attrs} title={command.label}>
+    <Command {...command} onSelect={item => { props.onClose(); command.onSelect?.(item); }}/></Dialog>;
 }

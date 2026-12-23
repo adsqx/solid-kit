@@ -4,12 +4,12 @@ import { FormField, type CommonField } from "./field";
 import { CloseIcon } from "./icons";
 import { Options, createOptions, normalized, type ListOption } from "./list";
 import { Panel } from "./popover";
-import { bag, cls, give, type Look, type Slot } from "./presentation";
+import { bag, cls, give, invoke, root, type Part, type Slot } from "./presentation";
 import { Badge } from "./values";
 
 export type ComboOption = ListOption;
 type Value = string | null | readonly string[];
-type PickerProps<T extends ListOption, V extends Value = Value> = Look & Omit<CommonField, "label"> & {
+type PickerProps<T extends ListOption, V extends Value = Value> = Omit<Part<HTMLDivElement>, keyof CommonField | "children"> & Omit<CommonField, "label" | "rootClass"> & {
   label: string; options: readonly T[]; placeholder?: string; disabled?: boolean; required?: boolean;
   /** Sends the value with a form. */
   name?: string;
@@ -79,10 +79,12 @@ function pick<T extends ListOption>(props: PickerProps<T> & { renderValue?: Sele
     }
   };
   const [field] = splitProps(props as PickerProps<T>, ["label", "hint", "error", "icon", "suffix", "parts", "id", "aria-describedby", "aria-invalid"]);
+  const [, rest] = splitProps(props as PickerProps<T> & ComboboxProps<T> & SelectProps<T>, ["label", "hint", "error", "icon", "suffix", "parts", "id", "aria-describedby", "aria-invalid", "options", "placeholder", "disabled", "required", "name", "value", "onValueChange", "noResults",
+    "renderOption", "renderValue", "filter", "onQuery", "loading", "inputProps", "ref", "onFocusOut"]), attrs = root(typing ? "kit-choice-root kit-combobox" : "kit-choice-root kit-select", rest);
   const aria = { role: "combobox", get "aria-expanded"() { return open(); }, get "aria-controls"() { return open() ? list.listId : undefined; }, get "aria-activedescendant"() { return open() ? list.activeId() : undefined; } } as const;
   const input = splitProps(typing ? bag(typing, "inputProps") : {} as NonNullable<ComboboxProps["inputProps"]>, ["ref", "class", "id"]);
-  return <div class={cls(typing ? "kit-choice-root kit-combobox" : "kit-choice-root kit-select", props.class)} classList={props.classList} style={props.style} ref={host}
-    onFocusOut={event => { if (event.relatedTarget instanceof Node && !host.contains(event.relatedTarget)) close(); }}>
+  return <div {...attrs} ref={element => { host = element; give(props.ref, element); }}
+    onFocusOut={event => { invoke(props.onFocusOut, event); if (event.relatedTarget instanceof Node && !host.contains(event.relatedTarget)) close(); }}>
     <FormField {...field} id={input[0].id ?? props.id ?? base}>{state => <>
       {typing ? <>
         <Show when={many()}><For each={picked()}>{option => <Badge class="kit-chip">{option.label}<button type="button" tabindex="-1" aria-label={"Remove " + option.label} onClick={() => choose(option)}><CloseIcon/></button></Badge>}</For></Show>

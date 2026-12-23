@@ -32,10 +32,10 @@ function OpenDialog(props: DialogProps) {
     lockScroll();
     layer({ native: true, inside: () => true, close() {} });
     (dialog.querySelector<HTMLElement>("[autofocus]") ?? heading).focus({ preventScroll: true });
-  });
-  onCleanup(() => {
-    if (dialog.open) dialog.close();
-    queueMicrotask(() => { if (opener?.isConnected && (document.activeElement === document.body || !document.activeElement)) opener.focus({ preventScroll: true }); });
+    onCleanup(() => {
+      if (dialog.open) dialog.close();
+      queueMicrotask(() => { if (opener?.isConnected && (document.activeElement === document.body || !document.activeElement)) opener.focus({ preventScroll: true }); });
+    });
   });
   const onClose = createMemo(() => props.onClose);  // read in event handlers: a conditional handler must not start a computation there
   const close = () => {

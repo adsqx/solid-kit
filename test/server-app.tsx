@@ -1,0 +1,17 @@
+// The page that a server renders and the browser then takes over: every block once, with live ones among them.
+import { For, createSignal } from "solid-js";
+import * as k from "../src/index";
+import { catalog } from "./catalog";
+
+const own = { class: "own", style: {}, "data-own": "yes" }, cities = [{ value: "pl", label: "Łódź" }, { value: "de", label: "Berlin" }];
+export function App() {
+  const [count, setCount] = createSignal(0), [city, setCity] = createSignal<string | null>("pl"), [open, setOpen] = createSignal(false);
+  return <main>
+    <For each={Object.entries(catalog)}>{([name, make]) => <section data-block={name}>{make(own, slot => <i data-slot={slot}>{slot}</i>)}</section>}</For>
+    <k.KitButton onClick={() => setCount(count() + 1)}>Count {count()}</k.KitButton>
+    <k.Card title={<>Live {count()}</>} hint={count() > 1 ? "Two" : undefined}>Card</k.Card>
+    <k.Select label="Live city" options={cities} value={city()} onValueChange={setCity}/>
+    <k.KitButton onClick={() => setOpen(true)}>Open live</k.KitButton>
+    <k.Dialog open={open()} title="Live dialog" closeLabel="Close live" onClose={() => setOpen(false)}>Inside</k.Dialog>
+  </main>;
+}

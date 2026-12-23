@@ -1,7 +1,7 @@
 // Fields: one frame (label, box, hint, error) around any control, native or your own.
 import { Show, children, createMemo, createUniqueId, splitProps, type JSX } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { cls, has, part, root, slot, styleWith, type Part, type Slot } from "./presentation";
+import { cls, fixed, has, once, part, root, slot, styleWith, type Part, type Slot } from "./presentation";
 import type { Tone } from "./values";
 import "./field.css";
 
@@ -40,8 +40,8 @@ export const fieldProps = ["label", "hint", "error", "icon", "suffix", "id", "ro
 /** Shared label/description/validation wiring. Render one control with the supplied native attrs. */
 export function FormField(props: CommonField & { children: (control: ControlState) => Slot }) {
   const generated = createUniqueId(), id = () => props.id ?? "kit-input-" + generated;
-  const full = (key: "hint" | "error") => key in props ? children(() => props[key]) : undefined;
-  const hint = full("hint"), error = full("error"), hinted = createMemo(() => has(hint?.toArray())), wrong = createMemo(() => has(error?.toArray()));
+  const full = (key: "hint" | "error") => fixed(props, key) ? once(props, key) : children(() => props[key]);
+  const hint = full("hint"), error = full("error"), hinted = createMemo(() => has(hint())), wrong = createMemo(() => has(error()));
   const control: ControlState = {
     get id() { return id(); },
     get "aria-describedby"() { return [...new Set([...props["aria-describedby"]?.trim().split(/\s+/) ?? [], hinted() && id() + "-hint", wrong() && id() + "-error"])].filter(Boolean).join(" ") || undefined; },
@@ -51,8 +51,8 @@ export function FormField(props: CommonField & { children: (control: ControlStat
   return <div {...frame} class={cls(cls("kit-field", frame.class), props.rootClass)}>
     <label {...label} for={id()}>{props.label}</label>
     <div {...box}><Inside {...props}>{props.children(control)}</Inside></div>
-    <Show when={hinted()}><span {...note} id={id() + "-hint"}>{hint!()}</span></Show>
-    <Show when={wrong()}><span {...bad} id={id() + "-error"} data-tone="down">{error!()}</span></Show>
+    <Show when={hinted()}><span {...note} id={id() + "-hint"}>{hint()}</span></Show>
+    <Show when={wrong()}><span {...bad} id={id() + "-error"} data-tone="down">{error()}</span></Show>
   </div>;
 }
 

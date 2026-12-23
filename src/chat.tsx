@@ -12,15 +12,17 @@ import "./chat.css";
  * and a button leads back. Old messages out of view are neither laid out nor painted. */
 export function ChatLog(props: Part<HTMLDivElement> & { label: string; endLabel?: string }) {
   const [own, rest] = splitProps(props, ["label", "endLabel", "children", "ref", "onScroll"]), attrs = root("kit-chat", rest), [end, setEnd] = createSignal(true);
-  let box!: HTMLDivElement, list!: HTMLDivElement;
-  const down = () => { box.scrollTop = box.scrollHeight; };
+  let box!: HTMLDivElement, list!: HTMLDivElement, last = 0;
+  const down = () => { box.scrollTop = box.scrollHeight; last = box.scrollTop; };
+  // Only a move up means that the reader looks back: words that came since the last move also make the end farther away.
+  const look = () => { const top = box.scrollTop; if (box.scrollHeight - top - box.clientHeight < 48) setEnd(true); else if (top < last - 1) setEnd(false); last = top; };
   onMount(() => {
     const size = new ResizeObserver(() => { if (end()) down(); });
     size.observe(list); size.observe(box);
     onCleanup(() => size.disconnect());
   });
   return <div class="kit-chat-frame"><div tabIndex={0} role="log" aria-label={own.label} {...attrs} ref={element => { box = element; give(own.ref, element); }}
-    onScroll={event => { invoke(own.onScroll, event); setEnd(box.scrollHeight - box.scrollTop - box.clientHeight < 48); }}><div class="kit-chat-list" ref={list}>{own.children}</div></div>
+    onScroll={event => { invoke(own.onScroll, event); look(); }}><div class="kit-chat-list" ref={list}>{own.children}</div></div>
     <Show when={!end()}><KitButton look="icon" class="kit-chat-end" aria-label={own.endLabel ?? "To the newest message"} onClick={() => { setEnd(true); down(); }}><DownIcon/></KitButton></Show></div>;
 }
 

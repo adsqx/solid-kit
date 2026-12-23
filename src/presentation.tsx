@@ -2,7 +2,9 @@
 import { $PROXY, Show, createMemo, mergeProps, type Accessor, type JSX } from "solid-js";
 
 export type Slot = JSX.Element;
-export type Part<T extends Element> = JSX.HTMLAttributes<T>;
+/** `data-*` may be given in an object too, not only as an attribute in JSX. */
+export type Data = { [name: `data-${string}`]: string | number | boolean | undefined };
+export type Part<T extends Element> = JSX.HTMLAttributes<T> & Data;
 export type Look = { class?: string; classList?: Record<string, boolean | undefined>; style?: JSX.CSSProperties };
 
 export const cls = (base: string, extra?: string) => extra ? base + " " + extra : base;
@@ -12,8 +14,9 @@ const plain = (value: object) => !($PROXY in value);
 /** The attributes of a block's root: the rest that splitProps made for this block, with the built-in class in front.
  * Keep the result in a constant and spread that: a call inside {...} makes Solid build a proxy for every element. */
 export function root<A extends object>(builtIn: string, rest: A): A & { class?: string } {
-  if (!plain(rest)) return mergeProps(rest, { get class() { return cls(builtIn, (rest as { class?: string }).class); } }) as A & { class?: string };
   const given = own(rest, "class");
+  // Merged props come as a proxy, or, while a server renders, with getters that cannot be replaced.
+  if (!plain(rest) || given && !given.configurable) return mergeProps(rest, { get class() { return cls(builtIn, (rest as { class?: string }).class); } }) as A & { class?: string };
   if (given?.get) { const read = given.get; Object.defineProperty(rest, "class", { get: () => cls(builtIn, read()), enumerable: true, configurable: true }); }
   else (rest as { class?: string }).class = cls(builtIn, given?.value);
   return rest;
@@ -46,6 +49,16 @@ export function part<P extends { parts?: object }, K extends keyof Parts<P>>(bui
 
 /** Anything to show? 0 is a value, an empty list or `false` is not. */
 export const has = (value: unknown): boolean => value === 0 || (Array.isArray(value) ? value.some(has) : Boolean(value));
+
+/** Does this prop stay as it is for good? Solid hands constants over as plain values and everything live as a getter. */
+export function fixed(props: object, key: PropertyKey): boolean {
+  const given = own(props, key);
+  return given ? "value" in given : plain(props);
+}
+/** Shows what `make` builds while `on`. When the answer cannot change it is a plain condition, without a computation. */
+export function when(constant: boolean, on: Accessor<boolean>, make: () => Slot): Slot {
+  return constant ? on() ? make() : undefined : <Show when={on()}>{make()}</Show>;
+}
 
 /** JSX in a prop is a getter: every read builds its elements again. This reads it once. */
 export function once<P extends object, K extends keyof P>(props: P, key: K): Accessor<P[K]> {

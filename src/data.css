@@ -22,9 +22,12 @@
 .kit-row {display:flex;align-items:center;gap:.4rem .9rem;padding:.75rem 0;border-top:1px solid var(--border);font-variant-numeric:tabular-nums;}
 .kit-row:first-child {border-top:0;padding-top:.1rem;} .kit-row:last-child {padding-bottom:.1rem;} .kit-row[aria-busy] {opacity:.55;}
 .kit-row-lead {--kit-coin:2rem;display:grid;flex:none;justify-items:start;width:var(--kit-lead,auto);} .kit-row-lead:empty {display:none;} .kit-row-main {flex:1;}
-.kit-row :is(.kit-row-main,.kit-row-value) {display:grid;gap:.15rem;min-width:0;} .kit-row-value {text-align:right;}
+/* Two plain lines, not a grid: in a list of a thousand rows this alone halves the time of the layout. */
+.kit-row :is(.kit-row-main,.kit-row-value) {min-width:0;} .kit-row-value {text-align:right;} .kit-row :is(.kit-row-main,.kit-row-value) > * {display:block;} .kit-row :is(.kit-row-main,.kit-row-value) > * + * {margin-top:.15rem;}
 .kit-row strong {color:var(--ink);font-size:.92rem;font-weight:640;letter-spacing:-.01em;} .kit-row b {font-weight:inherit;} .kit-row-value strong {white-space:nowrap;}
 .kit-row small {color:var(--muted);font-size:.75rem;font-weight:450;letter-spacing:0;line-height:1.4;}
+/* A long list: rows out of view keep their height and cost nothing until they come near. */
+.kit-rows > .kit-row:nth-child(n+31) {content-visibility:auto;contain-intrinsic-size:auto var(--kit-row-about,3.8rem);overflow-clip-margin:1rem;} @media print {.kit-rows > .kit-row:nth-child(n+31) {content-visibility:visible;}}
 .kit-row-actions {display:flex;justify-content:flex-end;gap:.35rem;}
 @container kit-rows (max-width:470px) {.kit-row:not([data-slim]) {flex-wrap:wrap;} .kit-row:not([data-slim]) > .kit-row-actions {flex:1 0 100%;} .kit-row-actions > .kit-button {flex:1;}}
 

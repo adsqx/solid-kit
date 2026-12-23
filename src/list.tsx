@@ -1,6 +1,6 @@
 // Choosing from a list with the keyboard, once for Select, Combobox and Command: the focus stays in the control and
 // aria-activedescendant names the row it is on.
-import { For, Show, createMemo, createSignal, type Accessor } from "solid-js";
+import { For, Show, createMemo, createSelector, createSignal, type Accessor } from "solid-js";
 import { cls, type Slot } from "./presentation";
 import "./list.css";
 
@@ -26,13 +26,13 @@ export function createOptions<T extends ListOption>(choices: Accessor<readonly T
 }
 
 export function Options<T extends ListOption>(props: { list: OptionList<T>; label: string; chosen: (value: string) => boolean; many?: boolean; onPick: (option: T) => void; render?: (option: T) => Slot; empty?: Slot; class?: string }) {
-  const choices = props.list.choices;
+  const choices = props.list.choices, active = createSelector(() => props.list.option());
   return <>
     <div id={props.list.listId} role="listbox" aria-label={props.label} aria-multiselectable={props.many || undefined} class={cls("kit-choice-list", props.class)}>
       <For each={choices()}>{(option, index) => <>
         {option.group && <Show when={choices()[index() - 1]?.group !== option.group}><div class="kit-choice-label" role="presentation">{option.group}</div></Show>}
         <div role="option" id={props.list.id(option.value)} class="kit-choice-item" aria-selected={props.chosen(option.value)} aria-disabled={option.disabled || undefined}
-          data-active={props.list.option() === option || undefined} onMouseDown={event => event.preventDefault()} onClick={() => { if (!option.disabled) props.onPick(option); }}>{props.render?.(option) ?? option.label}</div></>}</For>
+          data-active={active(option) || undefined} onMouseDown={event => event.preventDefault()} onClick={() => { if (!option.disabled) props.onPick(option); }}>{props.render?.(option) ?? option.label}</div></>}</For>
     </div>
     <Show when={!choices().length}><div class="kit-choice-empty" role="status">{props.empty ?? "No results"}</div></Show></>;
 }

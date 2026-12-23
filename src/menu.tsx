@@ -4,7 +4,7 @@ import { KitButton } from "./button";
 import { CheckIcon, NextIcon } from "./icons";
 import type { Align, Placement } from "./layer";
 import { Panel } from "./popover";
-import { bag, cls, give, invoke, root, slot, type Look, type Part, type Slot } from "./presentation";
+import { bag, cls, give, invoke, root, slot, type Data, type Part, type Slot } from "./presentation";
 import "./list.css";
 
 type NativeButton = JSX.ButtonHTMLAttributes<HTMLButtonElement>;
@@ -85,11 +85,11 @@ const Actions = (props: { of: readonly MenuAction[] }) => <For each={props.of}>{
     : <MenuItem data-kit-action={item.id} label={item.label} icon={item.icon} note={item.note} tone={item.tone} disabled={item.disabled} onSelect={() => item.onSelect?.()}>{item.content}</MenuItem>}</>}</For>;
 
 type MenuContent = { /** Rows as data; for your own rows put MenuItem, MenuCheck, SubMenu … inside instead. */ actions?: readonly MenuAction[]; children?: Slot };
-export type ActionMenuProps = Look & MenuContent & {
+export type ActionMenuProps = Omit<Part<HTMLDivElement>, "children"> & MenuContent & {
   /** Text label of the trigger (and default accessible name of the popup). */
   label: string;
   triggerContent?: Slot;
-  triggerProps?: Omit<Parameters<typeof KitButton>[0], "children" | "type" | "role" | "aria-haspopup" | "aria-expanded" | "aria-controls" | "onClick" | "onKeyDown">;
+  triggerProps?: Omit<Parameters<typeof KitButton>[0], "children" | "type" | "role" | "aria-haspopup" | "aria-expanded" | "aria-controls" | "onClick" | "onKeyDown"> & Data;
   align?: Align;
 };
 /** A button with a menu under it. */
@@ -100,8 +100,9 @@ export function ActionMenu(props: ActionMenuProps) {
   const close = (restore = false) => { if (!open()) return; if (restore) trigger.focus({ preventScroll: true }); set(false); };
   createEffect(() => { if (open() && !usable()) close(); });
   const [own, button] = splitProps(bag(props, "triggerProps"), ["ref", "class", "aria-label"]);
-  return <div class={cls("kit-choice-root", props.class)} classList={props.classList} style={props.style} ref={host}
-    onFocusOut={event => { if (event.relatedTarget instanceof Node && !host.contains(event.relatedTarget)) close(); }}>
+  const [mine, rest] = splitProps(props, ["label", "triggerContent", "triggerProps", "align", "actions", "children", "ref", "onFocusOut"]), attrs = root("kit-choice-root", rest);
+  return <div {...attrs} ref={element => { host = element; give(mine.ref, element); }}
+    onFocusOut={event => { invoke(mine.onFocusOut, event); if (event.relatedTarget instanceof Node && !host.contains(event.relatedTarget)) close(); }}>
     <KitButton look={bar ? "quiet" : "soft"} {...button} class={cls("kit-menu-trigger", own.class)} role={bar ? "menuitem" : undefined} data-kit-trigger=""
       aria-label={own["aria-label"] ?? props.label} aria-haspopup="menu" aria-expanded={Boolean(open())} aria-controls={open() ? id : undefined}
       ref={element => { trigger = element; give(own.ref, element); }}
