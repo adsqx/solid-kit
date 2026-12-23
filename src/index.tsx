@@ -82,6 +82,45 @@ export function Popover(props: Look & {
   </div>;
 }
 
+/** A window over the page, on the native dialog: what is behind it cannot be used, Escape closes it and the focus goes
+ * back to where it came from. Without `onClose` only the program can close it. On a phone it rises from the bottom edge.
+ * `inline`: while the window is closed its content stays in the page. */
+type DialogProps = Look & { open: boolean; title: string; closeLabel: string; onClose?: () => void; inline?: boolean; children: Slot };
+export function Dialog(props: DialogProps) {
+  return <Show when={props.open} fallback={props.inline ? props.children : undefined}><OpenDialog {...props}/></Show>;
+}
+
+function OpenDialog(props: DialogProps) {
+  let dialog!: HTMLDialogElement, title!: HTMLHeadingElement, opener: HTMLElement | null = null;
+  const id = createUniqueId();
+  onMount(() => {
+    opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialog.showModal();
+    title.focus({ preventScroll: true });
+  });
+  onCleanup(() => { if (dialog.open) dialog.close(); });
+  const onClose = createMemo(() => props.onClose);  // read in event handlers: a conditional handler must not start a computation there
+  const close = () => {
+    const leave = onClose();
+    if (!leave) return;
+    dialog.close();
+    leave();
+    queueMicrotask(() => { if (opener?.isConnected) opener.focus({ preventScroll: true }); });
+  };
+  return <dialog ref={dialog} class={"kit-dialog " + (props.class ?? "")} style={props.style} aria-labelledby={id} onCancel={event => { event.preventDefault(); close(); }}>
+    <header class="kit-dialog-head"><h2 ref={title} class="kit-title" tabindex="-1" id={id}>{props.title}</h2>
+      <Show when={onClose()}><KitButton look="icon" aria-label={props.closeLabel} onClick={close}><CloseIcon/></KitButton></Show></header>
+    <div class="kit-dialog-body">{props.children}</div>
+  </dialog>;
+}
+
+/** What has just happened, floating over any page; a reader says it when it is free. */
+export function Toast(props: Look & { title: Slot; tone?: Tone; actions?: Slot; closeLabel: string; onClose: () => void; children?: Slot }) {
+  return <div class={"kit-toast " + (props.class ?? "")} style={props.style} role="status"><span class="kit-dot" data-tone={props.tone ?? "flat"}/>
+    <div><strong>{props.title}</strong><Show when={props.children}><p>{props.children}</p></Show></div>
+    {props.actions}<KitButton look="icon" aria-label={props.closeLabel} onClick={props.onClose}><CloseIcon/></KitButton></div>;
+}
+
 /** Label + control + hint. The control is a slot, so any input, select or custom widget fits.
  * `for`: the control has this id, so its name is the label alone (use it when a button sits inside).
  * `bare`: the label stays for screen readers only. */
