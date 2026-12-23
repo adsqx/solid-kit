@@ -1,0 +1,33 @@
+.kit-field {display:grid;gap:.35rem;min-width:0;}
+.kit-field-label {color:var(--muted);font-size:.78rem;}
+.kit-field-box {display:flex;align-items:center;min-width:0;border:1px solid var(--border);border-radius:var(--kit-field-radius,var(--kit-control-radius,.8rem));background:var(--field-bg);transition:border-color .15s,box-shadow .15s;}
+.kit-field-box:focus-within {border-color:color-mix(in srgb,var(--accent) 65%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);}
+.kit-field-box:is(#kit,.kit-field-box) > :is(input,select,textarea) {flex:1;width:100%;min-width:0;min-height:var(--kit-control-height,2.6rem);box-sizing:border-box;margin:0;padding:.5rem .8rem;border:0;border-radius:inherit;background:transparent;color:var(--ink);font:inherit;outline:0;box-shadow:none;}
+.kit-field-box:is(#kit,.kit-field-box) > textarea {resize:vertical;line-height:1.5;}
+/* One arrow for every list, instead of the browser's own. */
+.kit-field-box:is(#kit,.kit-field-box) > select {appearance:none;padding-right:2.1rem;cursor:pointer;background:linear-gradient(45deg,transparent 50%,var(--muted) 50%) right 18px center / 5px 5px no-repeat,linear-gradient(135deg,var(--muted) 50%,transparent 50%) right 13px center / 5px 5px no-repeat;}
+.kit-field-box option {background:var(--sheet);color:var(--ink);}
+.kit-field-box ::placeholder {color:var(--muted);opacity:.8;}
+.kit-field-hint {color:var(--muted);font-size:.74rem;}
+.kit-field[data-bare] > .kit-field-label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.kit-field-icon {display:grid;flex:none;padding-left:.8rem;color:var(--muted);} .kit-field-icon svg {width:1.1rem;height:1.1rem;}
+.kit-field-box > .kit-coin {margin-left:.6rem;} .kit-field-suffix {display:inline-flex;align-items:center;gap:.5rem;flex:none;padding-right:.8rem;color:var(--muted);font-size:.78rem;font-weight:560;} .kit-field-suffix > .kit-button[data-look=icon] {margin-right:-.5rem;}
+
+.kit-slider {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .8rem;min-width:0;color:var(--muted);font-size:.78rem;}
+.kit-slider > output {color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;}
+.kit-slider:is(#kit,.kit-slider) > input {grid-column:1 / -1;appearance:none;width:100%;height:1.5rem;min-height:0;margin:0;padding:0;border:0;background:linear-gradient(90deg,var(--accent) var(--at),var(--border) var(--at)) center / 100% 3px no-repeat;cursor:pointer;}
+.kit-slider > input::-webkit-slider-thumb {appearance:none;width:1rem;height:1rem;border:3px solid var(--sheet);border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px var(--border);}
+.kit-slider > input::-moz-range-thumb {box-sizing:border-box;width:1rem;height:1rem;border:3px solid var(--sheet);border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px var(--border);}
+@media (pointer:coarse) {.kit-slider:is(#kit,.kit-slider) > input {height:44px;}}
+.kit-slider > input:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+@media (pointer:coarse) {.kit-field-box:is(#kit,.kit-field-box) > :is(input,select,textarea) {min-height:44px;font-size:1rem;}}
+.kit-field-box > [aria-invalid=true] {caret-color:var(--negative);} .kit-field-box:has(> [aria-invalid=true]) {border-color:color-mix(in srgb,var(--negative) 70%,transparent);} .kit-field-box:has(> :disabled) {opacity:.55;}
+.kit-field-box > textarea[data-grow] {field-sizing:content;min-height:2.6rem;max-height:var(--kit-grow,14rem);}
+.kit-select-button {display:flex;flex:1;align-items:center;gap:.5rem;min-width:0;min-height:var(--kit-control-height,2.6rem);margin:0;padding:.4rem .8rem;border:0;border-radius:inherit;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer;outline:0;}
+.kit-select-button > span {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .kit-placeholder {color:var(--muted);} .kit-select-button > svg {flex:none;color:var(--muted);}
+@media (pointer:coarse) {.kit-select-button {min-height:44px;font-size:1rem;}}
+/* One input under a row of boxes. */
+.kit-code .kit-field-box {position:relative;width:fit-content;border:0;background:none;box-shadow:none;}
+.kit-code .kit-field-box:is(#kit,.kit-field-box) > input {position:absolute;inset:0;z-index:1;height:100%;opacity:0;cursor:text;}
+.kit-code-boxes {display:flex;gap:.45rem;} .kit-code-boxes > i {display:grid;place-items:center;width:var(--kit-code,2.6rem);height:calc(var(--kit-code,2.6rem) * 1.15);border:1px solid var(--border);border-radius:var(--kit-field-radius,var(--kit-control-radius,.8rem));background:var(--field-bg);font-size:1.15rem;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;}
+.kit-code input:focus ~ .kit-code-boxes > [data-at] {border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);} .kit-code [aria-invalid=true] ~ .kit-code-boxes > i {border-color:var(--negative);}

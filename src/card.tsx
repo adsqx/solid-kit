@@ -1,0 +1,72 @@
+// The one surface of the kit: a page card, the list under a bell, a menu, a calendar and a chat bubble are all this element.
+import { For, Show, children, createUniqueId, splitProps, type Accessor, type JSX } from "solid-js";
+import { Dynamic } from "solid-js/web";
+import { ChevronIcon } from "./icons";
+import { cls, has, once, part, root, slot, type Part, type Slot } from "./presentation";
+import "./card.css";
+
+export type CardParts = { header?: Part<HTMLElement>; title?: Part<HTMLHeadingElement>; hint?: Part<HTMLParagraphElement>; actions?: Part<HTMLDivElement>; footer?: Part<HTMLElement> };
+export type CardProps = Omit<Part<HTMLElement>, "title" | "children"> & {
+  parts?: CardParts;
+  as?: "section" | "article" | "aside" | "div" | "li" | "form";
+  /** plain: page surface, raised: lifted, glass: over content, ghost: no surface, accent: tinted. */
+  tone?: "plain" | "raised" | "glass" | "ghost" | "accent";
+  eyebrow?: Slot; title?: Slot; hint?: Slot; actions?: Slot; footer?: Slot; children?: Slot;
+  level?: 2 | 3 | 4;
+  label?: string;
+  role?: JSX.HTMLAttributes<HTMLElement>["role"];
+};
+type HeaderProps = Pick<CardProps, "eyebrow" | "title" | "hint" | "actions" | "level" | "parts"> & { id?: string };
+
+export function CardHeader(props: HeaderProps) { return header(props, once(props, "title"), () => props.id); }
+
+function header(props: HeaderProps, title: Accessor<Slot>, id: Accessor<string | undefined>) {
+  // Hint and actions may be fragments that turn out empty: look at what they resolve to.
+  const full = (key: "hint" | "actions") => key in props ? children(() => props[key]) : undefined;
+  const eyebrow = once(props, "eyebrow"), hint = full("hint"), actions = full("actions");
+  const hinted = () => has(hint?.toArray()) || undefined, active = () => has(actions?.toArray()) || undefined;
+  return <Show when={has(title()) || has(eyebrow()) || active() || hinted()}>{(() => {
+    const head = part("kit-card-head", props, "header"), heading = part("kit-title", props, "title"), note = part("kit-hint", props, "hint"), tools = part("kit-actions", props, "actions");
+    return <header {...head} data-hint={hinted()} data-actions={active()}>
+      <div>
+        <Show when={has(eyebrow())}><span class="kit-eyebrow">{eyebrow()}</span></Show>
+        <Show when={has(title())}><Dynamic component={`h${props.level ?? 3}`} {...heading} id={id()}>{title()}</Dynamic></Show>
+        <Show when={hinted()}><p {...note}>{hint!()}</p></Show>
+      </div>
+      <Show when={active()}><div {...tools}>{actions!()}</div></Show>
+    </header>;
+  })()}</Show>;
+}
+
+export function Card(props: CardProps) {
+  const id = createUniqueId(), title = once(props, "title");
+  const [own, rest] = splitProps(props, ["as", "tone", "eyebrow", "title", "hint", "actions", "footer", "children", "label", "level", "parts", "aria-label", "aria-labelledby"]);
+  const attrs = root("kit-card", rest), foot = part("kit-card-foot", own, "footer");
+  const headed = "title" in own || "eyebrow" in own || "hint" in own || "actions" in own;
+  const inside = () => <>
+    {headed && header(own, title, () => id)}
+    {own.children}
+    {slot(own, "footer", footer => <footer {...foot}>{footer()}</footer>)}
+  </>;
+  return <Dynamic component={own.as ?? "section"} {...attrs} data-tone={own.tone ?? "plain"}
+    aria-label={own["aria-label"] ?? own.label}
+    aria-labelledby={own["aria-labelledby"] ?? (own["aria-label"] || own.label || !has(title()) ? undefined : id)}>{inside()}</Dynamic>;
+}
+
+type FoldProps = Omit<JSX.DetailsHtmlAttributes<HTMLDetailsElement>, "title"> & { title: Slot; badge?: Slot; parts?: { summary?: Part<HTMLElement>; body?: Part<HTMLDivElement> } };
+/** Native details: the keyboard and find-in-page work, the browser animates the height where it can. */
+export function Fold(props: FoldProps) {
+  const [own, rest] = splitProps(props, ["title", "badge", "children", "parts"]);
+  const attrs = root("kit-fold", rest), summary = part("", own, "summary"), body = part("kit-fold-body", own, "body");
+  return <details {...attrs}><summary {...summary}><span class="kit-title">{own.title}</span>{own.badge}<ChevronIcon/></summary><div {...body}>{own.children}</div></details>;
+}
+/** A card whose body folds under its title. */
+export function FoldCard(props: FoldProps & { tone?: CardProps["tone"] }) {
+  const [own, rest] = splitProps(props, ["tone", "class"]);
+  return <Fold {...rest} class={cls("kit-card", own.class)} data-tone={own.tone ?? "plain"}/>;
+}
+/** Folds under each other. `single`: opening one closes the one before (the browser does it, by name). */
+export function Accordion(props: Part<HTMLDivElement> & { single?: boolean; items?: readonly { id: string; title: Slot; body: Slot; open?: boolean }[] }) {
+  const name = createUniqueId(), [own, rest] = splitProps(props, ["single", "items", "children"]), attrs = root("kit-accordion", rest);
+  return <div {...attrs}><For each={own.items}>{item => <Fold id={item.id} title={item.title} open={item.open} name={own.single ? name : undefined}>{item.body}</Fold>}</For>{own.children}</div>;
+}

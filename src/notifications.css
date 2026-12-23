@@ -1,0 +1,2 @@
+.kit-notification-trigger {position:relative;}
+.kit-notification-count {position:absolute;inset:auto -.32rem 68% auto;pointer-events:none;min-width:1.13rem;min-height:1.13rem;padding:0 .24rem;justify-content:center;line-height:1.1;background:var(--kit-notification-fill,var(--accent));color:var(--kit-notification-ink,var(--sheet));}

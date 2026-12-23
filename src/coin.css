@@ -1,0 +1,5 @@
+.kit-coin {display:grid;place-items:center;flex:none;width:var(--kit-coin,1.75rem);height:var(--kit-coin,1.75rem);border-radius:50%;overflow:hidden;background:var(--control-active);color:var(--ink);font-size:calc(var(--kit-coin,1.75rem) * .36);font-weight:670;letter-spacing:-.02em;}
+.kit-coin {position:relative;} .kit-coin :is(svg,img) {display:block;width:100%;height:100%;}
+/* Black marks keep an edge on black cards. */
+.kit-coin[data-picture]::after {content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent);}
+.kit-avatar {display:grid;place-items:center;flex:none;width:var(--kit-avatar,2.3rem);height:var(--kit-avatar,2.3rem);border-radius:50%;background:linear-gradient(135deg,#fef08a,#e5e7eb);color:#202623;font-size:calc(var(--kit-avatar,2.3rem) * .34);font-weight:680;}

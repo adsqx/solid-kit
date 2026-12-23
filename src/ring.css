@@ -1,0 +1,9 @@
+.kit-ring {position:relative;display:grid;place-items:center;width:min(100%,var(--kit-ring-size,15rem));aspect-ratio:1;margin-inline:auto;}
+.kit-ring > svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;}
+.kit-ring-line {stroke:var(--ink);stroke-opacity:.16;vector-effect:non-scaling-stroke;}
+.kit-ring-dash {stroke:var(--ink);stroke-opacity:.26;stroke-dasharray:1 7;vector-effect:non-scaling-stroke;}
+.kit-ring-tick {stroke:var(--ink);stroke-opacity:.3;vector-effect:non-scaling-stroke;}
+.kit-ring-tick[data-major] {stroke:var(--accent);stroke-opacity:.95;stroke-width:1.6;}
+.kit-ring-arc {stroke-width:3;stroke-linecap:round;transition:stroke-dasharray .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1);}
+.kit-ring-center {position:relative;display:grid;justify-items:center;gap:.15rem;max-width:72%;text-align:center;}
+@media (prefers-reduced-motion:reduce) {.kit-ring-arc {transition:none;}}

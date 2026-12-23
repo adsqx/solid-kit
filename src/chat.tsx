@@ -1,0 +1,91 @@
+// A conversation, for people or a model. Nothing here knows a protocol: give it text, signals or store fields, from any source.
+import { Show, createMemo, createSignal, onCleanup, onMount, splitProps, type JSX } from "solid-js";
+import { KitButton } from "./button";
+import { Card, Fold, type CardProps } from "./card";
+import { InputGroup } from "./field";
+import { AlertIcon, CheckIcon, CloseIcon, CopyIcon, DownIcon, SendIcon } from "./icons";
+import { bag, cls, give, has, invoke, once, part, root, slot, type Part, type Slot } from "./presentation";
+import { Spinner } from "./values";
+import "./chat.css";
+
+/** The scrolling box of a conversation. While the reader is at the end it follows new words; when they scroll up it stays,
+ * and a button leads back. Old messages out of view are neither laid out nor painted. */
+export function ChatLog(props: Part<HTMLDivElement> & { label: string; endLabel?: string }) {
+  const [own, rest] = splitProps(props, ["label", "endLabel", "children", "ref", "onScroll"]), attrs = root("kit-chat", rest), [end, setEnd] = createSignal(true);
+  let box!: HTMLDivElement, list!: HTMLDivElement;
+  const down = () => { box.scrollTop = box.scrollHeight; };
+  onMount(() => {
+    const size = new ResizeObserver(() => { if (end()) down(); });
+    size.observe(list); size.observe(box);
+    onCleanup(() => size.disconnect());
+  });
+  return <div class="kit-chat-frame"><div tabIndex={0} role="log" aria-label={own.label} {...attrs} ref={element => { box = element; give(own.ref, element); }}
+    onScroll={event => { invoke(own.onScroll, event); setEnd(box.scrollHeight - box.scrollTop - box.clientHeight < 48); }}><div class="kit-chat-list" ref={list}>{own.children}</div></div>
+    <Show when={!end()}><KitButton look="icon" class="kit-chat-end" aria-label={own.endLabel ?? "To the newest message"} onClick={() => { setEnd(true); down(); }}><DownIcon/></KitButton></Show></div>;
+}
+
+export type BubbleProps = Omit<CardProps, "as" | "title" | "eyebrow" | "hint"> & {
+  /** me: on the right, tinted. them: on the left. plain: the whole width, for long answers. */ from?: "me" | "them" | "plain";
+  author?: Slot; time?: Slot; lead?: Slot; /** Words are still coming. */ busy?: boolean; rootProps?: Part<HTMLElement>;
+};
+/** One message: a Card with a side. Tools, pictures and a Trace go inside like in any card. */
+export function Bubble(props: BubbleProps) {
+  const [own, card] = splitProps(props, ["from", "author", "time", "lead", "busy", "rootProps", "class", "children"]), [, rest] = splitProps(bag(own, "rootProps"), []), attrs = root("kit-bubble", rest);
+  return <article {...attrs} data-from={own.from ?? "them"} aria-busy={own.busy || undefined}>
+    {slot(own, "lead", lead => <span class="kit-bubble-lead">{lead()}</span>)}
+    <div>{(own.author || own.time) && <div class="kit-bubble-by">{own.author}<Show when={own.time}><small>{own.time}</small></Show></div>}
+      <Card {...card} as="div" tone={card.tone ?? (own.from === "me" ? "accent" : own.from === "plain" ? "ghost" : "plain")} class={cls("kit-bubble-card", own.class)}>{own.children}</Card></div></article>;
+}
+
+export type StepState = "waiting" | "running" | "done" | "failed";
+const marks: Record<StepState, () => Slot> = { waiting: () => <span class="kit-dot" data-status="offline"/>, running: () => <Spinner/>, done: () => <CheckIcon/>, failed: () => <AlertIcon/> };
+const said: Record<StepState, string> = { waiting: "waiting", running: "running", done: "done", failed: "failed" };
+/** What a model did on the way: calls of functions, searches, thoughts. A fold with TraceSteps in it. */
+export function Trace(props: Omit<Parameters<typeof Fold>[0], "badge"> & { state?: StepState; note?: Slot }) {
+  const [own, rest] = splitProps(props, ["state", "note", "title", "class", "children"]);
+  return <Fold {...rest} class={cls("kit-trace", own.class)} title={<>{own.state && <Mark state={own.state}/>}{own.title}</>} badge={own.note === undefined ? undefined : <small>{own.note}</small>}><ol>{own.children}</ol></Fold>;
+}
+const Mark = (props: { state: StepState; labels?: Partial<Record<StepState, string>> }) => <span class="kit-trace-mark" data-state={props.state} role="img" aria-label={props.labels?.[props.state] ?? said[props.state]}>{marks[props.state]()}</span>;
+/** One step. With `input`, `output` or children it opens; without them it is a line. */
+export function TraceStep(props: Omit<Part<HTMLLIElement>, "title"> & { title: Slot; state?: StepState; /** How long it took, what it cost. */ note?: Slot; icon?: Slot; input?: Slot; output?: Slot; inputLabel?: Slot; outputLabel?: Slot; open?: boolean; labels?: Partial<Record<StepState, string>> }) {
+  const [own, rest] = splitProps(props, ["title", "state", "note", "icon", "input", "output", "inputLabel", "outputLabel", "open", "labels", "children"]), attrs = root("kit-step", rest);
+  const input = once(own, "input"), output = once(own, "output"), more = once(own, "children"), folds = createMemo(() => has(input()) || has(output()) || has(more()));
+  const head = () => <><Show when={own.icon} fallback={<Mark state={own.state ?? "done"} labels={own.labels}/>}>{icon => <span class="kit-trace-mark" data-state={own.state ?? "done"}>{icon()}</span>}</Show>{own.title}</>;
+  const code = (label: Slot, body: Slot) => typeof body === "string" ? <CodeBlock title={label}>{body}</CodeBlock> : body;
+  return <li {...attrs} aria-busy={own.state === "running" || undefined}>
+    <Show when={folds()} fallback={<div class="kit-step-line"><span class="kit-title">{head()}</span>{slot(own, "note", note => <small>{note()}</small>)}</div>}>
+      <Fold open={own.open} title={head()} badge={own.note === undefined ? undefined : <small>{own.note}</small>}>
+        <Show when={has(input())}>{code(own.inputLabel ?? "Input", input())}</Show><Show when={has(output())}>{code(own.outputLabel ?? "Output", output())}</Show>{more()}</Fold></Show></li>;
+}
+
+/** Code, JSON or terminal output with a button that copies it. Give coloured markup as children and the plain text as `text`. */
+export function CodeBlock(props: Omit<Part<HTMLElement>, "title"> & { title?: Slot; text?: string; copyLabel?: string; /** Line numbers. */ lines?: boolean; parts?: { code?: Part<HTMLElement> } }) {
+  const [own, rest] = splitProps(props, ["title", "text", "copyLabel", "lines", "children", "parts"]), attrs = root("kit-code-block", rest), body = part("", own, "code"), [copied, setCopied] = createSignal(false);
+  let code!: HTMLElement, timer = 0;
+  onCleanup(() => clearTimeout(timer));
+  const copy = async () => { await navigator.clipboard.writeText(own.text ?? code.textContent ?? ""); setCopied(true); clearTimeout(timer); timer = window.setTimeout(() => setCopied(false), 1600); };
+  return <figure {...attrs}><figcaption><span>{own.title}</span><KitButton look="icon" aria-label={own.copyLabel ?? "Copy"} onClick={copy}><Show when={copied()} fallback={<CopyIcon/>}><CheckIcon/></Show></KitButton></figcaption>
+    <pre tabindex="0" data-lines={own.lines || undefined}><code {...body} ref={code}><Show when={own.lines && typeof (own.text ?? own.children) === "string"} fallback={own.children ?? own.text}>{String(own.text ?? own.children).split("\n").map(line => <span>{line + "\n"}</span>)}</Show></code></pre></figure>;
+}
+
+/** A file that goes with a message, or waits to. */
+export function Attachment(props: Omit<Part<HTMLDivElement>, "children"> & { name: string; note?: Slot; icon?: Slot; src?: string; /** Percent sent so far. */ progress?: number; onRemove?: () => void; removeLabel?: string }) {
+  const [own, rest] = splitProps(props, ["name", "note", "icon", "src", "progress", "onRemove", "removeLabel", "style"]), attrs = root("kit-attachment", rest);
+  return <div {...attrs} style={own.progress === undefined ? own.style : { ...own.style as JSX.CSSProperties, "--at": own.progress + "%" }} data-busy={own.progress !== undefined && own.progress < 100 || undefined}>
+    {own.src ? <img src={own.src} alt="" loading="lazy"/> : own.icon}<span><strong>{own.name}</strong>{slot(own, "note", note => <small>{note()}</small>)}</span>
+    <Show when={own.onRemove}><KitButton look="icon" aria-label={own.removeLabel ?? "Remove " + own.name} onClick={() => own.onRemove?.()}><CloseIcon/></KitButton></Show></div>;
+}
+
+/** Where a message is written: it grows with the text, Enter sends, Shift+Enter breaks the line. While `busy` the button stops the answer. */
+export function ChatInput(props: Omit<JSX.TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onInput" | "children"> & {
+  value: string; onInput: (value: string) => void; onSend: (value: string) => void; onStop?: () => void; busy?: boolean; label: string; sendLabel?: string; stopLabel?: string;
+  /** Files and quotes above the text. */ above?: Slot; /** Buttons and a model picker under it. */ tools?: Slot; rootProps?: Part<HTMLDivElement>;
+}) {
+  const [own, rest] = splitProps(props, ["value", "onInput", "onSend", "onStop", "busy", "label", "sendLabel", "stopLabel", "above", "tools", "rootProps", "onKeyDown"]);
+  const send = () => { const text = own.value.trim(); if (text && !own.busy) own.onSend(text); }, [frame, frameRest] = splitProps(bag(own, "rootProps"), ["class"]);
+  return <InputGroup {...frameRest} class={cls("kit-chat-input", frame.class)}>{slot(own, "above", above => <div class="kit-chat-above">{above()}</div>)}
+    <textarea rows={1} data-grow="" aria-label={own.label} placeholder={own.label} {...rest} value={own.value} onInput={event => own.onInput(event.currentTarget.value)}
+      onKeyDown={event => { invoke(own.onKeyDown, event); if (event.key === "Enter" && !event.shiftKey && !event.isComposing && !event.defaultPrevented) { event.preventDefault(); send(); } }}/>
+    <div class="kit-chat-tools">{own.tools}<Show when={own.busy && own.onStop} fallback={<KitButton look="solid" class="kit-chat-send" aria-label={own.sendLabel ?? "Send"} disabled={own.busy || !own.value.trim()} onClick={send}><SendIcon/></KitButton>}>
+      <KitButton look="solid" class="kit-chat-send" aria-label={own.stopLabel ?? "Stop"} onClick={() => own.onStop?.()}><i/></KitButton></Show></div></InputGroup>;
+}
