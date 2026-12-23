@@ -133,7 +133,8 @@ export function ContextMenu(props: Omit<Part<HTMLDivElement>, "children"> & { la
   const show = (x: number, y: number) => { if (!at()) before = document.activeElement as HTMLElement | null; open({ x, y }); };
   // An iPhone has no such event for a long press, so a finger that rests is timed. Where the event comes, it comes first.
   const lift = () => clearTimeout(timer);
-  onCleanup(lift);
+  let guard: AbortController | undefined;
+  onCleanup(() => { lift(); guard?.abort(); });
   return <div {...attrs} onContextMenu={event => {
     lift();
     invoke(props.onContextMenu, event);
@@ -141,6 +142,7 @@ export function ContextMenu(props: Omit<Part<HTMLDivElement>, "children"> & { la
     event.preventDefault();
     show(event.clientX, event.clientY);
   }} onPointerDown={event => {
+    guard?.abort();
     invoke(props.onPointerDown, event);
     lift();
     if (event.pointerType !== "touch" || !event.isPrimary || event.defaultPrevented || event.target.closest("[role=menu]")) return;
@@ -148,10 +150,20 @@ export function ContextMenu(props: Omit<Part<HTMLDivElement>, "children"> & { la
     from = { x: event.clientX, y: event.clientY };
     timer = window.setTimeout(() => {
       show(from.x, from.y);
-      // Lifting the finger is not a press on what is under it.
-      const swallow = (click: Event) => { click.preventDefault(); click.stopPropagation(); };
-      area.addEventListener("click", swallow, true);
-      for (const end of ["pointerup", "pointercancel"]) area.addEventListener(end, () => setTimeout(() => area.removeEventListener("click", swallow, true), 50), { once: true });
+      // Consume the compatibility click once, even on a busy main thread.
+      // A new gesture, a keyboard action or disposal cancels the entire guard.
+      const controller = guard = new AbortController();
+      const options = { capture: true, signal: controller.signal };
+      const clear = () => controller.abort();
+      area.addEventListener("click", click => {
+        clear();
+        if (click.target instanceof Element && click.target.closest("[role=menu]")) return;
+        click.preventDefault();
+        click.stopPropagation();
+      }, options);
+      area.addEventListener("pointercancel", clear, options);
+      area.ownerDocument.addEventListener("keydown", clear, options);
+      area.ownerDocument.addEventListener("pointerdown", clear, options);
     }, LONG);
   }} onPointerMove={event => { invoke(props.onPointerMove, event); if (Math.hypot(event.clientX - from.x, event.clientY - from.y) > 10) lift(); }}
     onPointerUp={event => { invoke(props.onPointerUp, event); lift(); }} onPointerCancel={event => { invoke(props.onPointerCancel, event); lift(); }}>{props.children}

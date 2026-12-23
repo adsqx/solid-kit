@@ -1,0 +1,6 @@
+{
+  "extends":"./tsconfig.json",
+  "compilerOptions":{"outDir":"../../dist/angular-bench","declaration":false},
+  "angularCompilerOptions":{"compilationMode":"full"},
+  "files":["bench.ts"]
+}

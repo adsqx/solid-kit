@@ -35,7 +35,14 @@ try {
     const list = today.getByRole("combobox", { name: "Month" });
     await list.selectOption("03");
     assert.equal(await list.inputValue(), "03"); await today.locator('[data-day$="-03-31"]').waitFor();
-    await page.getByRole("button", { name: "Count 0" }).click(); await page.getByRole("button", { name: "Count 1" }).click();
+    const ranks = page.locator("#live-ranks tbody td");
+    const first = await ranks.first().elementHandle();
+    assert.deepEqual(await ranks.allTextContents(), ["1. Łódź", "2. Berlin"]);
+    await page.getByRole("button", { name: "Count 0" }).click();
+    assert.deepEqual(await ranks.allTextContents(), ["1. Berlin", "2. Warsaw", "3. Rome"]);
+    assert.ok(await ranks.nth(1).evaluate((now, old) => now === old, first));
+    await page.getByRole("button", { name: "Count 1" }).click();
+    assert.deepEqual(await ranks.allTextContents(), ["Empty"]);
     await page.getByRole("heading", { name: "Live 2" }).waitFor(); await page.getByText("Two", { exact: true }).waitFor();
     await page.getByRole("combobox", { name: "Live city" }).click(); await page.getByRole("option", { name: "Berlin" }).click();
     assert.equal(await page.getByRole("combobox", { name: "Live city" }).innerText(), "Berlin");

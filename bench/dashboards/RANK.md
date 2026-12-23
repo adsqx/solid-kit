@@ -2,7 +2,71 @@
 
 This is a deliberately different workload from the original **ID-ordered** benchmark. Do not combine its timings with the earlier results.
 
-Everything below **Version 0.2** was measured on version 0.1 of the kit and led to the table fix that 0.2 has.
+## RankedTable with projected sort keys
+
+**1,280 row moves, down from 1,968.** All 240 rows stay mounted. Each update changes 40 values and shifts 202 positions. An independent longest-common-subsequence check puts the lower bound at 40 moves per tick. The browser test requires that exact count across 32 ticks. Each test also checks every ID and value on every tick, element identity, Enter and Escape on the details dialog and focus in the search input.
+
+| Production build | Row moves | Native blur events | Focus missing after commit |
+|---|---:|---:|---:|
+| Kit · RankedTable | 1,280 | 0 | 0 |
+| Svelte | 1,296 | 16 | 0 |
+| Kit · 0.2 For strategy | 1,968 | 32 | 0 |
+| SolidUI | 1,968 | 32 | 0 |
+| React · shadcn | 3,232 | 16 | 0 |
+
+Counts are for one run with key 85 focused, identical on both profiles. The old focus check alone missed transient blur. `RankedTable` uses `moveBefore` for the focused row on supporting browsers. Other moves use `insertBefore`. On older browsers it attempts to restore focus without scrolling. Restoring focus cannot undo a native blur event. Use a single stable `tr` per key and a single `tr` for the optional fallback.
+
+### Cost of 32 updates
+
+[First 100 warm visits and 10 diagnostics](results/rank-projection.json) on Linux, AMD EPYC 9V74, Chromium 158.0.8127.0. Ten blocks per profile, rotating five builds and reversing the sequence in the second half. Phone uses Chromium device emulation on the same host. The server was shared and some visits had long stalls. All results, including the slowest, are retained. The `solid-for` build preserves the 0.2 placement and comparison logic in the current harness. Historical runs from other machines follow separately.
+
+| Build | Desktop task ms | Phone task ms | Desktop CPU ms | Phone CPU ms | Desktop / phone p95 frame ms |
+|---|---:|---:|---:|---:|---:|
+| Kit · RankedTable | 327.0 | 462.5 | 323.7 | 462.7 | 16.7 / 20.5 |
+| Kit · 0.2 For strategy | 537.6 | 637.9 | 524.0 | 632.8 | 20.5 / 33.4 |
+| Svelte | 404.6 | 542.7 | 398.5 | 530.2 | 16.8 / 25.0 |
+| SolidUI | 451.8 | 501.8 | 446.1 | 499.8 | 16.7 / 24.2 |
+| React · shadcn | 657.9 | 823.6 | 649.7 | 800.1 | 37.1 / 50.0 |
+
+Task is Chromium CDP `TaskDuration`. CPU is renderer `ThreadTime`. Both are deltas per replay, reported as medians. Frame columns show the median of per-replay p95s. The task median dropped 39% on desktop and 27% in emulation against the 0.2 strategy. Paired by block, Kit beat that reference 8/10 and 6/10 times, and Svelte 7/10 and 4/10 times. On the phone profile Kit ranged from 368 to 1,545 ms against 342 to 856 ms for Svelte. The median paired difference actually favored Svelte by 30.5 ms there. A universal ranking would overstate this evidence.
+
+### Repeat on the same host
+
+[Second 100 warm visits and 10 diagnostics](results/rank-repeat.json), with the same production benchmark, browser and rotation. No samples were dropped. The gap in row moves and native blur was identical. All implementations again preserved focus after every commit.
+
+| Build | Desktop task ms | Phone task ms | Desktop CPU ms | Phone CPU ms | Desktop / phone p95 frame ms |
+|---|---:|---:|---:|---:|---:|
+| Kit · RankedTable | 458.9 | 502.8 | 446.4 | 503.2 | 16.8 / 24.2 |
+| Kit · 0.2 For strategy | 698.0 | 594.0 | 667.3 | 586.9 | 33.4 / 28.8 |
+| Svelte | 530.0 | 484.5 | 518.7 | 471.7 | 28.8 / 28.7 |
+| SolidUI | 566.8 | 600.0 | 552.0 | 564.2 | 33.3 / 33.3 |
+| React · shadcn | 831.3 | 648.9 | 816.7 | 638.5 | 50.0 / 33.4 |
+
+Kit again beat the previous placement strategy in both profiles (7/10 paired wins each). Svelte had the lower median task time in phone emulation on this repeat. Its layout and style medians there were 117.1 and 26.9 ms versus 141.0 and 35.3 ms for Kit. Kit spent less time in script (67.3 versus 112.4 ms). Across both runs Kit won 13 of 20 desktop and 9 of 20 phone pairs against Svelte. At 60 Hz the repeat's 24.2 ms phone p95 is still over the 16.7 ms frame budget. Layout is the largest remaining measured stage.
+
+### What changes the cost
+
+1. Preserve the longest ordered subsequence of existing rows. Skip common prefixes and suffixes, fast-path a pure insert or delete, then place the remaining rows from right to left. Unit checks cover all 5,040 permutations of seven records and 750 generated mixed edits.
+2. Cache filter membership separately. Sample a tracked sort key once per record with `sortRows`. This stable sort leaves missing values last. The Solid, Angular and React Kit data tables use the same helper. The ranked dashboard also opts into `RankedTable`. While sorted by ID, 40 changed values cause 40 text mutations and no list recomputation.
+3. Skip the container-query scope on a flat ranked table, keeping responsive stacked tables unchanged. In the Solid comparison, row heights and table widths match on both profiles. Scripting fell from 112.4 to 58.1 ms on desktop and from 116.1 to 62.0 ms in phone emulation. Layout still dominates at 104.3 and 122.0 ms.
+
+[Earlier run before projecting keys](results/rank-lis.json) illustrates the limits of counting DOM moves alone. The already minimal placement path used 442.9 ms versus 411.7 ms for For on desktop and 518.2 versus 573.4 ms in emulation. These are separate runs with host variance. The final change combines multiple optimizations.
+
+### Reproduce the current experiment
+
+```sh
+npm ci
+npm --prefix bench/dashboards ci
+npx playwright install chromium
+npm run bench:rank
+npm run bench:browser
+```
+
+The last command starts the interactive dashboard. Choose an implementation and run it to check visible order, moves, focus, blur and frame intervals. Use the CLI for renderer timing, detailed checks and paired comparisons. Set `CHROMIUM_PATH` to use an installed Chromium. From this directory `node report-ranks.mjs results/rank-projection.json` prints medians, ranges and paired differences without launching the browser.
+
+## Historical measurements
+
+The next section records 0.2 on its original machine. The subsequent PR #5 experiments targeted 0.1 and motivated the 0.2 table fix.
 
 ## Version 0.2 of the kit
 
@@ -49,15 +113,15 @@ Moving a keyed DOM node can drop keyboard focus even though its element and reco
 
 The fix is shared by the demo dashboards, which list their rows with Solid’s `For`. Since 0.2 the kit’s own `Each` does the same for its lists; `For` does not. It restores the original connected control with `preventScroll` only if a sorted live update left focus on `body`. It never overrides focus on another control or restores a removed element. This does not suppress native blur events or manage off-screen focus in a virtualized grid. The instrumented numeric accessor counts from the ID-ordered replay are not a count of **all** reads or derived work.
 
-## Reproduce
+## Original replay commands
 
 ```sh
 cd bench/dashboards
 npm ci
 npm run build
 npx playwright install chromium
-CHROMIUM_PATH=/path/to/chromium BLOCKS=5 REQUIRE_FOCUS=1 FOCUS_IDS=85 node profile-ranks.mjs
-node report-ranks.mjs
+CHROMIUM_PATH=/path/to/chromium BLOCKS=5 REQUIRE_FOCUS=1 FOCUS_IDS=85 RESULT=results/rank-local.json node profile-ranks.mjs
+node report-ranks.mjs results/rank-local.json
 
 # Repeat the focus-loss diagnosis; no timed CPU samples.
 CHROMIUM_PATH=/path/to/chromium PROFILES=phone BLOCKS=0 FOCUS_POLICY=observe \

@@ -1,7 +1,7 @@
 {
   "name": "@adsq/solid-kit",
   "version": "0.2.0",
-  "description": "A light, fast and complete set of SolidJS blocks: cards, forms, menus, windows, tables, charts and chat, with slots and CSS variables",
+  "description": "Typed, composable UI components for Solid, React and Angular with shared CSS tokens and optional framework peers.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -24,7 +24,19 @@
       "default": "./vite.js"
     },
     "./coins/*": "./coins/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./react": {
+      "types": "./adapters/react/index.tsx",
+      "default": "./adapters/react/index.tsx"
+    },
+    "./angular": {
+      "types": "./dist/angular/adapters/angular/index.d.ts",
+      "import": "./dist/angular/adapters/angular/index.js"
+    },
+    "./angular.css": "./adapters/angular/styles.css",
+    "./button.css": "./src/button.css",
+    "./values.css": "./src/values.css",
+    "./styles/*.css": "./src/*.css"
   },
   "files": [
     "src",
@@ -33,22 +45,74 @@
     "coins",
     "README.md",
     "LICENSE",
-    "CUSTOMIZATION.md"
+    "CUSTOMIZATION.md",
+    "adapters/react/*.ts",
+    "adapters/react/*.tsx",
+    "adapters/react/README.md",
+    "adapters/angular/styles.css",
+    "adapters/angular/README.md",
+    "dist/angular"
   ],
   "scripts": {
     "demo": "vite demo",
     "typecheck": "tsc --noEmit",
     "test": "tsc --noEmit && node --experimental-strip-types --test test/*.test.mjs && vite build demo",
-    "test:browser": "node test/catalog.browser.mjs && node test/blocks.browser.mjs && node test/edges.browser.mjs && node test/interactive.browser.mjs && node test/server.browser.mjs"
+    "test:browser": "node test/catalog.browser.mjs && node test/blocks.browser.mjs && node test/edges.browser.mjs && node test/interactive.browser.mjs && node test/server.browser.mjs",
+    "build:angular": "ngc -p adapters/angular/tsconfig.json",
+    "prepare": "npm run build:angular",
+    "test:angular": "npm run build:angular && node --test adapters/angular/test.mjs",
+    "test:react": "tsc -p adapters/react && node --test adapters/react/*.test.mjs",
+    "bench:react": "node adapters/react/bench.mjs",
+    "bench:angular": "node adapters/angular/bench.mjs",
+    "bench:rank": "npm --prefix bench/dashboards run rank",
+    "bench:browser": "npm --prefix bench/dashboards run rank:browser",
+    "test:react:browser": "node adapters/react/browser.mjs",
+    "bench:react:browser": "node adapters/react/browser.mjs --bench"
   },
   "peerDependencies": {
-    "solid-js": "^1.9.0"
+    "@angular/common": "^20.3.0",
+    "@angular/core": "^20.3.0",
+    "react": "^19.0.0",
+    "solid-js": "^1.9.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@adsq/solid-signal-store": "git+https://github.com/adsqx/solid-signal-store.git#9df3bd5",
+    "@adsq/solid-signal-store": "git+https://github.com/adsqx/solid-signal-store.git#81e45e536228ab5a275d916ec695466c9431decf",
     "solid-js": "1.9.21",
     "typescript": "5.9.3",
     "vite": "7.3.8",
-    "vite-plugin-solid": "2.11.17"
+    "vite-plugin-solid": "2.11.17",
+    "@angular/common": "20.3.26",
+    "@angular/compiler": "20.3.26",
+    "@angular/compiler-cli": "20.3.26",
+    "@angular/core": "20.3.26",
+    "@angular/platform-browser": "20.3.26",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "jsdom": "28.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rxjs": "7.8.2",
+    "playwright": "1.66.0",
+    "@adsq/jsnq": "git+https://github.com/adsqx/jsnq.git#304ed864b2b745facb0048cce5aa944b21adeeea",
+    "@babel/core": "7.29.7"
+  },
+  "peerDependenciesMeta": {
+    "solid-js": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "@angular/core": {
+      "optional": true
+    },
+    "@angular/common": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   }
 }

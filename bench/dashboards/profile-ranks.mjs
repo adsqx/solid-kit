@@ -38,6 +38,22 @@ for (let i=0;i<count;i++) {
 const changedRanks = walks.slice(1).map((rows,i)=>rows.reduce((n,r,j)=>n+(r[0]!==walks[i][j][0]),0));
 assert.ok(changedRanks.every(n=>n>0));
 
+// An independent quadratic LCS oracle, outside the timer. Existing nodes that
+// stay put form a common subsequence of both key orders.
+const minimumMoves = walks.slice(1).map((next, i) => {
+  const lengths = new Int32Array(next.length + 1);
+  for (const [id] of walks[i]) {
+    let diagonal = 0;
+    for (let j = 1; j <= next.length; j++) {
+      const above = lengths[j];
+      lengths[j] = id === next[j - 1][0] ? diagonal + 1 : Math.max(above, lengths[j - 1]);
+      diagonal = above;
+    }
+  }
+  return next.length - lengths.at(-1);
+});
+const minimum = minimumMoves.reduce((a,b) => a+b, 0);
+
 const base = "http://127.0.0.1:"+app.address().port;
 function settings(profile) {
   return profile==="desktop" ? {viewport:{width:1440,height:900}} : devices["Pixel 7"];
@@ -126,6 +142,12 @@ async function diagnostic(profile,arm,id) {
     await clickAndFrame(pg);
     assert.deepEqual(await rows(pg),walks[1]);
     assert.equal(await pg.evaluate(()=>document.activeElement?.type),"search","live tick stole focus from another control");
+    if (arm === "solid") {
+      assert.equal(rankDomMoves, minimum, "rank replay moved more rows than necessary");
+      if (await pg.evaluate(() => typeof Element.prototype.moveBefore === "function")) {
+        assert.equal(nativeBlurEvents, 0, "atomic moves should preserve the active control");
+      }
+    }
     diagnostics.push({profile,arm,id,focusLossOnTicks,nativeBlurEvents,rankDomMoves});
     if(process.env.REQUIRE_FOCUS==="1") assert.deepEqual(focusLossOnTicks,[],"keyboard focus lost during value sort");
     console.log("diagnostic",profile,arm,id,"lost",focusLossOnTicks.length);
@@ -159,6 +181,7 @@ async function timed(profile,arm,block,id) {
     if(process.env.REQUIRE_FOCUS==="1") assert.equal(finalFocus,id);
     samples.push({
       profile,arm,block,id,surface,framesMs:replay,finalFocus,
+      threadMs: Number.isFinite(after.ThreadTime) ? (after.ThreadTime-before.ThreadTime)*1000 : null,
       taskMs:(after.TaskDuration-before.TaskDuration)*1000,
       scriptMs:(after.ScriptDuration-before.ScriptDuration)*1000,
       layoutMs:(after.LayoutDuration-before.LayoutDuration)*1000,
@@ -178,7 +201,7 @@ try {
     for(const arm of order) await timed(profile,arm,i+1,ids[0]);
   }
   await writeFile(process.env.RESULT || "results/rank-replay.json",JSON.stringify({
-    chromium:browser.version(), cpu:cpus()[0]?.model, ticks:count, changedRanks,
+    chromium:browser.version(), cpu:cpus()[0]?.model, ticks:count, changedRanks, minimumMoves,
     focusPolicy:process.env.FOCUS_POLICY || "default", diagnostics,samples
   }));
 } finally {

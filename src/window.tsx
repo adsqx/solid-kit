@@ -1,3 +1,4 @@
+import { sortRows } from "./sort";
 // Long lists. Only the rows in view are in the page, so ten thousand live records cost as much as thirty.
 import { Show, createEffect, createMemo, createSignal, mergeProps, onCleanup, onMount, splitProps, untrack, type Accessor, type JSX } from "solid-js";
 import { Checkbox } from "./choice";
@@ -58,7 +59,6 @@ export type DataTableProps<T> = Omit<TableProps, "head" | "children" | "stack"> 
   /** On a narrow width each record becomes a block (not with `height`). */ stack?: boolean | undefined;
   empty?: Slot; loading?: boolean | undefined;
 };
-const order = /*#__PURE__*/ new Intl.Collator(undefined, { numeric: true });
 /** Rows of data with sorting, choosing, pages or a window. Give it new records or records with signals inside: only the
  * cells whose value changed are written, and a row keeps its element, its focus and its place. */
 export function DataTable<T>(props: DataTableProps<T>) {
@@ -67,12 +67,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const columns = createMemo(() => own.hidden?.length ? own.columns.filter(column => !own.hidden!.includes(column.id)) : own.columns);
   const sorted = createMemo(() => {
     const by = sort(), value = by && own.columns.find(column => column.id === by.id)?.sort;
-    if (!value) return own.rows;
-    const way = by.down ? -1 : 1, blank = (item: unknown) => item === null || item === undefined || item !== item;
-    return own.rows.map((row, at) => ({ row, at, key: value(row) })).sort((a, b) => {
-      if (blank(a.key) || blank(b.key)) return Number(blank(a.key)) - Number(blank(b.key)) || a.at - b.at;
-      return way * (typeof a.key === "number" && typeof b.key === "number" ? a.key - b.key : order.compare(String(a.key), String(b.key))) || a.at - b.at;
-    }).map(item => item.row);
+    return value ? sortRows(own.rows, value, by.down) : own.rows;
   });
   const pages = () => own.pageSize ? Math.max(1, Math.ceil(own.rows.length / own.pageSize)) : 1, at = () => Math.min(page(), pages());
   const size = () => own.rowHeight ?? 44, view = createWindow(() => sorted().length, size);

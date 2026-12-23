@@ -10,6 +10,11 @@ export function App() {
   return <main>
     <For each={Object.entries(catalog)}>{([name, make]) => <section data-block={name}>{make(own, slot => <i data-slot={slot}>{slot}</i>)}</section>}</For>
     <Dressed live="mine"/>
+    <k.RankedTable id="live-ranks" label="Live ranks" head={<tr><th>Place</th></tr>}
+      of={count() === 1 ? [cities[1]!, { value: "pl", label: "Warsaw" }, { value: "it", label: "Rome" }] : count() === 2 ? [] : cities}
+      by={city => city.value} fallback={<tr><td>Empty</td></tr>}>
+      {(city, index) => <tr data-city={city().value}><td>{index() + 1}. {city().label}</td></tr>}
+    </k.RankedTable>
     <k.Card id="hostile" title="Hostile" parts={{ title: { title: `"></i><img src=x onerror="hurt()">` } }}/>
     <k.Calendar label="Today" value={undefined} jump onValueChange={() => undefined}/>
     <k.KitButton onClick={() => setCount(count() + 1)}>Count {count()}</k.KitButton>

@@ -1,10 +1,10 @@
 import { createSignal, createMemo, For } from "solid-js";
+import { RankedTable, sortRows } from "rank-table";
 import { render } from "solid-js/web";
 import {
   Card,
   KitButton,
   TextField,
-  Table,
   Each,
   Dialog,
 } from "@adsq/solid-kit";
@@ -20,7 +20,7 @@ function App() {
     [sort, s] = createSignal(false),
     [theme, t] = createSignal("studio"),
     [selected, select] = createSignal(null);
-  const { items, entry, summary, group, scale, update } = createLedger(query, mode, sort, selected);
+  const { items, entry, summary, group, scale, update } = createLedger(query, mode, sort, selected, sortRows);
   return (
     <main>
       <div class="eyebrow">LEDGER / WORKSPACE</div>
@@ -100,7 +100,7 @@ function App() {
           </KitButton>
           <output>{items().length} accounts</output>
         </div>
-        <Table
+        <RankedTable of={items()} by={row => row.id}
           label="Accounts"
           class="data-table"
           head={
@@ -111,24 +111,22 @@ function App() {
             </tr>
           }
         >
-          <For each={items()}>
-            {(r) => (
-              <tr data-id={r.id}>
-                <td>{r.name}</td>
-                <td>{(globalThis.__ledgerGraph && globalThis.__ledgerGraph.reads++, r.value)}</td>
-                <td>
-                  <KitButton
-                    class="action"
-                    aria-label={"Inspect " + r.name}
-                    onClick={() => select(r.id)}
-                  >
-                    Inspect
-                  </KitButton>
-                </td>
-              </tr>
-            )}
-          </For>
-        </Table>
+          {(row) => (
+            <tr data-id={row().id}>
+              <td>{row().name}</td>
+              <td>{(globalThis.__ledgerGraph && globalThis.__ledgerGraph.reads++, row().value)}</td>
+              <td>
+                <KitButton
+                  class="action"
+                  aria-label={"Inspect " + row().name}
+                  onClick={() => select(row().id)}
+                >
+                  Inspect
+                </KitButton>
+              </td>
+            </tr>
+          )}
+        </RankedTable>
       </section>
       <Dialog
         open={selected() !== null}

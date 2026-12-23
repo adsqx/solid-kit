@@ -1,4 +1,6 @@
 .kit-table {min-width:0;overflow-x:auto;scrollbar-width:thin;container:kit-table / inline-size;}
+/* Flat ranked tables have no responsive cell labels. Avoid a query scope per sort. */
+.kit-table[data-ranked] {container-type:normal;}
 /* A table wider than its card fades at the right edge until it is scrolled to the end. */
 @property --table-fade {syntax:"<length>";inherits:false;initial-value:0px;}
 @keyframes kit-table-fade {from {--table-fade:3rem;} 90% {--table-fade:3rem;} to {--table-fade:0px;}}

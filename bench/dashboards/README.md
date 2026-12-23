@@ -1,6 +1,6 @@
 # Dashboard parity lab
 
-Two views, two skins, five independent production builds. Use a 240-account synthetic ledger with region analytics and an operations queue of 180 active accounts. Search, input validation, sort, detail dialog and live updates run locally, without credentials or network data.
+Two views, two skins, six independent production builds including the ranking reference. Use a 240-account synthetic ledger with region analytics and an operations queue of 180 active accounts. Search, input validation, sort, detail dialog and live updates run locally, without credentials or network data.
 
 ## Reproduce
 
@@ -12,6 +12,8 @@ npx playwright install chromium
 npm test
 node report.mjs
 npm run test:graph
+npm run rank
+npm run rank:browser
 ```
 
 Open an independent Vite server with `npm run dev:solid`, `dev:solidui`, `dev:svelte` or `dev:react`. `CHROMIUM_PATH` can select an existing executable. `BLOCKS=1` runs a smoke test; default is ten rotated blocks (five permutations and their reverse). `ARMS=baseline,solid`, `PROFILES=phone` or `RESULT=/tmp/file.json` restrict/protect prior results. Tests serve only the local production files. Do not run other workloads alongside the timing. Original PR4 observations remain in `results/dashboard.json`; report that file explicitly.
@@ -19,7 +21,7 @@ Open an independent Vite server with `npm run dev:solid`, `dev:solidui`, `dev:sv
 ## Arms
 
 - **Solid baseline:** original immutable update model and legacy shared-map Each accessor, including its original per-row render syntax. Uses the same current component theme/markup as the tuned arm to isolate the row model; this is not a byte-for-byte reconstruction of the old CSS or the historical timing environment.
-- **Solid Kit tuned:** Solid 1.9.21, stable record identity, native store signals per value, batch of the same 40 patches and a native `For` over the ordered visible records. When sorting by ID, no value gets read in the list derivation. Selected details and regional totals still react when values change.
+- **Solid Kit tuned:** Solid 1.9.21, stable record identity, native store signals per value, batch of the same 40 patches and a `RankedTable` with projected keys. The `solid-for` reference keeps the 0.2 native `For` strategy and the previous comparator. When sorting by ID, no value gets read in the list derivation. Selected details and regional totals still react when values change.
 - **React + shadcn:** React 19.3.1, official shadcn New York recipe files unchanged ([upstream b37b8de](https://github.com/shadcn-ui/ui/tree/b37b8de86abf8da35698ac8a0249118959330ed6/apps/v4/registry/new-york-v4/ui)), native app state, memoized keyed rows and stable callbacks, Radix 1.9.1 + Tailwind 4. The registry sources are copied, not a fictional shadcn runtime.
 - **Svelte:** Svelte 5.63.0, idiomatic `$state` deep value patches, `$derived` membership and totals, keyed `each` and native dialog. It is a Svelte reference app, not shadcn-svelte or a CSS port of Kit.
 - **SolidUI:** Solid 1.9.21, identical `createLedger` to tuned Kit, official button/card/dialog/table/text-field Solid 1 recipes, unmodified except artifact line ending, from [the pinned official legacy registry](https://github.com/stefan-karger/solid-ui/tree/5294225363635afdd4663c1e376263997421e6d8/apps/docs/public/registry/ui). Uses the registry served for [`solidui-cli@0.7.2`](https://www.solid-ui.com/docs/migration), Kobalte 0.13.11 and Tailwind 3.4.17; this does not benchmark the current Solid 2 + UI SDK edition. Minified app utilities provide the import aliases and skin tokens, not replacements for the recipes.
