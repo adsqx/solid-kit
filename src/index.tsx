@@ -77,9 +77,16 @@ export function Popover(props: Look & {
     onFocusOut={event => { const next = event.relatedTarget as Node | null; if (next && !root.contains(next)) close(false); }}>
     {props.trigger}
     <Show when={open()}>
-      <div class={"kit-popover-panel kit-card " + (props.class ?? "")} style={props.style} data-tone="glass" role="dialog" aria-label={props.label}>{props.children}</div>
+      <PopoverPanel class={props.class} style={props.style} label={props.label}>{props.children}</PopoverPanel>
     </Show>
   </div>;
+}
+
+/** Opened low on the screen, the panel brings itself into view. */
+function PopoverPanel(props: Look & { label: string; children: Slot }) {
+  let panel!: HTMLDivElement;
+  onMount(() => panel.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }));
+  return <div ref={panel} class={"kit-popover-panel kit-card " + (props.class ?? "")} style={props.style} data-tone="glass" role="dialog" aria-label={props.label}>{props.children}</div>;
 }
 
 /** A window over the page, on the native dialog: what is behind it cannot be used, Escape closes it and the focus goes

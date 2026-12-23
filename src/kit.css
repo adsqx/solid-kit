@@ -39,7 +39,7 @@
 .kit-fold-body {margin-top:.9rem;}
 
 .kit-popover {position:relative;display:inline-flex;}
-.kit-popover-panel {position:absolute;z-index:60;top:calc(100% + .7rem);width:min(24rem,calc(100vw - 2rem));max-height:min(34rem,calc(100dvh - 7rem));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;transform-origin:top right;animation:kit-pop .16s ease-out;}
+.kit-popover-panel {position:absolute;z-index:60;scroll-margin:.75rem;top:calc(100% + .7rem);width:min(24rem,calc(100vw - 2rem));max-height:min(34rem,calc(100dvh - 7rem));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;transform-origin:top right;animation:kit-pop .16s ease-out;}
 .kit-count {position:absolute;top:-.1rem;right:-.1rem;display:grid;place-items:center;min-width:1rem;height:1rem;padding:0 .25rem;border-radius:999px;background:var(--accent);color:var(--sheet);font-size:.62rem;font-weight:700;font-variant-numeric:tabular-nums;}
 .kit-popover[data-align=end] > .kit-popover-panel {right:0;}
 .kit-popover[data-align=start] > .kit-popover-panel {left:0;transform-origin:top left;}
