@@ -1,7 +1,9 @@
 # Component catalogs
 
 Solid Kit, Angular Kit and React Kit share one documentation shell, one ordered
-inventory and one preview data contract. Every entry has a stable URL
+inventory and one preview data contract. The overview is at `/` and the
+complete catalog is at `/components/`. Terminal and Light preferences persist
+from the overview into the catalog. Every entry has a stable URL
 (`/components/<name>/`), its live native implementation, runnable source,
 component-specific instructions, and a public API reference.
 

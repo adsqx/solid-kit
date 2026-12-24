@@ -28,3 +28,20 @@ main#main{min-width:0;padding:clamp(26px,3.8vw,60px) clamp(20px,4.4vw,86px) 48px
 .specimen[data-name=ChatInput] .kit-chat-input,.specimen[data-name=DotStrip] .kit-dots{width:100%}
 .specimen[data-name$=Icon] [data-demo-icon]{display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .specimen[data-name=Bubble] > .kit-bubble,.specimen[data-name=ChatLog] > .kit-chat-frame{width:100%}
+.top .word:hover,.top .word[aria-current=page]{color:var(--ink-doc)}
+.kit-home .top{gap:clamp(8px,1.3vw,20px)}
+.kit-home .landing-nav{display:flex;align-items:center;gap:4px}
+.kit-home .landing-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:7px;color:var(--second);font-size:13px;font-weight:600;white-space:nowrap}
+.kit-home .landing-nav a:hover{color:var(--ink-doc);background:var(--soft)}
+.kit-home .landing-theme{display:flex;flex:none;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px}
+.kit-home .landing-theme .tool-btn{width:auto;min-height:36px;border:0;border-radius:5px;padding:5px 8px;white-space:nowrap}
+.kit-home .landing-theme [aria-pressed=true]{color:var(--ink-doc);background:var(--surface);box-shadow:0 1px 5px #0002}
+@media(max-width:670px){
+ .kit-home .top{height:auto;min-height:82px;display:grid;grid-template-columns:1fr auto;grid-template-areas:"logo modes" "nav frameworks";gap:0 8px;padding:5px 12px}
+ .kit-home .logo-link{grid-area:logo;min-height:38px;justify-self:start}
+ .kit-home .landing-theme{grid-area:modes;justify-self:end}
+ .kit-home .landing-nav{grid-area:nav;gap:5px}
+ .kit-home .landing-nav a{min-height:40px;padding:0 3px;font-size:12px}
+ .kit-home .top .frameworks{grid-area:frameworks;margin-left:0;justify-self:end}
+ .kit-home .frameworks a{min-height:30px;display:flex;align-items:center;padding:4px 6px}
+}

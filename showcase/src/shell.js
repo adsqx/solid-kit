@@ -1,9 +1,11 @@
 const doc=document.documentElement;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
-const themeBtn=$('[data-theme-toggle]');
-function setTheme(theme){doc.dataset.theme=theme;themeBtn?.setAttribute('aria-label','Use '+(theme==='dark'?'light':'dark')+' theme');themeBtn?.setAttribute('aria-pressed',String(theme==='dark'));try{localStorage.setItem('kit-docs-theme',theme)}catch{}}
+const themeBtn=$('[data-theme-toggle]'), themeChoices=$$('[data-use-theme]');
+function setTheme(theme){doc.dataset.theme=theme;themeBtn?.setAttribute('aria-label','Use '+(theme==='dark'?'light':'dark')+' theme');themeBtn?.setAttribute('aria-pressed',String(theme==='dark'));for (const choice of themeChoices)choice.setAttribute('aria-pressed',String(theme===choice.dataset.useTheme));try{localStorage.setItem('kit-docs-theme',theme)}catch{}}
 setTheme(doc.dataset.theme||'dark');themeBtn?.addEventListener('click',()=>setTheme(doc.dataset.theme==='dark'?'light':'dark'));
+for(const choice of themeChoices)choice.addEventListener('click',()=>setTheme(choice.dataset.useTheme));
 const rail=$('#component-menu'), menu=$('[data-menu-toggle]'),overlay=$('[data-dismiss-menu]'), search=$('[data-search]'),empty=$('[data-empty-search]');
+if(rail&&menu&&overlay&&search&&empty){
 function setMenu(open){rail.dataset.open=String(open);overlay.dataset.open=String(open);menu.setAttribute('aria-expanded',String(open));if(open){requestAnimationFrame(()=>search.focus())}else if(innerWidth<=800&&rail.contains(document.activeElement)){menu.focus()}}
 menu.addEventListener('click',()=>setMenu(rail.dataset.open!=='true'));overlay.addEventListener('click',()=>setMenu(false));
 matchMedia('(min-width:801px)').addEventListener('change',ev=>{if(ev.matches)setMenu(false)});
@@ -13,15 +15,33 @@ function filter(){const q=norm(search.value);let n=0;for(const link of entries){
 search.addEventListener('input',filter);
 search.addEventListener('keydown',e=>{if(e.key==='Enter'){const dest=entries.find(x=>!x.hidden);if(dest){e.preventDefault();dest.click()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(rail.dataset.open==='true'){e.preventDefault();setMenu(false);return}if(document.activeElement===search){if(search.value){search.value='';filter()}else{search.blur()}return}}if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();if(innerWidth<=800)setMenu(true);else search.focus()}});
+}
 for(const btn of $$('[data-copy]'))btn.addEventListener('click',async()=>{const code=$(btn.dataset.copy);if(!code)return;let worked=false;try{await navigator.clipboard.writeText(code.textContent);worked=true}catch{const r=document.createRange(),s=getSelection();r.selectNodeContents(code);s.removeAllRanges();s.addRange(r);try{worked=document.execCommand('copy')}catch{}}
 btn.textContent=worked?'Copied':'Select & copy';setTimeout(()=>{btn.textContent='Copy'},1600)});
 const stage=$('[data-preview]');
-if(stage){
+const details=$('[data-landing-demo]');
+let mounted=false;
+async function mountExample() {
+  if(!stage||mounted)return;
+  mounted=true;
   try{
+    if (details && doc.dataset.previewCss) {
+      const link=document.createElement('link');
+      link.rel='stylesheet';
+      link.href=doc.dataset.previewCss;
+      document.head.append(link);
+    }
     const mod=await import(doc.dataset.previews), name=stage.dataset.name;
     const snippet=mod.usage(name);if(!snippet)throw Error('Missing native example');
-    $('[data-usage-code]').textContent=snippet;
+    const usage=$('[data-usage-code]');if(usage)usage.textContent=snippet;
     const dispose=await mod.mountPreview(stage,name);if(typeof dispose==='function'){window.addEventListener('pagehide',e=>{if(!e.persisted)dispose()},{once:true})}
+    stage.querySelector(':scope > .noscript')?.remove();
     stage.dataset.ready='true';stage.removeAttribute('aria-busy');
   }catch{stage.dataset.ready='false';stage.removeAttribute('aria-busy');const m=document.createElement('p');m.className='noscript';m.textContent='This example could not start. Reload the page to try again.';stage.replaceChildren(m);}
 }
+
+if(details){
+  const openDemo=()=>{if(details.open)void mountExample()};
+  details.addEventListener('toggle',openDemo);
+  openDemo();
+}else await mountExample();
