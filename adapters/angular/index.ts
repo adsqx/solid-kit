@@ -10,3 +10,4 @@ export * from "./chat.js";
 export * from "./calendar.js";
 export * from "./menu.js";
 export * from "./toast.js";
+export * from "./ranked.js";

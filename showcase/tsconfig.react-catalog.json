@@ -1,0 +1,5 @@
+{
+  "extends":"./upstream/adapters/react/tsconfig.json",
+  "compilerOptions":{"types":[],"typeRoots":["./upstream/node_modules/@types"]},
+  "include":["./src/react-previews.tsx","./upstream/src/css.d.ts"]
+}

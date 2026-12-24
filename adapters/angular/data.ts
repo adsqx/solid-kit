@@ -4,7 +4,7 @@ import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component, ContentChild, DestroyRef, Directive, ElementRef,
   EventEmitter, Input, NgZone, Output, TemplateRef, ViewChild, afterNextRender, booleanAttribute, inject, type SimpleChanges
 } from "@angular/core";
-import { ChevronIcon, Icon } from "./icons.js";
+import { BackIcon, ChevronIcon, Icon, NextIcon } from "./icons.js";
 import { Empty, KitButton, Wait, type Text } from "./primitives.js";
 import { hostElement } from "./shared.js";
 
@@ -51,16 +51,18 @@ export class Table {
   }
 }
 
-@Component({selector:"kit-pagination,nav[kitPagination]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton],
+@Component({selector:"kit-pagination,nav[kitPagination]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,Icon],
   host:{class:"kit-pages",role:"navigation","[attr.aria-label]":"label"},
-  template:`<button kitButton look="quiet" [attr.aria-label]="backLabel" [attr.aria-disabled]="page <= 1 || null" (click)="go(page-1)">‹</button>
+  template:`<button kitButton look="quiet" [attr.aria-label]="backLabel" [attr.aria-disabled]="page <= 1 || null" (click)="go(page-1)"><svg [kitIcon]="backGlyph"/></button>
     @for (n of numbers; track n) {
       @if (n < 1) {<span aria-hidden="true">…</span>}
       @else if (href) {<a class="kit-button" data-look="quiet" [attr.aria-current]="n===page ? 'page' : null" [href]="href(n)" (click)="go(n)">{{n}}</a>}
       @else {<button kitButton look="quiet" [attr.aria-current]="n===page ? 'page' : null" (click)="go(n)">{{n}}</button>}
     }
-    <button kitButton look="quiet" [attr.aria-label]="nextLabel" [attr.aria-disabled]="page >= pages || null" (click)="go(page+1)">›</button>`})
+    <button kitButton look="quiet" [attr.aria-label]="nextLabel" [attr.aria-disabled]="page >= pages || null" (click)="go(page+1)"><svg [kitIcon]="nextGlyph"/></button>`})
 export class Pagination {
+  readonly backGlyph=BackIcon;
+  readonly nextGlyph=NextIcon;
   @Input() page = 1;
   @Input({required:true}) pages = 1;
   @Input() label = "Pages";

@@ -23,7 +23,7 @@ const menu=`@if (context) {
       (contextmenu)="contextOpen($event)" (keydown.shift.f10)="open()"><ng-content select="[kitTarget]"/></span>
   } @else {
     <button #button type="button" class="kit-menu-trigger" [class.kit-choice-item]="sub" [class.kit-button]="!sub"
-      data-look="quiet" [attr.role]="sub || bar ? 'menuitem' : null" [attr.tabindex]="sub ? -1 : null" [attr.popovertarget]="id"
+      [attr.data-look]="bar ? 'quiet' : 'soft'" [attr.role]="sub || bar ? 'menuitem' : null" [attr.tabindex]="sub ? -1 : null" [attr.popovertarget]="id"
       aria-haspopup="menu" [attr.aria-expanded]="shown" [attr.aria-controls]="id" (keydown)="triggerKey($event)">{{label}}<ng-content select="[kitTrigger]"/></button>
   }
   <div #panel [id]="id" [kitPopup]="anchor" [side]="sub ? 'right' : 'bottom'" (visibleChange)="sync($event)"
