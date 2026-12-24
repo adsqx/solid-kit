@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readdir, rename, rm, symlink } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,17 @@ try {
   run('build-react-previews.mjs');
   run('build-angular-previews.mjs');
   run('build-catalog.mjs');
+  for (const fw of ['solid','angular','react']) {
+    execFileSync(process.execPath,[join(here,'package-'+fw+'.mjs'),join(stage,'dist-catalog',fw+'-kit','downloads')],{cwd:root,stdio:'inherit'});
+  }
+  run('verify-package-imports.mjs');
   if(process.argv.includes('--test')) {
+    const version=JSON.parse(await readFile(join(root,'package.json'),'utf8')).version;
+    for (const fw of ['solid','angular','react']) {
+      const archive=join(stage,'dist-catalog',fw+'-kit','downloads','adsq-'+fw+'-kit-'+version+'.tgz');
+      const args=fw==='angular'?[join(stage,'src','angular-usage.json')]:fw==='react'?[join(stage,'react-usage.json')]:[];
+      execFileSync(process.execPath,[join(here,'test-'+fw+'-package.mjs'),archive,...args],{cwd:root,stdio:'inherit'});
+    }
     run('docs-layout.browser.mjs');
     run('parity-smoke.mjs');
     run('react-preview-smoke.mjs');

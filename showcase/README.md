@@ -18,6 +18,11 @@ framework; pages do not embed another framework's demo. The index needs no
 framework runtime. Cloudflare deployment and credentials are not part of this
 checkout.
 
+Each deploy root includes an installable, versioned tarball under `downloads/`.
+These are preview builds, not npm registry releases. Examples import the
+package root: `@adsq/solid-kit`, `@adsq/angular-kit`, or `@adsq/react-kit`.
+The original Git package's adapter subpaths remain available for existing users.
+
 To run the Playwright smoke tests, set `CHROMIUM_PATH` to an installed Chromium
 binary and run `node showcase/run.mjs --test`. The suite covers deep links,
 preview loading, theme and representative keyboard interactions on desktop and

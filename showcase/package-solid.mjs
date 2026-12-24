@@ -1,0 +1,27 @@
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+if (!process.argv[2]) throw Error('Pass the package output directory');
+const out = resolve(process.argv[2]);
+const stage = await mkdtemp(resolve(tmpdir(), 'adsq-solid-kit-'));
+try {
+  const {name,version,type,license,repository,sideEffects,exports:entries,peerDependencies} =
+    JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
+  const exports = Object.fromEntries(Object.entries(entries).filter(([key]) =>
+    !['./react','./angular','./angular.css'].includes(key)));
+  await writeFile(resolve(stage,'package.json'),JSON.stringify({
+    name,version,type,license,repository,sideEffects,exports,
+    description:'Typed, composable UI components for SolidJS.',
+    peerDependencies:{'solid-js':peerDependencies['solid-js']}
+  },null,2)+'\n');
+  for(const name of ['src','coins','LICENSE','vite.js','vite.d.ts','CUSTOMIZATION.md']){
+    await cp(resolve(root,name),resolve(stage,name),{recursive:true});
+  }
+  await writeFile(resolve(stage,'README.md'),'# Solid Kit\n\nSee https://solidkit.adsq.work/installation/ for installation and usage.\n');
+  await mkdir(out,{recursive:true});
+  execFileSync('npm',['pack','--ignore-scripts','--pack-destination',out],{cwd:stage,stdio:'inherit'});
+} finally { await rm(stage,{recursive:true,force:true}); }

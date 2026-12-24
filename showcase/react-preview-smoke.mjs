@@ -37,7 +37,7 @@ try {
         window.stopReactPreview?.();
         window.stopReactPreview = window.previews.mountPreview(document.querySelector("main"), name);
         const code = window.previews.usage(name);
-        if (!code.includes("export function Example") || !code.includes("@adsq/solid-kit/react")) throw Error("Invalid snippet " + name);
+        if (!code.includes("export function Example") || !code.includes("@adsq/react-kit")) throw Error("Invalid snippet " + name);
         if (!document.querySelector("main").firstElementChild) throw Error("Nothing rendered " + name);
       }, name);
     }

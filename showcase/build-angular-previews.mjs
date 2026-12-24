@@ -48,7 +48,7 @@ export class ${className} {
   runtime.push(component(false));
   snippets[name] = [
     'import { ChangeDetectionStrategy, Component } from "@angular/core";',
-    'import { '+Array.from(new Set([...imports,...iconFields])).join(', ')+' } from "@adsq/solid-kit/angular";',
+    'import { '+Array.from(new Set([...imports,...iconFields])).join(', ')+' } from "@adsq/angular-kit";',
     '',
     component(true)
   ].join('\n');

@@ -39,7 +39,7 @@ try {
       },name);
       assert.equal(result.stamp,'angular',name);
       assert.ok(result.html>65,name+' did not render');
-      assert.ok(result.src.includes('@adsq/solid-kit/angular'),name+' missing usage');
+      assert.ok(result.src.includes('@adsq/angular-kit'),name+' missing usage');
       assert.deepEqual(errors,[],label+' '+name);
     };
     for(const name of names) { await mount(name); count++; }

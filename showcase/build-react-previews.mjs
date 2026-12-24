@@ -14,7 +14,7 @@ const path = resolve(here, "src/react-previews.tsx");
 const input = ts.createSourceFile(path, await readFile(path, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const declarations = input.statements.filter(ts.isVariableStatement).flatMap(node => [...node.declarationList.declarations]);
 const named = name => declarations.find(node => node.name.getText(input) === name)?.initializer;
-const base = 'import "@adsq/solid-kit/tokens.css";\nimport * as k from "@adsq/solid-kit/react";';
+const base = 'import "@adsq/react-kit/styles.css";\nimport * as k from "@adsq/react-kit";';
 const snippets = Object.fromEntries(named("demos").properties.map(node => {
   const name = node.name.getText(input);
   const expr = node.initializer;
@@ -41,7 +41,7 @@ if (process.argv.includes("--check-snippets")) {
     noPropertyAccessFromIndexSignature: true, noUnusedLocals: true, skipLibCheck: true,
     noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX,
-    baseUrl: root, paths: { "@adsq/solid-kit/react": ["adapters/react/index.tsx"] },
+    baseUrl: root, paths: { "@adsq/react-kit": ["adapters/react/index.tsx"] },
     types: [], lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
   };
   const host = ts.createCompilerHost(options);
