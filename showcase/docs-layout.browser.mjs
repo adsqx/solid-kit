@@ -9,7 +9,7 @@ assert.equal(await base.locator('a[data-component]').count(),0,'catalog grid mus
 assert.equal(await p.locator('#component-menu').count(),0);
 assert.deepEqual(native,[],'landing must not request the native previews until asked');
 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'home overflow '+f+width);
-const terminal=p.getByRole('button',{name:'Terminal',exact:true}),light=p.getByRole('button',{name:'Light',exact:true});
+const terminal=p.getByRole('button',{name:'Dark',exact:true}),light=p.getByRole('button',{name:'Light',exact:true});
 assert.equal(await terminal.getAttribute('aria-pressed'),'true');
 assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');
 await light.click();
@@ -23,6 +23,23 @@ await terminal.click();
 assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');
 if(process.env.KIT_CATALOG_SCREENSHOTS&&f==='solid')await p.screenshot({path:resolve(process.env.KIT_CATALOG_SCREENSHOTS,'home-terminal-'+width+'.png')});
 assert.deepEqual(native,[]);
+const skin=p.getByRole('combobox',{name:'Component style'});
+assert.equal(await skin.inputValue(),'default');assert.equal(await p.locator('html').getAttribute('data-skin'),null);
+const palettes=[];
+for(const look of ['neutral','soft','terminal','vintage-cinema']){
+ await skin.selectOption(look);await light.click();
+ assert.equal(await p.locator('html').getAttribute('data-skin'),look);
+ assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(n=>n.getBoundingClientRect().right>innerWidth+1).map(n=>n.tagName+'.'+n.className)),[],'light skin overflow '+look+f+width);
+ const lightPaper=await p.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
+ await terminal.click();const darkPaper=await p.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
+ assert.notEqual(darkPaper,lightPaper,look+' respects appearance');palettes.push(darkPaper);
+}
+assert.equal(new Set(palettes).size,4,'each opt-in skin has a different palette');
+await p.reload();assert.equal(await skin.inputValue(),'vintage-cinema');
+assert.ok(await p.locator('h1').evaluate(el=>getComputedStyle(el).fontFamily.toLowerCase().includes('georgia')));
+assert.deepEqual(native,[],'selecting/restoring a skin should not load the native runtime');
+if(process.env.KIT_CATALOG_SCREENSHOTS&&f==='solid')await p.screenshot({path:resolve(process.env.KIT_CATALOG_SCREENSHOTS,'home-vintage-'+width+'.png')});
+assert.ok((await p.locator('.frameworks a').first().getAttribute('href')).includes('skin=vintage-cinema'));
 if(width!==320){
  const quick=p.locator('[data-landing-demo]');
  await quick.locator('summary').click();
@@ -32,6 +49,18 @@ if(width!==320){
  await quick.locator('summary').click();await quick.locator('summary').click();
  assert.equal(native.filter(u=>u.includes('previews.js')).length,1);
 }
+await p.goto(origin+'/components/kit-button/');
+await p.locator('[data-preview][data-ready=true]').waitFor();
+const sample=p.locator('[data-preview] .kit-button').first();
+assert.equal(await skin.inputValue(),'vintage-cinema');
+assert.equal(await sample.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'2px');
+const nodes=await sample.elementHandle();
+await skin.selectOption('soft');
+assert.equal(await sample.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'22.4px');
+assert.equal(await nodes.evaluate(el=>el.isConnected),true,'changing skin must not remount the native button');
+await p.goto(origin+'/?skin=terminal&theme=light');assert.equal(await skin.inputValue(),'terminal');
+await skin.selectOption('default');await terminal.click();await p.reload();
+assert.equal(await skin.inputValue(),'default');assert.equal(await p.locator('html').getAttribute('data-skin'),null);
 await p.getByRole('navigation',{name:'Site',exact:true}).getByRole('link',{name:'Components',exact:true}).click();
 await p.waitForURL('**/components/');
 assert.equal(await base.locator('a[data-component]').count(),116);
@@ -42,7 +71,7 @@ for(const [other,info] of Object.entries(frameworks))if(other!==f){
  assert.equal(await p.getByRole('navigation',{name:'Framework'}).getByRole('link',{name:info.title,exact:true}).getAttribute('href'),'https://'+info.host+'/components/');
 }
 if(width<801)await p.getByRole('button',{name:'Browse components'}).click();const input=p.getByRole('searchbox',{name:'Search components'});await input.fill('rankedtable');assert.equal(await p.locator('#component-menu [data-component]:visible').count(),1);await input.press('Enter');await p.waitForURL('**/components/ranked-table/');await p.locator('[data-preview][data-ready=true]').waitFor();await p.reload();assert.equal(await base.locator('h1').innerText(),'Ranked Table');assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'rank overflow '+f+width);
-await p.goto(origin+'/components/card/');await p.locator('[data-preview][data-ready=true]').waitFor();assert.ok((await p.locator('[data-preview]').innerText()).includes('Design review'));assert.ok((await p.locator('[data-usage-code]').innerText()).includes('Card'));if(process.env.KIT_CATALOG_SCREENSHOTS&&f==='solid'){await p.screenshot({path:resolve(process.env.KIT_CATALOG_SCREENSHOTS,'doc-'+width+'.png')})}await p.locator('[data-theme-toggle]').click();await p.reload();assert.equal(await p.locator('html').getAttribute('data-theme'),'light');assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'doc overflow '+f+width);await p.goto(origin+'/components/kbd/');await p.locator('[data-preview][data-ready=true]').waitFor();assert.match(await p.locator('[data-preview] kbd').innerText(),/⌘ K/);assert.ok((await p.locator('[data-usage-code]').innerText()).includes('"'+frameworks[f].entry+'"'));assert.deepEqual(err,[]);await p.close();console.log(f,width,'landing, Terminal/Light, Components index, 116 links and native deep links pass')}
+await p.goto(origin+'/components/card/');await p.locator('[data-preview][data-ready=true]').waitFor();assert.ok((await p.locator('[data-preview]').innerText()).includes('Design review'));assert.ok((await p.locator('[data-usage-code]').innerText()).includes('Card'));if(process.env.KIT_CATALOG_SCREENSHOTS&&f==='solid'){await p.screenshot({path:resolve(process.env.KIT_CATALOG_SCREENSHOTS,'doc-'+width+'.png')})}await p.locator('[data-theme-toggle]').click();await p.reload();assert.equal(await p.locator('html').getAttribute('data-theme'),'light');assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'doc overflow '+f+width);await p.goto(origin+'/components/kbd/');await p.locator('[data-preview][data-ready=true]').waitFor();assert.match(await p.locator('[data-preview] kbd').innerText(),/⌘ K/);assert.ok((await p.locator('[data-usage-code]').innerText()).includes('"'+frameworks[f].entry+'"'));assert.deepEqual(err,[]);await p.close();console.log(f,width,'landing, Dark/Light, Components index, 116 links and native deep links pass')}
 const raw=(await readFile(resolve(dir,'components/kit-button/index.html'),'utf8'));assert.match(raw,/<meta name="description"/);assert.match(raw,/>API reference</);assert.match(raw,/Save changes/,'needs usable static code in initial HTML for '+f);for(const c of components){const txt=await readFile(resolve(dir,'components',c.slug,'index.html'),'utf8');assert.ok(txt.includes('data-usage-code')&&!txt.includes('// Enable JavaScript to load the native example.'),f+' '+c.slug+' missing static sample');assert.ok(txt.includes('<link rel="canonical"'),'canonical')}console.log(f,'static descriptions, real snippets, canonical URLs: 116/116')
 }finally{await new Promise(r=>srv.close(r))}}
 }finally{await b.close()}

@@ -43,3 +43,7 @@ KIT_CATALOG_SCREENSHOTS=/tmp/kit-visual node showcase/run.mjs --visual
 python3 showcase/visual-diff.py /tmp/kit-visual
 ```
 Set `KIT_WIDTHS=1280,390` or `KIT_THEME=light` to change the profiles.
+
+### Showcase skins
+
+The Style selector uses the original Solid demo’s Default, Neutral, Soft and Terminal presets plus Vintage Cinema. Appearance (Dark or Light) remains a separate preference. The theme and style apply to the same native examples; choosing a skin does not mount a different component, load another framework, or change the installable packages. The current graphite/lavender style remains Default. Selection persists per host, and framework navigation carries an active skin to the equivalent route. The installation guide includes the reusable Vintage Cinema CSS as a separate download.

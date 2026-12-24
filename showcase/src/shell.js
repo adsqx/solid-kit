@@ -1,7 +1,29 @@
 const doc=document.documentElement;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const themeBtn=$('[data-theme-toggle]'), themeChoices=$$('[data-use-theme]');
-function setTheme(theme){doc.dataset.theme=theme;themeBtn?.setAttribute('aria-label','Use '+(theme==='dark'?'light':'dark')+' theme');themeBtn?.setAttribute('aria-pressed',String(theme==='dark'));for (const choice of themeChoices)choice.setAttribute('aria-pressed',String(theme===choice.dataset.useTheme));try{localStorage.setItem('kit-docs-theme',theme)}catch{}}
+function setTheme(theme){doc.dataset.theme=theme;themeBtn?.setAttribute('aria-label','Use '+(theme==='dark'?'light':'dark')+' theme');themeBtn?.setAttribute('aria-pressed',String(theme==='dark'));for (const choice of themeChoices)choice.setAttribute('aria-pressed',String(theme===choice.dataset.useTheme));try{localStorage.setItem('kit-docs-theme',theme)}catch{} syncSkinLinks()}
+const skinControls=$$('[data-kit-skin]'), frameworkLinks=$$('.frameworks a').map(a=>[a,a.getAttribute('href')]);
+function syncSkinLinks(){
+ const skin=doc.dataset.skin;
+ for(const [a,href] of frameworkLinks){
+   if(!skin){a.setAttribute('href',href);continue}
+   const u=new URL(href,location.href);u.searchParams.set('skin',skin);u.searchParams.set('theme',doc.dataset.theme);a.href=u.href;
+ }
+ const current=new URL(location.href);
+ if(current.searchParams.has('skin')||current.searchParams.has('theme')){
+   if(skin){current.searchParams.set('skin',skin);current.searchParams.set('theme',doc.dataset.theme)}
+   else{current.searchParams.delete('skin');current.searchParams.delete('theme')}
+   if(current.href!==location.href)history.replaceState(null,'',current);
+ }
+}
+function setSkin(skin){
+ if(skin==='default')delete doc.dataset.skin;else doc.dataset.skin=skin;
+ for(const select of skinControls)select.value=skin;
+ try{localStorage.setItem('kit-docs-skin',skin)}catch{}
+ syncSkinLinks();
+}
+setSkin(doc.dataset.skin||'default');
+for(const select of skinControls)select.addEventListener('change',()=>setSkin(select.value));
 setTheme(doc.dataset.theme||'dark');themeBtn?.addEventListener('click',()=>setTheme(doc.dataset.theme==='dark'?'light':'dark'));
 for(const choice of themeChoices)choice.addEventListener('click',()=>setTheme(choice.dataset.useTheme));
 const rail=$('#component-menu'), menu=$('[data-menu-toggle]'),overlay=$('[data-dismiss-menu]'), search=$('[data-search]'),empty=$('[data-empty-search]');
@@ -29,7 +51,7 @@ async function mountExample() {
       const link=document.createElement('link');
       link.rel='stylesheet';
       link.href=doc.dataset.previewCss;
-      document.head.append(link);
+      document.head.insertBefore(link,document.head.querySelector('link[rel=stylesheet]'));
     }
     const mod=await import(doc.dataset.previews), name=stage.dataset.name;
     const snippet=mod.usage(name);if(!snippet)throw Error('Missing native example');

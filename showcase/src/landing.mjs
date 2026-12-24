@@ -1,3 +1,4 @@
+import {skinPicker} from './skin-picker.mjs';
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
@@ -23,7 +24,7 @@ export function landing(f) {
           <a class="kl-primary" href="/components/">Browse components ${arrow}</a>
           <a class="kl-secondary" href="/installation/">Get started</a>
         </div>
-        <p class="kl-package"><span aria-hidden="true">$</span> <code>${pkg}</code></p>
+        <div class="kl-tools"><p class="kl-package"><span aria-hidden="true">$</span> <code>${pkg}</code></p>${skinPicker()}</div>
       </div>
       <section class="kl-window" aria-label="Dashboard preview">
         <header class="kl-windowbar"><span class="kl-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>UI WORKBENCH</span><span class="kl-window-tag">DEMO</span></header>
