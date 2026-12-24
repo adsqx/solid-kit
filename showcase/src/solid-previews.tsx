@@ -120,7 +120,7 @@ const views: Record<string, () => JSX.Element> = {
   Notifications: () => <K.Notifications label="Notifications" items={notices} empty="No updates"/>,
   Attachment: () => <K.Attachment name="workspace.json" note="2 KB"/>,
   Bubble: () => <K.Bubble from="plain" author="Atlas" data-frame="wide">Your workspace is ready.</K.Bubble>,
-  ChatInput: () => { const [message, setMessage] = createSignal(''); return <K.ChatInput label="Compose" value={message()} onInput={setMessage} placeholder="Write a message…" onSend={() => setMessage('')}/>; },
+  ChatInput: () => { const [message, setMessage] = createSignal(''); const [sent, setSent] = createSignal(''); return <><K.ChatInput label="Compose" value={message()} onInput={setMessage} placeholder="Write a message…" onSend={text => { setSent(text); setMessage(''); }}/><Show when={sent()}><p role="status" aria-live="polite">Local message: {sent()}</p></Show></>; },
   ChatLog: () => <K.ChatLog label="Conversation" data-frame="wide"><K.Bubble from="plain" author="Atlas">Your workspace is ready.</K.Bubble></K.ChatLog>,
   CodeBlock: () => <K.CodeBlock data-frame="wide" title="workspace.ts" text={'const workspace = "Studio";'}/>,
   Trace: () => <K.Trace data-frame="wide" title="Prepare workspace" state="done" open><K.TraceStep title="Read settings" state="done" note="120 ms"/></K.Trace>,

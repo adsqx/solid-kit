@@ -78,7 +78,8 @@ try {
     await mount('ChatInput');
     await page.getByRole('textbox').fill('hello');
     await page.getByRole('button',{name:'Send'}).click();
-    await page.getByText('hello',{exact:true}).waitFor();
+    await page.getByText('Local message: hello',{exact:true}).waitFor();
+    assert.equal(await page.getByRole('textbox').inputValue(), '');
     await mount('VirtualList');
     const vp=page.getByRole('region',{name:'Items'});
     assert.ok(await vp.locator('li:not([aria-hidden])').count()<80);

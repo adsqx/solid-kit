@@ -48,7 +48,7 @@ export const examples = {
   Carousel: { imports: ["Carousel","AspectRatio"],
     template: `<kit-carousel data-frame="wide" label="Highlights"><div kitAspectRatio [ratio]="1" data-demo-art>Overview</div><div kitAspectRatio [ratio]="1" data-demo-art>Activity</div><div kitAspectRatio [ratio]="1" data-demo-art>Inbox</div></kit-carousel>` },
   ChatInput: { imports: ["ChatInput"],
-    template: `<div data-frame="wide"><kit-chat-input label="Write a message" placeholder="Write a message…" [value]="text" (valueChange)="text = $event" (send)="sent = $event; text = ''"/>@if (sent) {<output aria-live="polite">{{sent}}</output>}</div>`,
+    template: `<kit-chat-input data-frame="wide" label="Compose" placeholder="Write a message…" [value]="text" (valueChange)="text = $event" (send)="sent = $event; text = ''"/>@if (sent) {<p role="status" aria-live="polite">Local message: {{sent}}</p>}`,
     fields: `text = '';sent = '';` },
   ChatLog: { imports: ["ChatLog","Bubble"],
     template: `<kit-chat-log data-frame="wide" label="Conversation"><kit-bubble from="plain" author="Atlas">Your workspace is ready.</kit-bubble></kit-chat-log>` },

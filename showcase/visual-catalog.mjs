@@ -6,6 +6,7 @@ const here=dirname(fileURLToPath(import.meta.url)),req=createRequire(resolve(her
 const save=process.env.KIT_CATALOG_SCREENSHOTS;if(!save)throw Error('Set KIT_CATALOG_SCREENSHOTS to an output directory outside of dist.');
 await mkdir(save,{recursive:true});const list=process.env.KIT_COMPONENTS?components.filter(c=>process.env.KIT_COMPONENTS.split(',').includes(c.name)):components;const sizes=(process.env.KIT_WIDTHS||'1280').split(',').map(Number);
 const active=process.env.KIT_STATE==='active';const steps={
+  ChatInput:async(p,s)=>{const box=s.getByRole('textbox');await box.fill('Atlas note');await box.press('Enter');const status=s.getByRole('status');await status.waitFor({state:'visible'});if((await status.innerText()).trim()!=='Local message: Atlas note'||await box.inputValue()!=='')throw Error('ChatInput post-send feedback mismatch');await box.blur();return s},
   Tabs:async(p,s)=>{await s.getByRole('tab',{name:'Activity',exact:true}).click();return s},
   Dialog:async(p,s)=>{await s.getByRole('button',{name:'Open preview',exact:true}).click();return p.getByRole('dialog',{name:'Workspace',exact:true})},
   ActionMenu:async(p,s)=>{await s.getByRole('button',{name:'Actions',exact:true}).click();return p.getByRole('menu').last()},

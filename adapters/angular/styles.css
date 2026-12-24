@@ -12,13 +12,13 @@
 @import '../../src/line.css';
 @import '../../src/list.css';
 @import '../../src/navigation.css';
-@import '../../src/notifications.css';
 @import '../../src/popover.css';
 @import '../../src/questionnaire.css';
 @import '../../src/ring.css';
 @import '../../src/tabs.css';
 @import '../../src/toast.css';
 @import '../../src/values.css';
+@import '../../src/notifications.css';
 @import '../../src/window.css';
 
 /* Custom elements for blocks without a display declaration in the shared styles. */
