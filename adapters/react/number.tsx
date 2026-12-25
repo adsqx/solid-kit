@@ -20,13 +20,16 @@ export function NumberField(props: NumberFieldProps) {
   const [field, { value, onValueChange, onValueCommit, min, max, step = 1, unit, units, onUnitChange, unitLabel = "Unit", steppers, decreaseLabel = "Decrease", increaseLabel = "Increase", scrub, onKeyDown, onChange, onBlur, ...rest }] = splitField(props);
   const [draft, setDraft] = useState<string>(), locked = !!(rest.disabled || rest.readOnly), scrubs = scrub !== false && !locked;
   const drag = useRef<{ x: number; value: number | null; moved: boolean } | undefined>(undefined);
-  const say = (next: number | null) => { if (next !== value) onValueChange(next); return next; };
+  // Two events can come before the next render, so the newest value is kept here.
+  const current = useRef(value);
+  current.current = value;
+  const say = (next: number | null) => { if (next !== current.current) { current.current = next; onValueChange(next); } return next; };
   /** Takes what was typed, if it is a number, and drops it. */
   const take = () => {
-    if (draft === undefined) return value;
+    if (draft === undefined) return current.current;
     setDraft(undefined);
     const parsed = parseNumber(draft, units ?? (unit ? [unit] : []));
-    if (!parsed) return value;
+    if (!parsed) return current.current;
     if (parsed.unit && parsed.unit !== unit) onUnitChange?.(parsed.unit);
     return say(parsed.value === null ? null : within(parsed.value, min, max));
   };

@@ -72,7 +72,7 @@
     "templates": "vite templates",
     "typecheck": "tsc --noEmit",
     "test": "tsc --noEmit && node --experimental-strip-types --test test/*.test.mjs && vite build demo",
-    "test:browser": "node test/skins.browser.mjs && node test/catalog.browser.mjs && node test/blocks.browser.mjs && node test/edges.browser.mjs && node test/interactive.browser.mjs && node test/server.browser.mjs && npm run build:angular && node test/trace.browser.mjs && node test/number.browser.mjs",
+    "test:browser": "node test/skins.browser.mjs && node test/catalog.browser.mjs && node test/blocks.browser.mjs && node test/edges.browser.mjs && node test/interactive.browser.mjs && node test/server.browser.mjs && npm run build:angular && node test/trace.browser.mjs && node test/number.browser.mjs && node test/color.browser.mjs && node test/tree.browser.mjs",
     "build:angular": "node adapters/angular/style-entries.mjs && ngc -p adapters/angular/tsconfig.json",
     "prepare": "npm run build:angular",
     "test:angular": "npm run build:angular && node --test adapters/angular/test.mjs adapters/angular/controlled.test.mjs",

@@ -29,7 +29,7 @@ try {
     page.on('console', m=> {if(m.type()==='error')errors.push(m.text());});
     await page.goto(host);
     const names=await page.evaluate(()=>window.catalog.supported);
-    assert.equal(names.length,122);
+    assert.equal(names.length,124);
     const mount=async name=>{
       const result = await page.evaluate(async name=>{
         window.cleanup?.();

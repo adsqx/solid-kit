@@ -4,6 +4,8 @@ export * from "./charts.js";
 export * from "./data.js";
 export * from "./forms.js";
 export * from "./number.js";
+export * from "./color.js";
+export * from "./tree.js";
 export * from "./overlays.js";
 export * from "./picker.js";
 export * from "./navigation.js";

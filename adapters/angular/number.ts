@@ -49,14 +49,17 @@ export class NumberField extends FieldState {
   get locked() { return this.disabled || this.readonly; }
   get scrubs() { return this.scrub && !this.locked; }
   get text() { return this.value===null || !Number.isFinite(this.value) ? "" : String(this.value); }
-  private say(value:number|null) { if (value!==this.value) this.valueChange.emit(value); return value; }
+  // Two events can come before the next render, so the newest value is kept here; a render brings back the owner's.
+  private current:number|null=null;
+  ngDoCheck() { this.current=this.value; }
+  private say(value:number|null) { if (value!==this.current) { this.current=value; this.valueChange.emit(value); } return value; }
   /** Takes what was typed, if it is a number, and drops it. */
   private take() {
     const typed=this.draft;
-    if (typed===undefined) return this.value;
+    if (typed===undefined) return this.current;
     this.draft=undefined;
     const parsed=parseNumber(typed,this.units ?? (this.unit ? [this.unit] : []));
-    if (!parsed) return this.value;
+    if (!parsed) return this.current;
     if (parsed.unit && parsed.unit!==this.unit) this.unitChange.emit(parsed.unit);
     return this.say(parsed.value===null ? null : within(parsed.value,this.min,this.max));
   }

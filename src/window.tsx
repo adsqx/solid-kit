@@ -1,35 +1,19 @@
 import { sortRows } from "./sort";
 // Long lists. Only the rows in view are in the page, so ten thousand live records cost as much as thirty.
-import { Show, createEffect, createMemo, createSignal, mergeProps, onCleanup, onMount, splitProps, untrack, type Accessor, type JSX } from "solid-js";
+import { Show, createEffect, createMemo, createSignal, mergeProps, onMount, splitProps, untrack, type Accessor, type JSX } from "solid-js";
 import { Checkbox } from "./choice";
 import { Table, type TableProps } from "./data";
 import { Each } from "./each";
 import { ChevronIcon } from "./icons";
 import { Pagination } from "./navigation";
 import { cls, give, root, styleWith, type Part, type Slot } from "./presentation";
+import { createWindow } from "./view";
 import { Empty, Wait } from "./values";
 import "./window.css";
 
-type Key = string | number;
-/** Which rows of equal height are in view of a scrolling box. The answer moves in steps of four rows, not with every pixel. */
-export function createWindow(count: Accessor<number>, size: Accessor<number>, over = 4) {
-  const [top, setTop] = createSignal(0), [high, setHigh] = createSignal(0);
-  const range = createMemo(() => {
-    const from = Math.max(0, Math.floor(top() / size()) - over), first = Math.min(from - from % 4, Math.max(0, count() - 1));
-    return [first, Math.min(count(), first + (Math.ceil((high() || 600) / size() / 4) + 1) * 4 + 2 * over)] as const;
-  }, undefined, { equals: (a, b) => a[0] === b[0] && a[1] === b[1] });
-  return {
-    range,
-    /** Give it the box in onMount. */
-    watch(box: HTMLElement) {
-      const scroll = () => setTop(Math.max(0, Math.floor(box.scrollTop / size()) * size())), resize = new ResizeObserver(() => setHigh(box.clientHeight));
-      box.addEventListener("scroll", scroll, { passive: true });
-      resize.observe(box); setHigh(box.clientHeight); scroll();
-      onCleanup(() => { box.removeEventListener("scroll", scroll); resize.disconnect(); });
-    },
-  };
-}
+export { createWindow };
 
+type Key = string | number;
 /** A long list of rows of one height. Give the box a height: with `height`, or with CSS. */
 export function VirtualList<T>(props: Omit<Part<HTMLDivElement>, "children"> & { of: readonly T[]; by: (item: T) => Key; size: number; height?: string | undefined; label: string; fallback?: Slot; children: (item: Accessor<T>, index: Accessor<number>) => Slot }) {
   const attrs = root(props, ["of", "by", "size", "height", "label", "fallback", "children", "ref", "style"], "kit-window"), view = createWindow(() => props.of.length, () => props.size);
