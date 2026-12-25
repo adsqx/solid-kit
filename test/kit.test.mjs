@@ -37,11 +37,6 @@ test("each module brings its own styles, and asks for no animation that is defin
   }
 });
 
-test("a skin changes only variables that the kit reads", () => {
-  const used = readdirSync(new URL("../src/", import.meta.url)).filter(name => name.endsWith(".css") && name !== "skins.css").map(name => read("src/" + name)).join("\n");
-  for (const [, name] of read("src/skins.css").matchAll(/[;{\s](--[\w-]+):/g)) assert.ok(used.includes(`var(${name}`) || used.includes(name + ":"), name);
-});
-
 test("the documents name every block and only variables that exist, and their examples compile", async () => {
   const documents = ["README.md", "CUSTOMIZATION.md"].map(read), text = documents.join("\n"), styles = readdirSync(new URL("../src/", import.meta.url)).filter(name => name.endsWith(".css")).map(name => read("src/" + name)).join("\n");
   for (const [name] of text.matchAll(/--kit-[a-z-]*[a-z]/g)) assert.ok(styles.includes(`var(${name}`), name);

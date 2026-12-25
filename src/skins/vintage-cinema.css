@@ -1,0 +1,32 @@
+:where([data-skin]) {color-scheme:var(--kit-dark,dark) var(--kit-light,light);--kit-accent-fill:initial;--kit-accent-line:initial;--kit-avatar-fill:initial;--kit-avatar-ink:initial;--kit-badge-fill:initial;--kit-badge-mask:initial;--kit-badge-pad:initial;--kit-badge-radius:initial;--kit-badge-shadow:initial;--kit-badge-turn:initial;--kit-bubble-fill:initial;--kit-bubble-line:initial;--kit-bubble-radius:initial;--kit-button-line:initial;--kit-button-shadow:initial;--kit-button-space:initial;--kit-button-weight:initial;--kit-chip-radius:initial;--kit-choice-fill:initial;--kit-choice-radius:initial;--kit-control-height:initial;--kit-control-radius:initial;--kit-corner:initial;--kit-day-radius:initial;--kit-dialog-pad:initial;--kit-dialog-radius:initial;--kit-display:initial;--kit-display-scale:initial;--kit-display-space:initial;--kit-display-weight:initial;--kit-edge:initial;--kit-eyebrow-ink:initial;--kit-eyebrow-space:initial;--kit-eyebrow-weight:initial;--kit-field-radius:initial;--kit-float-shadow:initial;--kit-item-height:initial;--kit-item-radius:initial;--kit-marker:initial;--kit-message-radius:initial;--kit-message-tone:initial;--kit-on-choice:initial;--kit-on-marker:initial;--kit-on-pick:initial;--kit-on-solid:initial;--kit-on-sticker:initial;--kit-pad:initial;--kit-pick:initial;--kit-pick-line:initial;--kit-popup-radius:initial;--kit-press:initial;--kit-press-shadow:initial;--kit-progress:initial;--kit-progress-fill:initial;--kit-raised-shadow:initial;--kit-segment-radius:initial;--kit-sheet-radius:initial;--kit-solid:initial;--kit-solid-dots:initial;--kit-solid-line:initial;--kit-sticker:initial;--kit-sticker-radius:initial;--kit-sticker-rim:initial;--kit-stroke:initial;--kit-switch-knob:initial;--kit-toast-radius:initial;--kit-tooltip-radius:initial;}
+/* Vintage Cinema: a pastel title card. The matinee is the light theme, the evening show the dark one. */
+@font-face {font-family:Shrikhand;src:url(fonts/shrikhand-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:Shrikhand;src:url(fonts/shrikhand-latin-ext-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
+@font-face {font-family:"Jost Variable";src:url(fonts/jost-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Jost Variable";src:url(fonts/jost-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
+[data-skin=vintage-cinema],[data-skin=vintage-cinema] [data-theme]:not([data-skin]) {
+  /* Five gels. Everything on the page is mixed from them. */
+  --film-pink:var(--kit-dark,#f3a3b5) var(--kit-light,#f6b3bd);--film-butter:var(--kit-dark,#f7d488) var(--kit-light,#fbdc93);--film-mint:var(--kit-dark,#93d3bd) var(--kit-light,#a9dcc6);
+  --film-sky:var(--kit-dark,#93bfe6) var(--kit-light,#a8d0ea);--film-tomato:var(--kit-dark,#ff8d73) var(--kit-light,#c93a2b);--film-edge:var(--kit-dark,#0f0b20) var(--kit-light,#3a1733);
+  --film-text:"Jost Variable",Futura,"Century Gothic",system-ui,sans-serif;
+  /* Shrikhand is drawn on a slant, so nothing is faked with skew. */
+  --kit-display:Shrikhand,"Cooper Black",Georgia,serif;--kit-display-weight:400;--kit-display-scale:1.25;--kit-display-space:.005em;
+  --kit-eyebrow-ink:var(--accent);--kit-eyebrow-weight:600;--kit-eyebrow-space:.16em;
+  --background:var(--kit-dark,#1d1636) var(--kit-light,#fdeee6);--sheet:var(--kit-dark,#2a2049) var(--kit-light,#fffaf0);--ink:var(--kit-dark,#fdeede) var(--kit-light,#3a1733);
+  --muted:var(--kit-dark,#c9b9da) var(--kit-light,#74506a);--accent:var(--film-tomato);--border:var(--kit-dark,#5d4d84) var(--kit-light,#dcb9b4);
+  --control:var(--kit-dark,#362a5b) var(--kit-light,#fff3dd);--control-active:var(--kit-dark,#493a76) var(--kit-light,#fbdc93);--field-bg:var(--kit-dark,#221a3f) var(--kit-light,#fffdf7);
+  --positive:var(--kit-dark,#9fe0c8) var(--kit-light,#1f6b52);--negative:var(--kit-dark,#ff9d9d) var(--kit-light,#b02a3a);
+  /* An ink line, and a flat gel slipped out of register behind it. Buttons press down into their own shadow. */
+  --kit-stroke:2px;--kit-edge:color-mix(in srgb,var(--film-edge) 72%,var(--border));--card-fill:var(--sheet);--card-line:var(--film-edge);--card-shadow:5px 5px 0 var(--film-pink);--kit-raised-shadow:7px 7px 0 var(--film-mint);--kit-float-shadow:7px 7px 0 var(--film-sky);
+  --kit-accent-fill:linear-gradient(112deg,transparent 58%,var(--film-pink) 58.2% 68%,var(--film-butter) 68.2% 78%,var(--film-mint) 78.2% 88%,var(--film-sky) 88.2%);--kit-accent-line:var(--film-edge);
+  --kit-button-line:var(--film-edge);--kit-button-weight:600;--kit-button-shadow:3px 3px 0 var(--film-edge);--kit-press:translate(3px,3px);--kit-press-shadow:0 0 0 var(--film-edge);
+  --kit-solid:var(--film-tomato);--kit-on-solid:var(--kit-dark,#2a1020) var(--kit-light,#fff8ec);--kit-solid-line:var(--film-edge);--kit-solid-dots:0;
+  --kit-pick:var(--film-butter);--kit-on-pick:#3a1733;--kit-pick-line:var(--film-edge);--kit-message-tone:16%;--kit-bubble-fill:linear-gradient(color-mix(in srgb,var(--film-butter) 34%,var(--sheet)) 0 0);--kit-bubble-line:var(--film-edge);--kit-avatar-fill:var(--film-sky);--kit-progress:.8rem;
+  /* A badge is a ticket: two bites out of its ends. */
+  --kit-badge-fill:color-mix(in srgb,currentColor 18%,var(--sheet));--kit-badge-radius:3px;--kit-badge-pad:.28rem .95em;--kit-badge-turn:-2deg;
+  --kit-badge-mask:radial-gradient(circle .32em at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle .32em at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+  --card-corner:18px;--kit-control-radius:999px;--kit-control-height:2.65rem;--kit-field-radius:14px;--kit-segment-radius:999px;--kit-item-radius:10px;--kit-tooltip-radius:10px;--kit-message-radius:14px;--kit-popup-radius:14px;
+  --kit-day-radius:50%;--kit-bubble-radius:18px;--kit-sheet-radius:22px;--kit-dialog-radius:22px;--kit-toast-radius:18px;--kit-dialog-pad:1.6rem;
+  --kit-sticker:var(--film-tomato);--kit-on-sticker:var(--kit-dark,#2a1020) var(--kit-light,#fff8ec);--kit-sticker-rim:#fffaf0;--kit-marker:var(--film-butter);--kit-on-marker:#3a1733;
+  font-family:var(--film-text);
+}

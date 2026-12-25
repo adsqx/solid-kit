@@ -27,6 +27,7 @@ export { Notifications, type Notice, type NotificationsProps } from "./Notificat
 export { Attachment, Bubble, ChatInput, ChatLog, CodeBlock, Trace, TraceStep, type BubbleProps, type StepState } from "./chat";
 export { Questionnaire, type Answer, type Question } from "./questionnaire";
 export { Avatar, Coin } from "./Coin";
+export { Fan, Marker, Marquee, Stamp, Sticker } from "./stickers";
 export { drawn as coinMarks } from "../../src/coins";
 export { LineChart, type ChartPoint } from "./LineChart";
 export { BarChart, Sparkline, type Bar } from "./bars";

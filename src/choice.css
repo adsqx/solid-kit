@@ -1,24 +1,24 @@
 .kit-segments {display:flex;flex-wrap:wrap;gap:.3rem;min-width:0;}
-.kit-segments > button {min-height:var(--kit-height,2.4rem);margin:0;padding:0 1rem;border:1px solid var(--border);border-radius:var(--kit-segment-radius,999px);background:transparent;color:var(--muted);font:inherit;font-size:.82rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s;}
+.kit-segments > button {min-height:var(--kit-height,2.4rem);margin:0;padding:0 1rem;border:var(--kit-stroke,1px) solid var(--kit-edge,var(--border));border-radius:var(--kit-segment-radius,999px);corner-shape:var(--kit-corner,round);background:transparent;color:var(--muted);font:inherit;font-size:.82rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s;}
 .kit-segments > button:hover:not(:disabled,[aria-pressed=true]) {background:var(--control);color:var(--ink);}
-.kit-segments > button[aria-pressed=true] {border-color:color-mix(in srgb,var(--accent) 70%,transparent);background:var(--control-active);color:var(--accent);}
+.kit-segments > button[aria-pressed=true] {border-color:var(--kit-pick-line,color-mix(in srgb,var(--accent) 70%,transparent));background:var(--kit-pick,var(--control-active));color:var(--kit-on-pick,var(--accent));}
 .kit-segments > button:disabled {opacity:.45;cursor:not-allowed;}
 .kit-segments[data-fill] > button {flex:1;padding-inline:.4rem;}
 .kit-segments[data-columns] {display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));}
-.kit-segments[data-look=track] {flex-wrap:nowrap;gap:.2rem;padding:.25rem;border:1px solid var(--border);border-radius:var(--kit-control-radius,1rem);background:var(--field-bg);}
+.kit-segments[data-look=track] {flex-wrap:nowrap;gap:.2rem;padding:.25rem;border:var(--kit-stroke,1px) solid var(--kit-edge,var(--border));border-radius:var(--kit-control-radius,1rem);corner-shape:var(--kit-corner,round);background:var(--field-bg);}
 .kit-segments[data-look=track] > button {flex:1;border-color:transparent;border-radius:calc(var(--kit-control-radius,1rem) - .25rem);font-size:.88rem;}
-.kit-segments[data-look=track] > button[aria-pressed=true] {background:var(--control-active);color:var(--ink);}
+.kit-segments[data-look=track] > button[aria-pressed=true] {background:var(--kit-pick,var(--control-active));color:var(--kit-on-pick,var(--ink));}
 .kit-segments[data-look=track] > button[data-tone=up][aria-pressed=true] {background:color-mix(in srgb,var(--positive) 14%,transparent);color:var(--positive);}
 .kit-segments[data-look=track] > button[data-tone=down][aria-pressed=true] {background:color-mix(in srgb,var(--negative) 14%,transparent);color:var(--negative);}
 .kit-segments > button:focus-visible {outline:2px solid var(--accent);outline-offset:2px;} @media (pointer:coarse) {.kit-segments > button {min-height:44px;}}
 .kit-option {display:inline-flex;align-items:flex-start;gap:.6rem;min-width:0;color:var(--ink);font-size:.88rem;line-height:1.35;cursor:pointer;} .kit-option:has(:disabled) {opacity:.5;cursor:not-allowed;}
 .kit-option > span > small {display:block;margin-top:.1rem;color:var(--muted);font-size:.78rem;} .kit-radios {display:grid;gap:.7rem;justify-items:start;}
-.kit-option > input {--mark:var(--kit-choice-size,1.15rem);appearance:none;flex:none;position:relative;display:grid;place-items:center;width:var(--mark);height:var(--mark);box-sizing:border-box;margin:.02rem 0 0;border:1.5px solid color-mix(in srgb,var(--ink) 38%,transparent);border-radius:var(--kit-choice-radius,.35rem);background:var(--field-bg);cursor:inherit;transition:background-color .12s,border-color .12s;}
-.kit-option > input[type=radio] {border-radius:50%;}
+.kit-option > input {--mark:var(--kit-choice-size,1.15rem);appearance:none;flex:none;position:relative;display:grid;place-items:center;width:var(--mark);height:var(--mark);box-sizing:border-box;margin:.02rem 0 0;border:var(--kit-stroke,1.5px) solid var(--kit-edge,color-mix(in srgb,var(--ink) 38%,transparent));border-radius:var(--kit-choice-radius,.35rem);corner-shape:var(--kit-corner,round);background:var(--field-bg);cursor:inherit;transition:background-color .12s,border-color .12s;}
+.kit-option > input[type=radio] {border-radius:50%;corner-shape:round;}
 .kit-option > input:is(:checked,:indeterminate):not([type=radio]:indeterminate) {border-color:var(--kit-choice-fill,var(--accent));background:var(--kit-choice-fill,var(--accent));}
-.kit-option > .kit-check::after {content:"";width:.6rem;height:.32rem;border:solid var(--sheet);border-width:0 0 2px 2px;transform:translateY(-.08rem) rotate(-45deg);opacity:0;}
-.kit-option > .kit-check:checked::after {opacity:1;} .kit-option > .kit-check:indeterminate:not([type=radio])::after {height:0;border-width:0 0 2px;transform:none;opacity:1;} .kit-option > .kit-check[type=radio]::after {width:.45rem;height:.45rem;border:0;border-radius:50%;background:var(--sheet);transform:none;}
-.kit-option > .kit-switch {width:calc(var(--mark) * 1.85);border-radius:1rem;background:color-mix(in srgb,var(--ink) 16%,transparent);border-color:transparent;}
+.kit-option > .kit-check::after {content:"";width:.6rem;height:.32rem;border:solid var(--kit-on-choice,var(--sheet));border-width:0 0 2px 2px;transform:translateY(-.08rem) rotate(-45deg);opacity:0;}
+.kit-option > .kit-check:checked::after {opacity:1;} .kit-option > .kit-check:indeterminate:not([type=radio])::after {height:0;border-width:0 0 2px;transform:none;opacity:1;} .kit-option > .kit-check[type=radio]::after {width:.45rem;height:.45rem;border:0;border-radius:50%;background:var(--kit-on-choice,var(--sheet));transform:none;}
+.kit-option > .kit-switch {width:calc(var(--mark) * 1.85);border-width:1.5px;border-radius:1rem;background:color-mix(in srgb,var(--ink) 16%,transparent);border-color:transparent;}
 .kit-option > .kit-switch::after {content:"";position:absolute;inset:1px auto 1px 1px;aspect-ratio:1;border-radius:50%;background:var(--kit-switch-knob,#fff);box-shadow:0 1px 3px #0005;transition:translate .16s;} .kit-option > .kit-switch:checked::after {translate:calc(var(--mark) * .85) 0;} [dir=rtl] .kit-option > .kit-switch:checked::after {translate:calc(var(--mark) * -.85) 0;}
 .kit-option > input[aria-invalid=true] {border-color:var(--negative);} .kit-option > input:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
 /* A finger gets 44 px around the box without moving anything. */
