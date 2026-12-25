@@ -61,7 +61,7 @@ export function summary(items: readonly TraceItem[]) {
   walk(items);
   const now = approval ?? running;
   const state: StepState = approval ? "approval" : running ? "running" : failed ? "error" : pending ? "pending" : "done";
-  return { state, current: now, start, end: now ? undefined : end, reasoning: !!items.length && items.every(item => item.kind === "reasoning") };
+  return { state, current: now, start, end: running && !approval ? undefined : end, reasoning: !!items.length && items.every(item => item.kind === "reasoning") };
 }
 export function traceTitle(of: ReturnType<typeof summary>, count: number, labels?: TraceLabels) {
   if (of.current) return of.current.kind === "reasoning" ? word(labels, "thinking") : of.current.title;

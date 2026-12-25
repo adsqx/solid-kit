@@ -55,7 +55,7 @@ export type TraceProps = Omit<Parameters<typeof Fold>[0], "badge" | "title"> & {
 export function Trace({ state, note, title, className, children, labels, steps, onApprove, renderDetail, open, onToggle, ...rest }: TraceProps) {
   const data = steps && summary(steps), now = state ?? data?.state;
   const fold = useFolding(open, data && (data.state === "running" || data.state === "approval"));
-  const time = useElapsed(data?.reasoning && !data.current ? undefined : data?.start, data?.end, !!data?.current);
+  const time = useElapsed(data?.reasoning && !data.current ? undefined : data?.start, data?.end, data?.state === "running");
   const words = title ?? (data && traceTitle(data, steps!.length, labels));
   return <Around value={{ labels, onApprove, renderDetail }}>
     <Fold {...rest} className={cls("kit-trace", className)} open={fold.open} onToggle={event => { onToggle?.(event); fold.toggle(event); }}

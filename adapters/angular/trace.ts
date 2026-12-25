@@ -151,7 +151,7 @@ export class Trace extends Timed {
     this.wanted=data && (data.state==="running" || data.state==="approval");
     this.from=data?.reasoning && !data.current ? undefined : data?.start;
     this.to=data?.end;
-    this.running=!!data?.current;
+    this.running=data?.state==="running";
     this.clock();
   }
 }

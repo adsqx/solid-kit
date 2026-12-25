@@ -74,4 +74,10 @@ await frameworks("trace", fixtures, async (page, where) => {
   const failed = trace.locator("li[data-state=error]");
   assert.equal(await failed.locator("details").evaluate(node => node.open), true, where + "an error is open");
   assert.match(await failed.innerText(), /Exit code 1/, where);
+
+  // Work took 5 s; the question has been open for eight hours. That wait is the reader's, not the agent's.
+  const long = Date.now() - 8 * 3600_000;
+  await set([{ id: "w1", kind: "tool", title: "Read", status: "done", startedAt: long, endedAt: long + 5000 },
+    { id: "w2", kind: "tool", title: "Send", status: "approval", startedAt: long + 5000 }]); await settled();
+  assert.equal(await head.locator("small").innerText(), "5.0 s", where + "the clock stops at a question");
 });

@@ -63,7 +63,7 @@ export function Trace(props: TraceProps) {
   const data = createMemo(() => own.steps && summary(own.steps));
   const state = () => own.state ?? data()?.state, title = once(own, "title"), note = once(own, "note");
   const fold = folding(() => own.open, () => { const now = data()?.state; return now === undefined ? undefined : now === "running" || now === "approval"; });
-  const time = elapsed(() => data()?.reasoning && !data()?.current ? undefined : data()?.start, () => data()?.end, () => !!data()?.current);
+  const time = elapsed(() => data()?.reasoning && !data()?.current ? undefined : data()?.start, () => data()?.end, () => data()?.state === "running");
   const words = () => title() ?? (data() && traceTitle(data()!, own.steps!.length, own.labels));
   return <Around.Provider value={{ get labels() { return own.labels; }, get onApprove() { return own.onApprove; }, get renderDetail() { return own.renderDetail; } }}>
     <Fold {...rest} ref={element => give(own.ref, element)} class={cls("kit-trace", own.class)} open={fold.open()}
