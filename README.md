@@ -101,14 +101,14 @@ One working component, script and styles together, kB gzip, framework not counte
 | | Solid Kit | Solid, others | React Kit | Radix | MUI | Angular Kit | Material |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Button | 2.5 | 1.6 Kobalte | 2.2 | | 40.0 | 2.9 | 13.2 |
-| Card | 3.5 | | 2.6 | | 35.6 | 3.6 | 5.2 |
+| Card | 3.5 | | 2.6 | | 35.6 | 3.7 | 5.2 |
 | Dialog | 6.7 | 9.5 Kobalte | 5.6 | 18.1 | 49.9 | 7.0 | 34.5 |
 | Select | 12.8 | 30.5 Kobalte | 10.6 | 36.2 | 61.0 | 12.1 | 43.9 |
 | Combobox | 12.8 | 32.3 Kobalte | 10.6 | | 81.6 | 12.3 | 43.1 |
 | Tabs | 3.0 | 11.1 Kobalte | 2.5 | 10.1 | 43.5 | 3.3 | 24.8 |
 | Data table | 10.0 | 14.4 TanStack | 8.1 | | 228.4 | 10.0 | 74.0 |
 | Date picker | 12.6 | 45.3 Ark UI | 10.4 | | 133.4 | 12.1 | 66.9 |
-| All eight in one app | 26.7 | | 21.9 | | 286.9 | 28.2 | 127.7 |
+| All eight in one app | 26.7 | | 21.9 | | 286.9 | 28.3 | 127.7 |
 
 Kobalte, Radix and TanStack ship no styles, so their figures are before any look; Kobalte's button is lighter than the kit's for
 that reason. The libraries do not do the same things: MUI's table is its Data Grid. react-aria, react-day-picker, versions, the

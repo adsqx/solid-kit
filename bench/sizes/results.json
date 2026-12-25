@@ -4,63 +4,63 @@
   "library": "kit",
   "name": "button",
   "js": 583,
-  "css": 2268
+  "css": 2276
  },
  {
   "kind": "angular",
   "library": "kit",
   "name": "card",
   "js": 1467,
-  "css": 2181
+  "css": 2186
  },
  {
   "kind": "angular",
   "library": "kit",
   "name": "dialog",
   "js": 3014,
-  "css": 4009
+  "css": 4016
  },
  {
   "kind": "angular",
   "library": "kit",
   "name": "select",
   "js": 6595,
-  "css": 5462
+  "css": 5468
  },
  {
   "kind": "angular",
   "library": "kit",
   "name": "combobox",
   "js": 6858,
-  "css": 5462
+  "css": 5468
  },
  {
   "kind": "angular",
   "library": "kit",
   "name": "tabs",
-  "js": 1791,
-  "css": 1511
+  "js": 1789,
+  "css": 1518
  },
  {
   "kind": "angular",
   "library": "kit",
   "name": "table",
-  "js": 5223,
-  "css": 4793
+  "js": 5232,
+  "css": 4802
  },
  {
   "kind": "angular",
   "library": "kit",
   "name": "datepicker",
   "js": 7107,
-  "css": 4982
+  "css": 4988
  },
  {
   "kind": "angular",
   "library": "kit",
   "name": "all",
-  "js": 19159,
-  "css": 9083
+  "js": 19170,
+  "css": 9091
  },
  {
   "kind": "angular",
@@ -179,63 +179,63 @@
   "library": "kit",
   "name": "button",
   "js": 384,
-  "css": 1779
+  "css": 1786
  },
  {
   "kind": "react",
   "library": "kit",
   "name": "card",
   "js": 865,
-  "css": 1706
+  "css": 1712
  },
  {
   "kind": "react",
   "library": "kit",
   "name": "dialog",
-  "js": 2024,
-  "css": 3545
+  "js": 2025,
+  "css": 3550
  },
  {
   "kind": "react",
   "library": "kit",
   "name": "select",
-  "js": 5504,
-  "css": 5058
+  "js": 5503,
+  "css": 5065
  },
  {
   "kind": "react",
   "library": "kit",
   "name": "combobox",
-  "js": 5503,
-  "css": 5058
+  "js": 5502,
+  "css": 5065
  },
  {
   "kind": "react",
   "library": "kit",
   "name": "tabs",
   "js": 1530,
-  "css": 1010
+  "css": 1016
  },
  {
   "kind": "react",
   "library": "kit",
   "name": "table",
   "js": 3756,
-  "css": 4346
+  "css": 4354
  },
  {
   "kind": "react",
   "library": "kit",
   "name": "datepicker",
-  "js": 5836,
-  "css": 4547
+  "js": 5837,
+  "css": 4554
  },
  {
   "kind": "react",
   "library": "kit",
   "name": "all",
-  "js": 13305,
-  "css": 8601
+  "js": 13302,
+  "css": 8607
  },
  {
   "kind": "react",
@@ -347,63 +347,63 @@
   "library": "kit",
   "name": "button",
   "js": 711,
-  "css": 1779
+  "css": 1786
  },
  {
   "kind": "solid",
   "library": "kit",
   "name": "card",
   "js": 1833,
-  "css": 1706
+  "css": 1712
  },
  {
   "kind": "solid",
   "library": "kit",
   "name": "dialog",
   "js": 3156,
-  "css": 3545
+  "css": 3550
  },
  {
   "kind": "solid",
   "library": "kit",
   "name": "select",
   "js": 7708,
-  "css": 5069
+  "css": 5076
  },
  {
   "kind": "solid",
   "library": "kit",
   "name": "combobox",
   "js": 7708,
-  "css": 5069
+  "css": 5076
  },
  {
   "kind": "solid",
   "library": "kit",
   "name": "tabs",
   "js": 1984,
-  "css": 1010
+  "css": 1016
  },
  {
   "kind": "solid",
   "library": "kit",
   "name": "table",
   "js": 5670,
-  "css": 4346
+  "css": 4354
  },
  {
   "kind": "solid",
   "library": "kit",
   "name": "datepicker",
-  "js": 8036,
-  "css": 4547
+  "js": 8035,
+  "css": 4554
  },
  {
   "kind": "solid",
   "library": "kit",
   "name": "all",
   "js": 18055,
-  "css": 8601
+  "css": 8607
  },
  {
   "kind": "solid",
