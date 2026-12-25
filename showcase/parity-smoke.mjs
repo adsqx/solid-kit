@@ -79,7 +79,8 @@ try{
    };
    const tabs=await route('tabs');
    const activity=tabs.getByRole('tab',{name:'Activity',exact:true});await activity.click();
-   assert.equal(await activity.getAttribute('aria-selected'),'true',f+' tabs failed');
+   // Zoneless Angular renders in a later task than the click.
+   await tabs.getByRole('tab',{name:'Activity',exact:true,selected:true}).waitFor({timeout:3000}).catch(()=>assert.fail(f+' tabs failed'));
    const dialog=await route('dialog');
    await dialog.getByRole('button',{name:'Open preview',exact:true}).click();
    await page.getByRole('dialog',{name:'Workspace',exact:true}).waitFor();
