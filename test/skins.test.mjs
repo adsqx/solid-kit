@@ -18,6 +18,11 @@ test("a skin sets only variables that the kit or the skin itself reads, and brin
   }
 });
 
+test("the default colours are weaker than any skin, so the order of the files does not matter", () => {
+  const rules = read("tokens.css").replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]+(?=\{)/g).map(rule => rule.trim());
+  assert.deepEqual(rules.filter(rule => !rule.startsWith(":where(") && !rule.startsWith("@")), []);
+});
+
 /* Colours, as far as the skins write them: hex, var() and the two switches. */
 const resolve = (vars, value, dark) => {
   for (let round = 0; round < 8 && value?.includes("var("); round++) value = value

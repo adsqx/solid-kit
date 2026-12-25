@@ -18,7 +18,7 @@ await onEveryScreen("skins.html", async (page, profile) => {
   const tints = [...(await readFile(new URL("../src/skins/fintech.css", import.meta.url), "utf8")).matchAll(/\[data-tint=(\w+)\]/g)].map(match => match[1]);
   const inks = await page.evaluate(tints => {
     const host = document.querySelector('[data-alone="fintech"]'), read = name => getComputedStyle(host).getPropertyValue(name).trim(), light = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255).map(part => part <= .04045 ? part / 12.92 : ((part + .055) / 1.055) ** 2.4).reduce((sum, part, i) => sum + part * [.2126, .7152, .0722][i], 0);
-    const all = [undefined, ...tints].map(tint => { if (tint) host.dataset.tint = tint; const colour = read("--kit-tint"), ink = read("--kit-on-tint"); return [tint, colour, (light(colour) + .05) / (light(ink) + .05), (light(colour) + .05) / (light("#141414") + .05)]; });
+    const all = [undefined, ...tints].map(tint => { if (tint) host.dataset.tint = tint; const colour = read("--tint"), ink = read("--on-tint"); return [tint, colour, (light(colour) + .05) / (light(ink) + .05), (light(colour) + .05) / (light("#141414") + .05)]; });
     delete host.dataset.tint; return all;
   }, tints);
   assert.ok(tints.length >= 6 && new Set(inks.map(([, colour]) => colour)).size === inks.length, "every tint has a colour of its own");
