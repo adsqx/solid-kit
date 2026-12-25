@@ -43,9 +43,9 @@
 {"element":"Avatar","arm":"html","metric":"total","unit":"B","value":4545}
 {"element":"Avatar","arm":"html","metric":"over","unit":"B","value":147}
 {"element":"Badge","arm":"kit","metric":"js","unit":"B","value":6759}
-{"element":"Badge","arm":"kit","metric":"css","unit":"B","value":2362}
-{"element":"Badge","arm":"kit","metric":"total","unit":"B","value":9121}
-{"element":"Badge","arm":"kit","metric":"over","unit":"B","value":5324}
+{"element":"Badge","arm":"kit","metric":"css","unit":"B","value":686}
+{"element":"Badge","arm":"kit","metric":"total","unit":"B","value":7445}
+{"element":"Badge","arm":"kit","metric":"over","unit":"B","value":3648}
 {"element":"Badge","arm":"shadcn","metric":"js","unit":"B","value":83531}
 {"element":"Badge","arm":"shadcn","metric":"css","unit":"B","value":3337}
 {"element":"Badge","arm":"shadcn","metric":"total","unit":"B","value":86868}
@@ -119,9 +119,9 @@
 {"element":"Checkbox","arm":"html","metric":"total","unit":"B","value":4644}
 {"element":"Checkbox","arm":"html","metric":"over","unit":"B","value":246}
 {"element":"Combobox","arm":"kit","metric":"js","unit":"B","value":13986}
-{"element":"Combobox","arm":"kit","metric":"css","unit":"B","value":6344}
-{"element":"Combobox","arm":"kit","metric":"total","unit":"B","value":20330}
-{"element":"Combobox","arm":"kit","metric":"over","unit":"B","value":16533}
+{"element":"Combobox","arm":"kit","metric":"css","unit":"B","value":5104}
+{"element":"Combobox","arm":"kit","metric":"total","unit":"B","value":19090}
+{"element":"Combobox","arm":"kit","metric":"over","unit":"B","value":15293}
 {"element":"Combobox","arm":"shadcn","metric":"js","unit":"B","value":131979}
 {"element":"Combobox","arm":"shadcn","metric":"css","unit":"B","value":6249}
 {"element":"Combobox","arm":"shadcn","metric":"total","unit":"B","value":138228}
@@ -135,9 +135,9 @@
 {"element":"Combobox","arm":"html","metric":"total","unit":"B","value":6132}
 {"element":"Combobox","arm":"html","metric":"over","unit":"B","value":1734}
 {"element":"Command","arm":"kit","metric":"js","unit":"B","value":10570}
-{"element":"Command","arm":"kit","metric":"css","unit":"B","value":4351}
-{"element":"Command","arm":"kit","metric":"total","unit":"B","value":14921}
-{"element":"Command","arm":"kit","metric":"over","unit":"B","value":11124}
+{"element":"Command","arm":"kit","metric":"css","unit":"B","value":4035}
+{"element":"Command","arm":"kit","metric":"total","unit":"B","value":14605}
+{"element":"Command","arm":"kit","metric":"over","unit":"B","value":10808}
 {"element":"Command","arm":"shadcn","metric":"js","unit":"B","value":103392}
 {"element":"Command","arm":"shadcn","metric":"css","unit":"B","value":5313}
 {"element":"Command","arm":"shadcn","metric":"total","unit":"B","value":108705}
@@ -150,10 +150,10 @@
 {"element":"Command","arm":"html","metric":"css","unit":"B","value":1004}
 {"element":"Command","arm":"html","metric":"total","unit":"B","value":5746}
 {"element":"Command","arm":"html","metric":"over","unit":"B","value":1348}
-{"element":"DataTable","arm":"kit","metric":"js","unit":"B","value":12481}
-{"element":"DataTable","arm":"kit","metric":"css","unit":"B","value":6667}
-{"element":"DataTable","arm":"kit","metric":"total","unit":"B","value":19148}
-{"element":"DataTable","arm":"kit","metric":"over","unit":"B","value":15351}
+{"element":"DataTable","arm":"kit","metric":"js","unit":"B","value":12488}
+{"element":"DataTable","arm":"kit","metric":"css","unit":"B","value":4357}
+{"element":"DataTable","arm":"kit","metric":"total","unit":"B","value":16845}
+{"element":"DataTable","arm":"kit","metric":"over","unit":"B","value":13048}
 {"element":"DataTable","arm":"shadcn","metric":"js","unit":"B","value":81709}
 {"element":"DataTable","arm":"shadcn","metric":"css","unit":"B","value":2973}
 {"element":"DataTable","arm":"shadcn","metric":"total","unit":"B","value":84682}
@@ -183,9 +183,9 @@
 {"element":"Dialog","arm":"html","metric":"total","unit":"B","value":5437}
 {"element":"Dialog","arm":"html","metric":"over","unit":"B","value":1039}
 {"element":"DropdownMenu","arm":"kit","metric":"js","unit":"B","value":12235}
-{"element":"DropdownMenu","arm":"kit","metric":"css","unit":"B","value":4057}
-{"element":"DropdownMenu","arm":"kit","metric":"total","unit":"B","value":16292}
-{"element":"DropdownMenu","arm":"kit","metric":"over","unit":"B","value":12495}
+{"element":"DropdownMenu","arm":"kit","metric":"css","unit":"B","value":4042}
+{"element":"DropdownMenu","arm":"kit","metric":"total","unit":"B","value":16277}
+{"element":"DropdownMenu","arm":"kit","metric":"over","unit":"B","value":12480}
 {"element":"DropdownMenu","arm":"shadcn","metric":"js","unit":"B","value":116330}
 {"element":"DropdownMenu","arm":"shadcn","metric":"css","unit":"B","value":4752}
 {"element":"DropdownMenu","arm":"shadcn","metric":"total","unit":"B","value":121082}
@@ -215,9 +215,9 @@
 {"element":"Popover","arm":"html","metric":"total","unit":"B","value":5377}
 {"element":"Popover","arm":"html","metric":"over","unit":"B","value":979}
 {"element":"Progress","arm":"kit","metric":"js","unit":"B","value":6921}
-{"element":"Progress","arm":"kit","metric":"css","unit":"B","value":2362}
-{"element":"Progress","arm":"kit","metric":"total","unit":"B","value":9283}
-{"element":"Progress","arm":"kit","metric":"over","unit":"B","value":5486}
+{"element":"Progress","arm":"kit","metric":"css","unit":"B","value":2017}
+{"element":"Progress","arm":"kit","metric":"total","unit":"B","value":8938}
+{"element":"Progress","arm":"kit","metric":"over","unit":"B","value":5141}
 {"element":"Progress","arm":"shadcn","metric":"js","unit":"B","value":84277}
 {"element":"Progress","arm":"shadcn","metric":"css","unit":"B","value":2478}
 {"element":"Progress","arm":"shadcn","metric":"total","unit":"B","value":86755}
@@ -291,9 +291,9 @@
 {"element":"Separator","arm":"html","metric":"total","unit":"B","value":4643}
 {"element":"Separator","arm":"html","metric":"over","unit":"B","value":245}
 {"element":"Skeleton","arm":"kit","metric":"js","unit":"B","value":6852}
-{"element":"Skeleton","arm":"kit","metric":"css","unit":"B","value":2362}
-{"element":"Skeleton","arm":"kit","metric":"total","unit":"B","value":9214}
-{"element":"Skeleton","arm":"kit","metric":"over","unit":"B","value":5417}
+{"element":"Skeleton","arm":"kit","metric":"css","unit":"B","value":2017}
+{"element":"Skeleton","arm":"kit","metric":"total","unit":"B","value":8869}
+{"element":"Skeleton","arm":"kit","metric":"over","unit":"B","value":5072}
 {"element":"Skeleton","arm":"shadcn","metric":"js","unit":"B","value":81042}
 {"element":"Skeleton","arm":"shadcn","metric":"css","unit":"B","value":2302}
 {"element":"Skeleton","arm":"shadcn","metric":"total","unit":"B","value":83344}
@@ -307,9 +307,9 @@
 {"element":"Skeleton","arm":"html","metric":"total","unit":"B","value":4603}
 {"element":"Skeleton","arm":"html","metric":"over","unit":"B","value":205}
 {"element":"Stat","arm":"kit","metric":"js","unit":"B","value":7293}
-{"element":"Stat","arm":"kit","metric":"css","unit":"B","value":2362}
-{"element":"Stat","arm":"kit","metric":"total","unit":"B","value":9655}
-{"element":"Stat","arm":"kit","metric":"over","unit":"B","value":5858}
+{"element":"Stat","arm":"kit","metric":"css","unit":"B","value":2017}
+{"element":"Stat","arm":"kit","metric":"total","unit":"B","value":9310}
+{"element":"Stat","arm":"kit","metric":"over","unit":"B","value":5513}
 {"element":"Stat","arm":"html","metric":"js","unit":"B","value":3621}
 {"element":"Stat","arm":"html","metric":"css","unit":"B","value":1004}
 {"element":"Stat","arm":"html","metric":"total","unit":"B","value":4625}
@@ -363,9 +363,9 @@
 {"element":"Tabs","arm":"html","metric":"total","unit":"B","value":5462}
 {"element":"Tabs","arm":"html","metric":"over","unit":"B","value":1064}
 {"element":"TextField","arm":"kit","metric":"js","unit":"B","value":7696}
-{"element":"TextField","arm":"kit","metric":"css","unit":"B","value":1856}
-{"element":"TextField","arm":"kit","metric":"total","unit":"B","value":9552}
-{"element":"TextField","arm":"kit","metric":"over","unit":"B","value":5755}
+{"element":"TextField","arm":"kit","metric":"css","unit":"B","value":1866}
+{"element":"TextField","arm":"kit","metric":"total","unit":"B","value":9562}
+{"element":"TextField","arm":"kit","metric":"over","unit":"B","value":5765}
 {"element":"TextField","arm":"shadcn","metric":"js","unit":"B","value":83390}
 {"element":"TextField","arm":"shadcn","metric":"css","unit":"B","value":3376}
 {"element":"TextField","arm":"shadcn","metric":"total","unit":"B","value":86766}
@@ -379,9 +379,9 @@
 {"element":"TextField","arm":"html","metric":"total","unit":"B","value":5091}
 {"element":"TextField","arm":"html","metric":"over","unit":"B","value":693}
 {"element":"Textarea","arm":"kit","metric":"js","unit":"B","value":7705}
-{"element":"Textarea","arm":"kit","metric":"css","unit":"B","value":1856}
-{"element":"Textarea","arm":"kit","metric":"total","unit":"B","value":9561}
-{"element":"Textarea","arm":"kit","metric":"over","unit":"B","value":5764}
+{"element":"Textarea","arm":"kit","metric":"css","unit":"B","value":1866}
+{"element":"Textarea","arm":"kit","metric":"total","unit":"B","value":9571}
+{"element":"Textarea","arm":"kit","metric":"over","unit":"B","value":5774}
 {"element":"Textarea","arm":"shadcn","metric":"js","unit":"B","value":83292}
 {"element":"Textarea","arm":"shadcn","metric":"css","unit":"B","value":3268}
 {"element":"Textarea","arm":"shadcn","metric":"total","unit":"B","value":86560}
@@ -410,10 +410,10 @@
 {"element":"Tooltip","arm":"html","metric":"css","unit":"B","value":1004}
 {"element":"Tooltip","arm":"html","metric":"total","unit":"B","value":5245}
 {"element":"Tooltip","arm":"html","metric":"over","unit":"B","value":847}
-{"element":"(everything together)","arm":"kit","metric":"js","unit":"B","value":25744,"note":"23 elements that every library has"}
-{"element":"(everything together)","arm":"kit","metric":"css","unit":"B","value":10663,"note":"23 elements that every library has"}
-{"element":"(everything together)","arm":"kit","metric":"total","unit":"B","value":36407,"note":"23 elements that every library has"}
-{"element":"(everything together)","arm":"kit","metric":"over","unit":"B","value":32610,"note":"23 elements that every library has"}
+{"element":"(everything together)","arm":"kit","metric":"js","unit":"B","value":25740,"note":"23 elements that every library has"}
+{"element":"(everything together)","arm":"kit","metric":"css","unit":"B","value":10329,"note":"23 elements that every library has"}
+{"element":"(everything together)","arm":"kit","metric":"total","unit":"B","value":36069,"note":"23 elements that every library has"}
+{"element":"(everything together)","arm":"kit","metric":"over","unit":"B","value":32272,"note":"23 elements that every library has"}
 {"element":"(everything together)","arm":"shadcn","metric":"js","unit":"B","value":184073,"note":"23 elements that every library has"}
 {"element":"(everything together)","arm":"shadcn","metric":"css","unit":"B","value":10296,"note":"23 elements that every library has"}
 {"element":"(everything together)","arm":"shadcn","metric":"total","unit":"B","value":194369,"note":"23 elements that every library has"}

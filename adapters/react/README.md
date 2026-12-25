@@ -69,18 +69,11 @@ npm run bench:react:browser
 
 The first command checks strict TypeScript, acceptance and rejection fixtures, server rendering of the shared component catalog, accessible IDs, sorting and a bounded 100,000-item list. The browser runner hydrates server markup on desktop and a Pixel 7 emulation. It checks DOM identity, form values, accent-insensitive filtering, date traversal, nested Escape handling, menu keys, tabs, chat, chart readout, scrolling, focus and cell render counts.
 
-### Bundle measurements
+### Size
 
-One local esbuild production run, minified ES2022, gzip level 9, React and React DOM external. The component barrel retained all shared component CSS in this build. Tokens and optional skins are separate.
-
-| Imports | JS bytes gzip | CSS bytes gzip |
-| --- | ---: | ---: |
-| KitButton | 277 | 12,622 |
-| Card, Badge, Stat | 905 | 12,622 |
-| Select | 5,359 | 12,622 |
-| DataTable | 3,529 | 12,622 |
-| LineChart | 2,089 | 12,622 |
-| All exports | 28,704 | 12,622 |
+One component with its styles is 2 to 11 kB gzip without React: [measured against Radix, MUI and react-aria](../../bench/sizes/README.md).
+With Vite or Rollup an import from the root costs what you use. esbuild keeps every style sheet the root reaches, so there import by
+module: `@adsq/react-kit/components/card` from the preview package (add `tokens.css` once), `@adsq/solid-kit/react/card` from Git.
 
 ### Browser measurements
 

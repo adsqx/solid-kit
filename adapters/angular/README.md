@@ -17,6 +17,17 @@ Add the two imports to a global stylesheet. A skin is one more sheet: `@import "
 @import "@adsq/angular-kit/styles.css";
 ```
 
+`styles.css` is every part. For less, import the sheets of the parts in use instead, next to `tokens.css`:
+
+```css
+@import "@adsq/angular-kit/styles/button.css";
+@import "@adsq/angular-kit/styles/window.css";  /* DataTable and VirtualList */
+```
+
+A sheet is named after the module of the part: `select` has `Select` and `Combobox`, `calendar` has `DatePicker`, `data` has `Table` and `Rows`, `choice` the boxes and switches,
+`values` the values. The list is [`styles/`](styles). Script needs nothing: the Angular compiler drops what a template does not use.
+From the Git package the same sheets are `@adsq/solid-kit/angular/styles/*.css`. [Weight against Angular Material](../../bench/sizes/README.md).
+
 ```ts
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { Badge, Card, KitButton, Stat } from "@adsq/angular-kit";
@@ -117,4 +128,4 @@ One local headless Chromium 158.0.8127.0 run measured the following. Both widths
 | 1280 px | 0.0098 ms | 0.0875 ms | 0.90 ms | 20 / 20 |
 | 390 px | 0.0152 ms | 0.1100 ms | 1.41 ms | 20 / 20 |
 
-The benchmark page bundled 113,533 bytes of JavaScript and 13,401 bytes of CSS after gzip. Actual page size and timing depend on imports, build tools and hardware.
+What a part weighs is in [bench/sizes](../../bench/sizes/README.md). Timing depends on build tools and hardware.

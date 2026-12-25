@@ -1,6 +1,6 @@
 # Results, element by element
 
-26 elements, 4 arms, 2 profiles, 7 runs, Chromium 159 on a Linux server with 4 cores, nothing else running, 23 December 2026. The weights were taken again on 25 December 2026, after skins came. Raw lines:
+26 elements, 4 arms, 2 profiles, 7 runs, Chromium 159 on a Linux server with 4 cores, nothing else running, 23 December 2026. The weights were taken again on 25 December 2026, after skins came and the styles were split further. Raw lines:
 [elements.ndjson](results/elements.ndjson), [size.ndjson](results/size.ndjson). Print any table again: `node table.mjs --metric script,layout < results/elements.ndjson`.
 What the numbers mean and what they leave out is in the [README](README.md).
 
@@ -16,7 +16,7 @@ How many times more the others need than the kit: geometric mean over the elemen
 | Close it | 5.1× | 2.5× | 5.9× | 2.5× |
 | Memory of one | 1.5× | 5.0× | 1.5× | 5.0× |
 
-A page with the 23 elements that all three libraries have, with the framework, min + gzip: **kit 36.4 kB**, SolidUI 84.6 kB, shadcn/ui 194.4 kB.
+A page with the 23 elements that all three libraries have, with the framework, min + gzip: **kit 36.1 kB**, SolidUI 84.6 kB, shadcn/ui 194.4 kB.
 
 ## Where the kit does not win
 
@@ -26,8 +26,8 @@ A page with the 23 elements that all three libraries have, with the framework, m
 - **Style and layout alone:** `Switch` and, on the phone, `Separator` against shadcn/ui; `Popover`, `TextField`, `Textarea` and, on the phone, `Select` against SolidUI. With the script
   added the kit is ahead or even in all of them.
 - **An update of `Avatar` and `Button`** against SolidUI: 1.6 against 1.1 ms and 2.8 against 1.5 ms for 50 of 500.
-- **CSS:** 10.7 kB for the 23 elements, SolidUI 5.5. With the script it is the other way round, 79 kB against 26.
-- **`DataTable` weighs more than SolidUI's**, because it sorts, chooses, pages and mounts only what is in view; the other two are plain tables.
+- **CSS:** 10.3 kB for the 23 elements, SolidUI 5.5. With the script it is the other way round, 79 kB against 26.
+- **`DataTable` weighs 0.4 kB more than SolidUI's**, because it sorts, chooses, pages and mounts only what is in view; the other two are plain tables.
 
 ## Against version 0.1 of the kit
 
@@ -297,31 +297,31 @@ Now a block looks at each prop once, and an inner element that nobody dressed is
 | (bare page)           |  **3,797** |  71,504 |      5,193 | 4,398 |
 | Accordion             | **10,426** |  94,774 |     27,756 | 4,793 |
 | Avatar                |  **7,660** |  87,361 |     17,002 | 4,545 |
-| Badge                 |  **9,121** |  86,868 |     16,008 | 4,575 |
+| Badge                 |  **7,445** |  86,868 |     16,008 | 4,575 |
 | Button                |  **8,574** |  87,348 |     17,969 | 4,531 |
 | Card                  | **10,134** |  84,519 |     15,576 | 4,674 |
 | ChatBubble            | **13,531** |  88,266 |            | 4,758 |
 | Checkbox              |  **8,997** |  91,386 |     21,324 | 4,644 |
-| Combobox              | **20,330** | 138,228 |     48,800 | 6,132 |
-| Command               | **14,921** | 108,705 |     32,651 | 5,746 |
-| DataTable             |     19,148 |  84,682 | **16,450** | 5,367 |
+| Combobox              | **19,090** | 138,228 |     48,800 | 6,132 |
+| Command               | **14,605** | 108,705 |     32,651 | 5,746 |
+| DataTable             |     16,845 |  84,682 | **16,450** | 5,367 |
 | Dialog                | **12,845** | 105,514 |     28,123 | 5,437 |
-| DropdownMenu          | **16,292** | 121,082 |     47,328 | 5,931 |
+| DropdownMenu          | **16,277** | 121,082 |     47,328 | 5,931 |
 | Popover               | **12,651** | 114,203 |     36,332 | 5,377 |
-| Progress              |  **9,283** |  86,755 |     12,581 | 4,687 |
+| Progress              |  **8,938** |  86,755 |     12,581 | 4,687 |
 | RadioGroup            | **10,118** |  96,560 |     21,708 | 5,345 |
 | Row                   |  **9,652** |  89,596 |            | 4,725 |
 | Select                | **18,580** | 122,688 |     47,518 | 6,091 |
 | Separator             |  **8,593** |  85,439 |     16,594 | 4,643 |
-| Skeleton              |  **9,214** |  83,344 |     17,013 | 4,603 |
-| Stat                  |      9,655 |         |            | 4,625 |
+| Skeleton              |  **8,869** |  83,344 |     17,013 | 4,603 |
+| Stat                  |      9,310 |         |            | 4,625 |
 | Switch                |  **8,998** |  90,030 |     20,703 | 4,652 |
 | Table                 |  **9,002** |  84,628 |     15,823 | 4,707 |
 | Tabs                  |  **9,891** |  95,896 |     28,030 | 5,462 |
-| TextField             |  **9,552** |  86,766 |     20,273 | 5,091 |
-| Textarea              |  **9,561** |  86,560 |     20,209 | 5,088 |
+| TextField             |  **9,562** |  86,766 |     20,273 | 5,091 |
+| Textarea              |  **9,571** |  86,560 |     20,209 | 5,088 |
 | Tooltip               | **12,329** | 108,481 |     33,187 | 5,245 |
-| (everything together) | **36,407** | 194,369 |     84,558 | 8,683 |
+| (everything together) | **36,069** | 194,369 |     84,558 | 8,683 |
 
 #### Over the bare framework, min + gzip (B)
 
@@ -329,30 +329,30 @@ Now a block looks at each prop once, and an inner element that nobody dressed is
 |-----------------------|-----------:|--------:|-----------:|------:|
 | Accordion             |  **6,629** |  23,270 |     22,563 |   395 |
 | Avatar                |  **3,863** |  15,857 |     11,809 |   147 |
-| Badge                 |  **5,324** |  15,364 |     10,815 |   177 |
+| Badge                 |  **3,648** |  15,364 |     10,815 |   177 |
 | Button                |  **4,777** |  15,844 |     12,776 |   133 |
 | Card                  |  **6,337** |  13,015 |     10,383 |   276 |
 | ChatBubble            |  **9,734** |  16,762 |            |   360 |
 | Checkbox              |  **5,200** |  19,882 |     16,131 |   246 |
-| Combobox              | **16,533** |  66,724 |     43,607 | 1,734 |
-| Command               | **11,124** |  37,201 |     27,458 | 1,348 |
-| DataTable             |     15,351 |  13,178 | **11,257** |   969 |
+| Combobox              | **15,293** |  66,724 |     43,607 | 1,734 |
+| Command               | **10,808** |  37,201 |     27,458 | 1,348 |
+| DataTable             |     13,048 |  13,178 | **11,257** |   969 |
 | Dialog                |  **9,048** |  34,010 |     22,930 | 1,039 |
-| DropdownMenu          | **12,495** |  49,578 |     42,135 | 1,533 |
+| DropdownMenu          | **12,480** |  49,578 |     42,135 | 1,533 |
 | Popover               |  **8,854** |  42,699 |     31,139 |   979 |
-| Progress              |  **5,486** |  15,251 |      7,388 |   289 |
+| Progress              |  **5,141** |  15,251 |      7,388 |   289 |
 | RadioGroup            |  **6,321** |  25,056 |     16,515 |   947 |
 | Row                   |  **5,855** |  18,092 |            |   327 |
 | Select                | **14,783** |  51,184 |     42,325 | 1,693 |
 | Separator             |  **4,796** |  13,935 |     11,401 |   245 |
-| Skeleton              |  **5,417** |  11,840 |     11,820 |   205 |
-| Stat                  |      5,858 |         |            |   227 |
+| Skeleton              |  **5,072** |  11,840 |     11,820 |   205 |
+| Stat                  |      5,513 |         |            |   227 |
 | Switch                |  **5,201** |  18,526 |     15,510 |   254 |
 | Table                 |  **5,205** |  13,124 |     10,630 |   309 |
 | Tabs                  |  **6,094** |  24,392 |     22,837 | 1,064 |
-| TextField             |  **5,755** |  15,262 |     15,080 |   693 |
-| Textarea              |  **5,764** |  15,056 |     15,016 |   690 |
+| TextField             |  **5,765** |  15,262 |     15,080 |   693 |
+| Textarea              |  **5,774** |  15,056 |     15,016 |   690 |
 | Tooltip               |  **8,532** |  36,977 |     27,994 |   847 |
-| (everything together) | **32,610** | 122,865 |     79,365 | 4,285 |
+| (everything together) | **32,272** | 122,865 |     79,365 | 4,285 |
 
 - (everything together), kit, shadcn, solidui, html: 23 elements that every library has.

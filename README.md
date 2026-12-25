@@ -10,8 +10,7 @@ Each catalog uses the same inventory and includes native previews, examples and 
 
 ![The demo page](docs/dark.png)
 
-- **Earlier Solid size measurements.** In the original fixture, a `Card` is 5 kB of script, a `Select` 10 kB, all of it 39 kB and 12 kB of styles (gzip, without Solid).
-  A page with 23 common blocks weighs 36 kB with its framework, the same page 85 kB with SolidUI and 194 kB with shadcn/ui.
+- **Small.** A part brings its own script and styles and little else: a select is 13 kB, a data table 10 kB, gzip, without the framework. [Size](#size).
 - **Solid rendering.** A slot is built once, a change of one number moves one text node, long lists and tables mount what is in view.
   [Measured block by block](bench/elements/RESULTS.md): built in half the time shadcn/ui needs, opened in a third. The page also says where the kit loses.
 - **One set of parts.** The bell opens a `Popover` with a `Card` with `Row`s. A chat bubble is a `Card`. A date field is a `Field`, a `Popover` and a `Calendar`.
@@ -62,6 +61,8 @@ npm install 'git+https://github.com/adsqx/solid-kit.git' solid-js
 For a site with its own complete stylesheet, add `solidKitUnstyled()` from `@adsq/solid-kit/vite` to Vite plugins. [Styling options](CUSTOMIZATION.md) include a CSS layer for partial overrides.
 
 The package ships its TSX source, so the page compiles it with its own `vite-plugin-solid` (also for a server and hydration).
+With Vite or Rollup an import from the root costs what you use, styles included. esbuild keeps every style sheet the root reaches,
+so there import by module: `@adsq/solid-kit/components/card`, `@adsq/solid-kit/react/card`.
 
 ```tsx
 import "@adsq/solid-kit/tokens.css";  // or define the same variables yourself
@@ -92,6 +93,26 @@ export const Balance = () => <Card eyebrow="Account" title="Balance" actions={<B
 variables, and recipes for Tailwind, a store and Chat Maker.
 
 `Coin` reads its pictures from the page: serve the `coins` folder of this package under `/coins/`, or pass `path`.
+
+## Size
+
+One working component, script and styles together, kB gzip, framework not counted. esbuild, production, 25 December 2026.
+
+| | Solid Kit | Solid, others | React Kit | Radix | MUI | Angular Kit | Material |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Button | 2.5 | 1.6 Kobalte | 2.2 | | 40.0 | 2.9 | 13.2 |
+| Card | 3.5 | | 2.6 | | 35.6 | 3.6 | 5.2 |
+| Dialog | 6.7 | 9.5 Kobalte | 5.6 | 18.1 | 49.9 | 7.0 | 34.5 |
+| Select | 12.8 | 30.5 Kobalte | 10.6 | 36.2 | 61.0 | 11.8 | 43.9 |
+| Combobox | 12.8 | 32.3 Kobalte | 10.6 | | 81.6 | 12.1 | 43.1 |
+| Tabs | 3.0 | 11.1 Kobalte | 2.5 | 10.1 | 43.5 | 3.3 | 24.8 |
+| Data table | 10.0 | 14.4 TanStack | 8.1 | | 228.4 | 10.0 | 74.0 |
+| Date picker | 12.6 | 45.3 Ark UI | 10.4 | | 133.4 | 11.9 | 66.9 |
+| All eight in one app | 26.7 | | 21.9 | | 286.9 | 27.9 | 127.7 |
+
+Kobalte, Radix and TanStack ship no styles, so their figures are before any look; Kobalte's button is lighter than the kit's for
+that reason. The libraries do not do the same things: MUI's table is its Data Grid. react-aria, react-day-picker, versions, the
+code of every app and how to run it: [bench/sizes](bench/sizes/README.md).
 
 ## Look
 
@@ -128,7 +149,7 @@ A page with the same 23 elements, framework included, min + gzip ([method and ev
 
 | | Script | CSS | Together | One more look |
 |---|---:|---:|---:|---|
-| **Solid Kit** | **25.7 kB** | 10.7 kB | **36.4 kB** | 0.6 to 1.5 kB, fetched when a page asks for it |
+| **Solid Kit** | **25.7 kB** | 10.3 kB | **36.1 kB** | 0.6 to 1.5 kB, fetched when a page asks for it |
 | SolidUI | 79.0 kB | **5.5 kB** | 84.6 kB | your own colour tokens |
 | shadcn/ui (React) | 184.1 kB | 10.3 kB | 194.4 kB | your own colour tokens, or another style in place of the components |
 | daisyUI (classes only) | none | 12.0 kB | | about 0.2 kB a theme: colours, radii and depth, all in one sheet |
