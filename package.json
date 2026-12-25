@@ -68,6 +68,7 @@
   ],
   "scripts": {
     "demo": "vite demo",
+    "templates": "vite templates",
     "typecheck": "tsc --noEmit",
     "test": "tsc --noEmit && node --experimental-strip-types --test test/*.test.mjs && vite build demo",
     "test:browser": "node test/skins.browser.mjs && node test/catalog.browser.mjs && node test/blocks.browser.mjs && node test/edges.browser.mjs && node test/interactive.browser.mjs && node test/server.browser.mjs",

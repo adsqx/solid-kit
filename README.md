@@ -85,6 +85,7 @@ export const Balance = () => <Card eyebrow="Account" title="Balance" actions={<B
 | Charts | `LineChart`, `BarChart`, `Sparkline`, `RingDial`, `DotMeter`, `DotStrip` |
 | Chat | `ChatLog`, `Bubble`, `ChatInput`, `Trace`, `TraceStep`, `CodeBlock`, `Attachment` |
 | Ways around | `Sidebar`, `NavMenu`, `NavItem`, `NavGroup`, `Tabs`, `Breadcrumb` |
+| Decoration | `Sticker` (it can be moved about), `Stamp`, `Marker`, `Marquee`, `Fan` |
 | Values and states | `Badge`, `StatusDot`, `Kbd`, `Avatar`, `Coin`, `Alert`, `Message`, `Empty`, `Progress`, `Spinner`, `Skeleton`, `Wait` |
 
 `npm run demo` shows every one of them. [CUSTOMIZATION.md](CUSTOMIZATION.md) has the table from shadcn/ui names to these, the
@@ -96,15 +97,31 @@ variables, and recipes for Tailwind, a store and Chat Maker.
 
 ```tsx
 import "@adsq/solid-kit/tokens.css";
-import "@adsq/solid-kit/skins.css";  // neutral, terminal, soft
+import "@adsq/solid-kit/skins/elegant.css";  // only the skin you use
 import { Card } from "@adsq/solid-kit";
 
-export const Page = () => <main data-theme="light" data-skin="neutral">
+export const Page = () => <main data-theme="light" data-skin="elegant">
   <Card title="Sharper" style={{ "--kit-radius": "4px", "--kit-pad": "2rem" }}/>
 </main>;
 ```
 
 `data-theme` and `data-skin` work on the page or on any part of it. A variable set on any element holds for everything inside.
+
+| Skin | What it is | CSS, gzip | Fonts, fetched when used |
+|---|---|---:|---|
+| `elegant` | A private bank: bottle green, brass, the double frame of a certificate, guilloche | 1.4 kB | Instrument Serif, Instrument Sans, 51 kB |
+| `fintech` | A young bank: heavy grotesk, ink and one lime, badges like stickers | 1.4 kB | Hanken Grotesk, 35 kB |
+| `future` | An instrument panel: cut corners, a drafting grid, signal orange | 1.5 kB | Oxanium, 14 kB |
+| `vintage-cinema` | A pastel title card: slanted lettering, ink lines, ticket badges | 1.5 kB | Shrikhand, Jost, 43 kB |
+| `neutral` | Close to the default of shadcn/ui | 0.7 kB | |
+| `soft` | Round and warm | 0.7 kB | |
+| `terminal` | Green on black | 0.6 kB | |
+
+A skin is one file of variables, so it adds no rule to any block, and a skin inside another one looks as it does alone. Words have a contrast of at least 4.5:1 in both themes; a test holds that.
+Each of these files works by itself; `skins.css` has the last three together. [Make your own](CUSTOMIZATION.md#a-skin-of-your-own).
+
+[`templates/`](templates) has five whole pages made of the kit: a bank, a front page, a chat, settings and a sign-in. Copy one and pick a skin. `npm run templates` shows them:
+`?page=landing&skin=fintech&theme=dark`.
 
 ## Development
 
