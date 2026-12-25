@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, booleanAttribute } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, booleanAttribute, numberAttribute } from "@angular/core";
 import { BackIcon, CalendarIcon, Icon, NextIcon } from "./icons.js";
 import { Field } from "./forms.js";
 import { Popup } from "./overlays.js";
@@ -32,6 +32,12 @@ abstract class CalendarState {
   @Input() range?:DayRange;
   @Input() backLabel="Previous month";
   @Input() nextLabel="Next month";
+  /** How many months stand side by side. */
+  @Input({transform:numberAttribute}) months=1;
+  /** Lists of months and years in the title, for a day far away. */
+  @Input({transform:booleanAttribute}) jump=false;
+  @Input() monthLabel="Month";
+  @Input() yearLabel="Year";
   @Output() readonly valueChange=new EventEmitter<Day>();
   @Output() readonly rangeChange=new EventEmitter<DayRange>();
   readonly id=uid();
@@ -40,15 +46,18 @@ abstract class CalendarState {
 interface Cell {day:Day; number:number; disabled:boolean; blocked:boolean; label:string}
 @Component({selector:"kit-calendar",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,Icon],
   host:{class:"kit-calendar",role:"group","[attr.aria-label]":"label","(keydown)":"key($event)","(pointerleave)":"span()"},
-  template:`<div class="kit-month">
+  template:`@for (month of shown; track $index; let first=$first, last=$last, i=$index) {<div class="kit-month">
     <div class="kit-month-head">
-      <button kitButton look="icon" [attr.aria-label]="backLabel" [disabled]="!back" (click)="move(-1)"><svg [kitIcon]="backGlyph"/></button>
-      <span class="kit-title" [id]="id" aria-live="polite">{{title}}</span>
-      <button kitButton look="icon" [attr.aria-label]="nextLabel" [disabled]="!next" (click)="move(1)"><svg [kitIcon]="nextGlyph"/></button>
+      @if (first) {<button kitButton look="icon" [attr.aria-label]="backLabel" [disabled]="!back" (click)="move(-1)"><svg [kitIcon]="backGlyph"/></button>} @else {<span></span>}
+      @if (jump && first) {<span class="kit-month-jump" [id]="id+'-'+i">
+        <select #monthList [attr.aria-label]="monthLabel" (change)="leap(monthList, month.first.slice(0,4), monthList.value)">@for (m of monthNames; track m.value) {<option [value]="m.value" [selected]="m.value===month.first.slice(5,7)">{{m.name}}</option>}</select>
+        <select #yearList [attr.aria-label]="yearLabel" (change)="leap(yearList, yearList.value, month.first.slice(5,7))">@for (y of years; track y) {<option [value]="y" [selected]="y===month.first.slice(0,4)">{{y}}</option>}</select></span>}
+      @else {<span class="kit-title" [id]="id+'-'+i" aria-live="polite">{{month.title}}</span>}
+      @if (last) {<button kitButton look="icon" [attr.aria-label]="nextLabel" [disabled]="!next" (click)="move(1)"><svg [kitIcon]="nextGlyph"/></button>} @else {<span></span>}
     </div>
-    <table role="grid" [attr.aria-labelledby]="id" [attr.aria-multiselectable]="range ? true : null">
+    <table role="grid" [attr.aria-labelledby]="id+'-'+i" [attr.aria-multiselectable]="range ? true : null">
       <thead><tr>@for (w of week; track $index) {<th scope="col" [abbr]="w.long">{{w.short}}</th>}</tr></thead>
-      <tbody>@for (row of rows; track $index) {<tr>
+      <tbody>@for (row of month.rows; track $index) {<tr>
         @for (c of row; track $index) {
           @if (c) {
             <td role="gridcell" [attr.data-within]="within(c.day) || null" [attr.aria-selected]="within(c.day)" [attr.data-edge]="edge(c.day)">
@@ -61,15 +70,18 @@ interface Cell {day:Day; number:number; disabled:boolean; blocked:boolean; label
         }
       </tr>}</tbody>
     </table>
-  </div>`})
+  </div>}`})
 export class Calendar extends CalendarState {
   readonly backGlyph=BackIcon;
   readonly nextGlyph=NextIcon;
   private readonly host=hostElement();
   readonly now=today();
-  rows:(Cell|null)[][]=[];
+  shown:{first:Day;title:string;rows:(Cell|null)[][]}[]=[];
   week:{short:string;long:string}[]=[];
-  title="";
+  monthNames:{value:string;name:string}[]=[];
+  years:string[]=[];
+  /** The first month on screen, as year-month. */
+  private view="";
   cursor=this.now;
   private first=1;
   private from?:Day;
@@ -84,26 +96,39 @@ export class Calendar extends CalendarState {
       const date=Date.UTC(2024,0,this.first+i);
       return {short:short.format(date),long:long.format(date)};
     });
+    const month=format(this.lang,{month:"long"});
+    this.monthNames=Array.from({length:12},(_,i)=>({value:String(i+1).padStart(2,"0"),name:month.format(Date.UTC(2024,i,1))}));
+    const from=Number((this.min ?? this.now).slice(0,4))-(this.min ? 0 : 100), to=Number((this.max ?? this.now).slice(0,4))+(this.max ? 0 : 10);
+    this.years=Array.from({length:to-from+1},(_,i)=>String(from+i));
     this.span();
+    this.follow();
     this.render();
   }
-  ngOnInit() { if (!this.rows.length) this.ngOnChanges(); }
+  ngOnInit() { if (!this.shown.length) this.ngOnChanges(); }
+  /** Brings the month of the day with the focus on screen. */
+  private follow() {
+    const month=this.cursor.slice(0,7);
+    if (this.view && month>=this.view && month<plusMonths(this.view+"-01",this.months).slice(0,7)) return false;
+    this.view=month;
+    return true;
+  }
   private clamp(day:Day) { return this.min && day<this.min ? this.min : this.max && day>this.max ? this.max : day; }
   private column(day:Day) { return (new Date(ms(day)).getUTCDay()-this.first+7)%7; }
   private render() {
-    const first=this.cursor.slice(0,7)+"-01", next=plusMonths(first,1), full=format(this.lang,{dateStyle:"full"});
-    this.back=!this.min || first>this.min;
-    this.next=!this.max || next<=this.max;
-    this.title=format(this.lang,{month:"long",year:"numeric"}).format(ms(first));
-    const days=(ms(next)-ms(first))/DAY;
-    this.rows=[];
-    for (let from=-this.column(first);from<days;from+=7) {
-      this.rows.push(Array.from({length:7},(_,i)=>{
-        if (from+i<0 || from+i>=days) return null;
-        const day=plus(first,from+i),disabled=this.clamp(day)!==day;
-        return {day,number:from+i+1,disabled,blocked:disabled || !!this.off?.(day),label:full.format(ms(day))};
-      }));
-    }
+    const start=this.view+"-01", title=format(this.lang,{month:"long",year:"numeric"}), full=format(this.lang,{dateStyle:"full"});
+    this.back=!this.min || start>this.min;
+    this.next=!this.max || plusMonths(start,this.months)<=this.max;
+    this.shown=Array.from({length:this.months},(_,offset)=>{
+      const first=plusMonths(start,offset), days=(ms(plusMonths(first,1))-ms(first))/DAY, rows:(Cell|null)[][]=[];
+      for (let from=-this.column(first);from<days;from+=7) {
+        rows.push(Array.from({length:7},(_,i)=>{
+          if (from+i<0 || from+i>=days) return null;
+          const day=plus(first,from+i),disabled=this.clamp(day)!==day;
+          return {day,number:from+i+1,disabled,blocked:disabled || !!this.off?.(day),label:full.format(ms(day))};
+        }));
+      }
+      return {first,title:title.format(ms(first)),rows};
+    });
   }
   span(over?:Day) {
     const start=this.range?.from ?? this.value, end=this.range?.to ?? over ?? start;
@@ -118,7 +143,18 @@ export class Calendar extends CalendarState {
     const {from,to}=this.range;
     this.rangeChange.emit(!from || to ? {from:day} : day<from ? {from:day,to:from} : {from,to:day});
   }
-  move(months:number) { this.cursor=this.clamp(plusMonths(this.cursor,months)); this.render(); }
+  move(months:number) {
+    this.view=this.clamp(plusMonths(this.view+"-01",months)).slice(0,7);
+    this.cursor=this.clamp(plusMonths(this.cursor,months));
+    this.render();
+  }
+  leap(list:HTMLSelectElement,year:string,month:string) {
+    this.cursor=this.clamp(`${year}-${month}-01`);
+    this.view=this.cursor.slice(0,7);
+    this.render();
+    // A month out of range falls back to the nearest one, and the list shows it.
+    list.value=this.view.split("-")[list.value.length>2 ? 0 : 1]!;
+  }
   key(event:KeyboardEvent) {
     const day=(event.target as HTMLElement).dataset["day"];
     if (!day || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -128,21 +164,23 @@ export class Calendar extends CalendarState {
     if (delta===undefined && !page) return;
     event.preventDefault();
     this.cursor=this.clamp(page ? plusMonths(day,page*(event.shiftKey ? 12 : 1)) : plus(day,delta!));
-    if (this.cursor.slice(0,7)!==day.slice(0,7)) this.render();
+    if (this.follow()) this.render();
     requestAnimationFrame(()=>this.host.querySelector<HTMLElement>(".kit-day[tabindex='0']")?.focus());
   }
 }
 @Component({selector:"kit-date-picker",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Field,Calendar,Popup,Icon],
   template:`<kit-field class="kit-date" [label]="label" [controlId]="id" [hint]="hint" [error]="error">
     <button #button type="button" class="kit-select-button" [id]="id" [disabled]="disabled" aria-haspopup="dialog"
-      [attr.aria-expanded]="shown" [attr.aria-invalid]="error ? true : null" [attr.popovertarget]="id+'-panel'">
+      [attr.aria-expanded]="shown" [attr.aria-required]="required || null" [attr.aria-invalid]="error ? true : null" [attr.popovertarget]="id+'-panel'">
       <span [class.kit-placeholder]="!words">{{words || placeholder}}</span><svg [kitIcon]="calendarGlyph"/>
     </button>
+    @if (required && !disabled && !sent) {<input class="kit-must" required aria-hidden="true" tabindex="-1" (invalid)="button.focus()">}
+    @if (clear.observed && sent && !disabled) {<button type="button" class="kit-button kit-field-clear" data-look="icon" [attr.aria-label]="clearLabel" (click)="clear.emit(); button.focus()">×</button>}
     @if (name) {<input type="hidden" [name]="name" [value]="sent" [disabled]="disabled">}
   </kit-field>
   <div #panel [id]="id+'-panel'" [kitPopup]="button" class="kit-date-panel kit-popover-panel kit-card" data-tone="raised"
     role="dialog" [attr.aria-label]="label" (visibleChange)="sync($event)">
-    @if (shown) {<kit-calendar [label]="label" [lang]="lang" [value]="value" [range]="range" [weekStart]="weekStart" [min]="min"
+    @if (shown) {<kit-calendar [label]="label" [lang]="lang" [value]="value" [range]="range" [weekStart]="weekStart" [min]="min" [months]="months" [jump]="jump" [monthLabel]="monthLabel" [yearLabel]="yearLabel"
       [max]="max" [off]="off" [nextLabel]="nextLabel" [backLabel]="backLabel" (valueChange)="valueChange.emit($event); close()"
       (rangeChange)="rangeChange.emit($event); $event.to && close()"/>}
   </div>`})
@@ -153,19 +191,27 @@ export class DatePicker extends CalendarState {
   @Input() error?:string;
   @Input() hint?:string;
   @Input({transform:booleanAttribute}) disabled=false;
+  @Input({transform:booleanAttribute}) required=false;
+  /** How the chosen day is written. */
+  @Input() format?:Intl.DateTimeFormatOptions;
+  @Input() clearLabel="Clear";
+  /** Listen to get a button that empties the field. */
+  @Output() readonly clear=new EventEmitter<void>();
   @ViewChild("panel") private panel!:ElementRef<HTMLElement>;
-  @ViewChild("button") private button!:ElementRef<HTMLButtonElement>;
+  @ViewChild("button") private buttonRef!:ElementRef<HTMLButtonElement>;
+  get button() { return this.buttonRef.nativeElement; }
   words="";
   sent="";
   shown=false;
   ngOnChanges() {
-    const dates=this.range ? [this.range.from,this.range.to] : [this.value], fmt=format(this.lang,{dateStyle:"medium"});
-    this.words=dates.filter(Boolean).map(day=>fmt.format(ms(day!))).join(" – ");
+    const dates=this.range ? [this.range.from,this.range.to] : [this.value], fmt=format(this.lang,this.format ?? {dateStyle:"medium"});
+    const [from,to]=dates;
+    this.words=!this.range ? from ? fmt.format(ms(from)) : "" : from ? to ? fmt.formatRange(ms(from),ms(to)) : fmt.format(ms(from))+" –" : "";
     this.sent=dates.filter(Boolean).join("/");
   }
   sync(open:boolean) {
     this.shown=open;
     if (open) requestAnimationFrame(()=>this.panel.nativeElement.querySelector<HTMLElement>(".kit-day[tabindex='0']")?.focus());
   }
-  close() { this.panel.nativeElement.hidePopover(); this.button.nativeElement.focus(); }
+  close() { this.panel.nativeElement.hidePopover(); this.button.focus(); }
 }
