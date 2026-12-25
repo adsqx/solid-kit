@@ -17,6 +17,11 @@
       "solid": "./src/index.tsx",
       "default": "./src/index.tsx"
     },
+    "./components/*": {
+      "types": "./src/*.tsx",
+      "solid": "./src/*.tsx",
+      "default": "./src/*.tsx"
+    },
     "./tokens.css": "./src/tokens.css",
     "./skins.css": "./src/skins.css",
     "./vite": {
@@ -29,11 +34,16 @@
       "types": "./adapters/react/index.tsx",
       "default": "./adapters/react/index.tsx"
     },
+    "./react/*": {
+      "types": "./adapters/react/*.tsx",
+      "default": "./adapters/react/*.tsx"
+    },
     "./angular": {
       "types": "./dist/angular/adapters/angular/index.d.ts",
       "import": "./dist/angular/adapters/angular/index.js"
     },
     "./angular.css": "./adapters/angular/styles.css",
+    "./angular/styles/*.css": "./adapters/angular/styles/*.css",
     "./button.css": "./src/button.css",
     "./values.css": "./src/values.css",
     "./styles/*.css": "./src/*.css"
@@ -50,6 +60,8 @@
     "adapters/react/*.tsx",
     "adapters/react/README.md",
     "adapters/angular/styles.css",
+    "adapters/angular/host.css",
+    "adapters/angular/styles",
     "adapters/angular/README.md",
     "dist/angular"
   ],
@@ -58,7 +70,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsc --noEmit && node --experimental-strip-types --test test/*.test.mjs && vite build demo",
     "test:browser": "node test/catalog.browser.mjs && node test/blocks.browser.mjs && node test/edges.browser.mjs && node test/interactive.browser.mjs && node test/server.browser.mjs",
-    "build:angular": "ngc -p adapters/angular/tsconfig.json",
+    "build:angular": "node adapters/angular/style-entries.mjs && ngc -p adapters/angular/tsconfig.json",
     "prepare": "npm run build:angular",
     "test:angular": "npm run build:angular && node --test adapters/angular/test.mjs",
     "test:react": "tsc -p adapters/react && node --test adapters/react/*.test.mjs",

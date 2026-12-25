@@ -21,19 +21,4 @@
 @import '../../src/notifications.css';
 @import '../../src/window.css';
 
-/* Custom elements for blocks without a display declaration in the shared styles. */
-kit-card,kit-table,kit-data-table,kit-virtual-list,kit-line-chart,kit-bar-chart,kit-ring-dial,kit-code-block,kit-carousel,kit-scroll-area,kit-aspect-ratio,kit-prose,kit-tabs,kit-tabs-panel,kit-dot-strip,kit-dot-meter,kit-progress,kit-skeleton,kit-wait,kit-accordion { display:block }
-.kit-card-foot:empty,.kit-actions:empty,.kit-row-actions:empty,.kit-chat-above:empty,.kit-dialog-foot:empty,.kit-sidebar-foot:empty,.kit-sidebar-head:empty,.kit-bubble-lead:empty,.kit-field-icon:empty,.kit-field-suffix:empty { display:none }
-kit-tabs-panel[hidden],.kit-tabs-panel[hidden] {display:none}
-kit-data-table,kit-text-field,kit-text-area-field,kit-select-field,kit-code-field,kit-date-picker,kit-trace,kit-questionnaire,kit-message {display:block;min-width:0}
-kit-each,kit-dialog,kit-sheet,kit-alert-dialog,kit-command-dialog {display:contents}
-.kit-hover > span {display:inline-flex}
-.kit-card-head[data-hint]:has(.kit-actions:not(:empty)) .kit-actions {align-self:flex-start}
-
-/* Keep custom-element inline baseline boxes from adding an extra line-height row. */
-kit-checkbox,kit-switch { display:inline-flex; align-items:start; }
-kit-command-dialog .kit-dialog { --kit-dialog-width:34rem; }
-kit-command-dialog .kit-dialog > .kit-dialog-head { position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%); }
-kit-command-dialog .kit-dialog > .kit-dialog-body { padding:0;grid-row:1 / -1; }
-
-:is(.kit-trace,.kit-step) .kit-title > [kitTitle] { display:contents; }
+@import './host.css';
