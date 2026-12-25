@@ -76,6 +76,14 @@ const demos = {
   TextField: () => <k.TextField label="Workspace" defaultValue="Studio"/>,
   TextAreaField: () => <k.TextAreaField label="Notes" rows={3} defaultValue="Review the next release."/>,
   SelectField: () => <k.SelectField label="Workspace" defaultValue="studio"><option value="studio">Studio</option><option value="labs">Labs</option><option value="archive">Archive</option></k.SelectField>,
+  NumberField: () => {
+    const [value, setValue] = useState<number | null>(320), [unit, setUnit] = useState('px');
+    return <div data-frame="stack"><k.NumberField label="Width" min={0} max={1200} steppers units={['px', '%', 'rem']} unit={unit} onUnitChange={setUnit} value={value} onValueChange={setValue}/></div>;
+  },
+  ColorField: () => {
+    const [value, setValue] = useState('#7c6cf2');
+    return <div data-frame="stack"><k.ColorField label="Accent" swatches={['#7c6cf2', '#2dd4bf', '#f59e0b']} value={value} onValueChange={setValue}/></div>;
+  },
   Slider: () => {
     const [value, setValue] = useState(40);
     return <k.Slider data-frame="wide" label="Volume" min={0} max={100} value={value} onInput={setValue}/>;
@@ -245,6 +253,7 @@ const demos = {
       { id: "status", head: "Status", cell: row => row.status, sort: row => row.status },
     ]}/>;
   },
+  Tree: () => <div data-frame="wide"><k.Tree label="Layers" defaultExpanded={['page']} items={[{ id: 'page', label: 'Page', children: [{ id: 'header', label: 'Header', children: [{ id: 'logo', label: 'Logo' }] }, { id: 'hero', label: 'Hero' }, { id: 'footer', label: 'Footer' }] }]}/></div>,
   VirtualList: () => {
     const rows = Array.from({ length: 80 }, (_, index) => index + 1);
     return <k.VirtualList data-frame="wide" label="Items" of={rows} by={item => item} size={36} height="180px">{item => <li>{"Item " + item}</li>}</k.VirtualList>;

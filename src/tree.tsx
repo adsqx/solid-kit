@@ -94,7 +94,7 @@ export function Tree<T extends TreeItem, S extends string | readonly string[] | 
           choose(row(), { toggle: event.ctrlKey || event.metaKey, range: event.shiftKey });
         };
         return <div role="treeitem" data-id={id} class="kit-choice-item kit-tree-row" aria-level={row().level} aria-posinset={row().position} aria-setsize={row().size}
-          aria-expanded={row().open} aria-selected={chosen().has(id)} aria-disabled={row().item.disabled || undefined} tabindex={stop() === id ? 0 : -1} style={{ "--level": row().level }}
+          aria-expanded={row().open} aria-selected={chosen().has(id)} aria-disabled={row().item.disabled || undefined} tabindex={stop() === id ? 0 : -1} style={{ "--kit-level": row().level }}
           onClick={click} onFocus={() => setActive(id)} onDblClick={event => { if ((event.target as Element).closest("button,a,input,select,textarea,.kit-tree-twist")) return; if (row().open !== undefined) expand([id], !row().open); own.onActivate?.(row().item); }}>
           <i class="kit-tree-twist" aria-hidden="true"><Show when={row().open !== undefined}><ChevronIcon/></Show></i>
           <span class="kit-tree-label">{own.renderItem ? own.renderItem(() => row().item) : row().item.label}</span>

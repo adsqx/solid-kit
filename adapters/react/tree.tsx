@@ -26,7 +26,7 @@ type RowProps = { row: TreeRow; selected: boolean; stop: boolean; render: ((item
 const Row = /* @__PURE__ */ memo(function Row({ row, selected, stop, render, handlers }: RowProps) {
   const { item, level, position, size, open } = row;
   return <div role="treeitem" data-id={item.id} className="kit-choice-item kit-tree-row" aria-level={level} aria-posinset={position} aria-setsize={size}
-    aria-expanded={open} aria-selected={selected} aria-disabled={item.disabled || undefined} tabIndex={stop ? 0 : -1} style={css(undefined, { "--level": level })}
+    aria-expanded={open} aria-selected={selected} aria-disabled={item.disabled || undefined} tabIndex={stop ? 0 : -1} style={css(undefined, { "--kit-level": level })}
     onClick={event => handlers.click(event, item.id)} onDoubleClick={event => handlers.double(event, item.id)} onFocus={event => handlers.focus(event, item.id)}>
     <i className="kit-tree-twist" aria-hidden="true">{open !== undefined && <ChevronIcon/>}</i>
     <span className="kit-tree-label">{render ? render(item as never) : item.label}</span>

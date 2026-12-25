@@ -80,8 +80,8 @@ export const Balance = () => <Card eyebrow="Account" title="Balance" actions={<B
 | Surfaces | `Card`, `CardHeader`, `FoldCard`, `Fold`, `Accordion`, `Separator`, `AspectRatio`, `ScrollArea`, `Split`, `Carousel`, `Prose` |
 | Over the page | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `Toaster` with `toast()`, `Notifications` |
 | Actions | `KitButton`, `KitLink`, `ButtonGroup`, `Toggle`, `ToggleGroup`, `ActionMenu`, `SubMenu`, `ContextMenu`, `Menubar`, `Command`, `CommandDialog` |
-| Forms | `TextField`, `TextAreaField`, `SelectField`, `Select`, `Combobox`, `DatePicker`, `Calendar`, `Checkbox`, `Switch`, `RadioGroup`, `Segments`, `Slider`, `CodeField`, `InputGroup`, `Field`, `FormField`, `Questionnaire` |
-| Data | `RankedTable`, `DataTable`, `VirtualList`, `Table`, `Rows`, `Row`, `Facts`, `Fact`, `Stat`, `Each`, `Pagination` |
+| Forms | `TextField`, `TextAreaField`, `NumberField`, `ColorField`, `SelectField`, `Select`, `Combobox`, `DatePicker`, `Calendar`, `Checkbox`, `Switch`, `RadioGroup`, `Segments`, `Slider`, `CodeField`, `InputGroup`, `Field`, `FormField`, `Questionnaire` |
+| Data | `RankedTable`, `DataTable`, `Tree`, `VirtualList`, `Table`, `Rows`, `Row`, `Facts`, `Fact`, `Stat`, `Each`, `Pagination` |
 | Charts | `LineChart`, `BarChart`, `Sparkline`, `RingDial`, `DotMeter`, `DotStrip` |
 | Chat | `ChatLog`, `Bubble`, `ChatInput`, `Trace`, `TraceStep`, `CodeBlock`, `Attachment` |
 | Ways around | `Sidebar`, `NavMenu`, `NavItem`, `NavGroup`, `Tabs`, `Breadcrumb` |

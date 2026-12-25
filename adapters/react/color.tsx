@@ -34,20 +34,20 @@ export function ColorField(props: ColorFieldProps) {
   const drag = (event: PointerEvent<HTMLDivElement>) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) pick(areaAt(color, event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())); };
   const picker = <div className="kit-color">
     <div className="kit-color-area" role="slider" tabIndex={0} ref={focusFirst} aria-label={say("area")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(color.s)}
-      aria-valuetext={`${say("saturation")} ${Math.round(color.s)}%, ${say("brightness")} ${Math.round(color.v)}%`} style={css(undefined, { "--hue": color.h })}
+      aria-valuetext={`${say("saturation")} ${Math.round(color.s)}%, ${say("brightness")} ${Math.round(color.v)}%`} style={css(undefined, { "--kit-hue": color.h })}
       onPointerDown={event => { if (event.button) return; event.preventDefault(); event.currentTarget.focus(); event.currentTarget.setPointerCapture(event.pointerId); drag(event); }}
       onPointerMove={drag} onPointerUp={done}
       onKeyDown={event => { const next = areaKey(color, event.key, event.shiftKey); if (next) { event.preventDefault(); pick(next); done(); } }}>
       <i style={{ left: color.s + "%", top: 100 - color.v + "%" }}/></div>
     <input type="range" className="kit-color-hue" aria-label={say("hue")} min={0} max={359} value={Math.round(color.h)} onChange={event => pick({ ...color, h: event.currentTarget.valueAsNumber })} onPointerUp={done} onKeyUp={done}/>
-    {alpha && <input type="range" className="kit-color-alpha" aria-label={say("opacity")} min={0} max={100} value={Math.round(color.a * 100)} aria-valuetext={Math.round(color.a * 100) + "%"} style={css(undefined, { "--color": hexOf(color, false) })}
+    {alpha && <input type="range" className="kit-color-alpha" aria-label={say("opacity")} min={0} max={100} value={Math.round(color.a * 100)} aria-valuetext={Math.round(color.a * 100) + "%"} style={css(undefined, { "--kit-color": hexOf(color, false) })}
       onChange={event => pick({ ...color, a: event.currentTarget.valueAsNumber / 100 })} onPointerUp={done} onKeyUp={done}/>}
-    {swatches && <div className="kit-color-swatches">{swatches.map(swatch => <button key={swatch} type="button" className="kit-color-swatch" aria-label={swatch} aria-pressed={swatch === value} style={css(undefined, { "--color": swatch })}
+    {swatches && <div className="kit-color-swatches">{swatches.map(swatch => <button key={swatch} type="button" className="kit-color-swatch" aria-label={swatch} aria-pressed={swatch === value} style={css(undefined, { "--kit-color": swatch })}
       onClick={() => { emit(swatch); onValueCommit?.(swatch); }}/>)}</div>}
   </div>;
   return <div className="kit-color-field">
     <FormField {...field}>{state => <>
-      <Popover label={say("picker")} align="start" trigger={trigger => <button {...trigger} type="button" className="kit-color-swatch" aria-label={say("pick")} disabled={locked} style={css(undefined, { "--color": value ? hexOf(color, alpha) : "transparent" })}/>}>{picker}</Popover>
+      <Popover label={say("picker")} align="start" trigger={trigger => <button {...trigger} type="button" className="kit-color-swatch" aria-label={say("pick")} disabled={locked} style={css(undefined, { "--kit-color": value ? hexOf(color, alpha) : "transparent" })}/>}>{picker}</Popover>
       <input autoComplete="off" spellCheck={false} {...rest} {...state} type="text" className={cls("kit-color-text", rest.className)} value={draft ?? value}
         onChange={event => { onChange?.(event); setDraft(event.currentTarget.value); }} onBlur={event => { onBlur?.(event); commit(); }}
         onKeyDown={event => {

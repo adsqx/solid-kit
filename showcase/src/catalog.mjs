@@ -42,6 +42,8 @@ Select|A button-triggered list for choosing a value.|Give options stable machine
 Combobox|An editable picker that filters a list of options.|Use it for larger lists. Test the empty-result state as well as keyboard selection.
 CodeField|A segmented input for a short verification code.|Choose the expected length and keep the code as text so leading zeroes survive.
 Slider|A range control for adjusting one numeric value.|Set a meaningful range and label. Display the current value when the exact number matters.
+NumberField|A number with an optional unit that can be typed, stepped with keys or buttons, and dragged by its name.|Set min, max and step. Commit work such as an undo entry on value commit, which fires once for a whole drag.
+ColorField|A colour typed in any CSS form or picked from a saturation square with hue and opacity sliders.|Keep a few project colours in swatches. The value is a string, so it can go straight into a style.
 Checkbox|A checkbox with an independent checked state.|Use it for an optional setting or an item in a multiple selection. A readable label should explain what checking means.
 Switch|An on/off setting that takes effect immediately.|Use a stable label for the setting itself and let the switch communicate its current state.
 RadioGroup|A single selection among labelled options.|Give the group a meaningful label and use stable option values rather than display strings as IDs.
@@ -78,6 +80,7 @@ Table|A native table in a labelled scrolling region.|Supply headers and native r
 DataTable|A windowed table for a large set of records.|Give every record a stable key and every column a label. Set viewport and row size so windowing matches the rendered rows.
 RankedTable|A table for fully mounted rows whose ranking changes frequently.|Keep keys stable as order changes. Use a windowed DataTable instead when only a fraction of a long list should be mounted.
 VirtualList|A list that mounts only the rows around its viewport.|Provide stable item keys, the row pitch and a constrained height. This kit primitive is distinct from the separate Solid Virtual Scroll library.
+Tree|A keyboard-operable tree with one or several chosen items and a window for long lists.|Give every item a stable id and a short label. Set a height when there can be thousands of rows.
 Each|A keyed collection renderer.|Choose a unique, stable key per record. Keep it independent of the current index when items can move or be replaced.
 Row|One record with primary text and supporting details.|Use the title to identify the record and reserve its note or trailing content for secondary information.
 Rows|A container for a sequence of Row components.|Use Rows for repeated records with a consistent layout instead of manually spacing independent list items.

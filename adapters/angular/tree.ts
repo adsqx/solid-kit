@@ -13,7 +13,7 @@ export type { TreeItem } from "../../src/tree-model.js";
   template:`<div role="none" [style.padding-top.px]="start*rowHeight" [style.padding-bottom.px]="height ? (rows.length-end)*rowHeight : 0">
     @for (row of shown; track row.item.id) {
       <div role="treeitem" class="kit-choice-item kit-tree-row" [attr.data-id]="row.item.id" [attr.aria-level]="row.level" [attr.aria-posinset]="row.position" [attr.aria-setsize]="row.size"
-        [attr.aria-expanded]="row.open ?? null" [attr.aria-selected]="chosen.has(row.item.id)" [attr.aria-disabled]="row.item.disabled || null" [attr.tabindex]="stop===row.item.id ? 0 : -1" [style.--level]="row.level">
+        [attr.aria-expanded]="row.open ?? null" [attr.aria-selected]="chosen.has(row.item.id)" [attr.aria-disabled]="row.item.disabled || null" [attr.tabindex]="stop===row.item.id ? 0 : -1" [style.--kit-level]="row.level">
         <i class="kit-tree-twist" aria-hidden="true">@if (row.open !== undefined) {<svg [kitIcon]="chevron"/>}</i>
         <span class="kit-tree-label">@if (itemTemplate) {<ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: row.item}"/>} @else {{{row.item.label}}}</span>
       </div>

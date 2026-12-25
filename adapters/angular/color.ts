@@ -8,15 +8,15 @@ export type { ColorLabels } from "../../src/color-model.js";
 @Component({selector:"kit-color-field",imports:[Field,Popover],changeDetection:ChangeDetectionStrategy.OnPush,host:{class:"kit-color-field"},
   template:`<kit-field [label]="label" [controlId]="controlId" [hint]="hint" [error]="error" [bare]="bare">
     <kit-popover [label]="say('pick')" align="start" triggerLook="icon" triggerClass="kit-color-trigger" [attr.inert]="locked ? '' : null">
-      <span kitTrigger class="kit-color-swatch" aria-hidden="true" [style.--color]="shown"></span>
+      <span kitTrigger class="kit-color-swatch" aria-hidden="true" [style.--kit-color]="shown"></span>
       <div class="kit-color">
         <div class="kit-color-area" role="slider" tabindex="0" autofocus [attr.aria-label]="say('area')" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="round(color.s)"
-          [attr.aria-valuetext]="say('saturation')+' '+round(color.s)+'%, '+say('brightness')+' '+round(color.v)+'%'" [style.--hue]="color.h"
+          [attr.aria-valuetext]="say('saturation')+' '+round(color.s)+'%, '+say('brightness')+' '+round(color.v)+'%'" [style.--kit-hue]="color.h"
           (pointerdown)="press($event)" (pointermove)="drag($event)" (pointerup)="done()" (keydown)="key($event)">
           <i [style.left.%]="color.s" [style.top.%]="100-color.v"></i></div>
         <input #hue type="range" class="kit-color-hue" [attr.aria-label]="say('hue')" min="0" max="359" [value]="round(color.h)" (input)="set('h',hue.valueAsNumber)" (change)="done()">
-        @if (alpha) {<input #opacity type="range" class="kit-color-alpha" [attr.aria-label]="say('opacity')" min="0" max="100" [value]="round(color.a*100)" [attr.aria-valuetext]="round(color.a*100)+'%'" [style.--color]="solid" (input)="set('a',opacity.valueAsNumber/100)" (change)="done()">}
-        @if (swatches) {<div class="kit-color-swatches">@for (swatch of swatches; track swatch) {<button type="button" class="kit-color-swatch" [attr.aria-label]="swatch" [attr.aria-pressed]="swatch===value" [style.--color]="swatch" (click)="choose(swatch)"></button>}</div>}
+        @if (alpha) {<input #opacity type="range" class="kit-color-alpha" [attr.aria-label]="say('opacity')" min="0" max="100" [value]="round(color.a*100)" [attr.aria-valuetext]="round(color.a*100)+'%'" [style.--kit-color]="solid" (input)="set('a',opacity.valueAsNumber/100)" (change)="done()">}
+        @if (swatches) {<div class="kit-color-swatches">@for (swatch of swatches; track swatch) {<button type="button" class="kit-color-swatch" [attr.aria-label]="swatch" [attr.aria-pressed]="swatch===value" [style.--kit-color]="swatch" (click)="choose(swatch)"></button>}</div>}
       </div>
     </kit-popover>
     <input #control class="kit-color-text" type="text" autocomplete="off" spellcheck="false" [id]="controlId" [attr.aria-describedby]="description" [attr.aria-invalid]="error ? true : null"
