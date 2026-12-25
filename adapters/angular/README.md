@@ -1,10 +1,10 @@
 # Angular Kit
 
-Standalone Angular 20.3 components and attribute directives. The Angular entry uses Angular Core and Common plus the kit’s own code. It shares the Solid styles, market symbols and date formatting. An application can use Angular Signal Store, an observable or plain component fields. This adapter does not create application signals.
+Standalone Angular 20.3 to 22 components and attribute directives. The Angular entry uses Angular Core and Common plus the kit’s own code. It shares the Solid styles, market symbols and date formatting. An application can use Angular Signal Store, an observable or plain component fields. This adapter does not create application signals.
 
 ## Install and import
 
-In an Angular 20.3 app with Core and Common installed, install the standalone preview package. It ships partial-Ivy output for the Angular linker.
+In an Angular 20.3 to 22 app with Core and Common installed, install the standalone preview package. It ships partial-Ivy output for the Angular linker.
 
 ```sh
 npm install https://angularkit.adsq.work/downloads/adsq-angular-kit-0.2.0.tgz

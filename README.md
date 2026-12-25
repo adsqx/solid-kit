@@ -1,6 +1,6 @@
 # Solid Kit
 
-Typed building blocks for dashboards and chat. The root entry targets Solid. [React 19](adapters/react/README.md) and [Angular 20.3](adapters/angular/README.md) have separate entry points, optional peers, and a shared set of styles, formatters and sorting rules. The adapter guides list differences in behavior. Git installation compiles the Angular entry, so allow prepare scripts even in a Solid-only app.
+Typed building blocks for dashboards and chat. The root entry targets Solid. [React 19](adapters/react/README.md) and [Angular 20.3 to 22](adapters/angular/README.md) have separate entry points, optional peers, and a shared set of styles, formatters and sorting rules. The adapter guides list differences in behavior. Git installation compiles the Angular entry, so allow prepare scripts even in a Solid-only app.
 
 ## Component docs
 
