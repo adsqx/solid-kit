@@ -55,7 +55,7 @@ To reproduce, run `npm ci`, `npm --prefix bench/dashboards ci`, then `npx playwr
 ## Install for Solid
 
 ```sh
-npm install 'git+https://github.com/adsqx/solid-kit.git' solid-js
+npm install 'git+https://github.com/adsqx/solid-kit.git' solid-js@1
 ```
 
 For a site with its own complete stylesheet, add `solidKitUnstyled()` from `@adsq/solid-kit/vite` to Vite plugins. [Styling options](CUSTOMIZATION.md) include a CSS layer for partial overrides.
