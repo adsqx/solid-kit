@@ -10,7 +10,7 @@ Each catalog uses the same inventory and includes native previews, examples and 
 
 ![The demo page](docs/dark.png)
 
-- **Small.** A part brings its own script and styles and little else: a select is 13 kB, a data table 10 kB, gzip, without the framework. [Size](#size).
+- **Small.** A part brings its own script and styles and little else: a select is 11 to 13 kB, a data table 8 to 10 kB, gzip, without the framework. [Size](#size).
 - **Solid rendering.** A slot is built once, a change of one number moves one text node, long lists and tables mount what is in view.
   [Measured block by block](bench/elements/RESULTS.md): built in half the time shadcn/ui needs, opened in a third. The page also says where the kit loses.
 - **One set of parts.** The bell opens a `Popover` with a `Card` with `Row`s. A chat bubble is a `Card`. A date field is a `Field`, a `Popover` and a `Calendar`.
@@ -103,12 +103,12 @@ One working component, script and styles together, kB gzip, framework not counte
 | Button | 2.5 | 1.6 Kobalte | 2.2 | | 40.0 | 2.9 | 13.2 |
 | Card | 3.5 | | 2.6 | | 35.6 | 3.6 | 5.2 |
 | Dialog | 6.7 | 9.5 Kobalte | 5.6 | 18.1 | 49.9 | 7.0 | 34.5 |
-| Select | 12.8 | 30.5 Kobalte | 10.6 | 36.2 | 61.0 | 11.8 | 43.9 |
-| Combobox | 12.8 | 32.3 Kobalte | 10.6 | | 81.6 | 12.1 | 43.1 |
+| Select | 12.8 | 30.5 Kobalte | 10.6 | 36.2 | 61.0 | 12.1 | 43.9 |
+| Combobox | 12.8 | 32.3 Kobalte | 10.6 | | 81.6 | 12.3 | 43.1 |
 | Tabs | 3.0 | 11.1 Kobalte | 2.5 | 10.1 | 43.5 | 3.3 | 24.8 |
 | Data table | 10.0 | 14.4 TanStack | 8.1 | | 228.4 | 10.0 | 74.0 |
-| Date picker | 12.6 | 45.3 Ark UI | 10.4 | | 133.4 | 11.9 | 66.9 |
-| All eight in one app | 26.7 | | 21.9 | | 286.9 | 27.9 | 127.7 |
+| Date picker | 12.6 | 45.3 Ark UI | 10.4 | | 133.4 | 12.1 | 66.9 |
+| All eight in one app | 26.7 | | 21.9 | | 286.9 | 28.2 | 127.7 |
 
 Kobalte, Radix and TanStack ship no styles, so their figures are before any look; Kobalte's button is lighter than the kit's for
 that reason. The libraries do not do the same things: MUI's table is its Data Grid. react-aria, react-day-picker, versions, the

@@ -24,14 +24,14 @@
   "kind": "angular",
   "library": "kit",
   "name": "select",
-  "js": 6383,
+  "js": 6595,
   "css": 5462
  },
  {
   "kind": "angular",
   "library": "kit",
   "name": "combobox",
-  "js": 6621,
+  "js": 6858,
   "css": 5462
  },
  {
@@ -52,14 +52,14 @@
   "kind": "angular",
   "library": "kit",
   "name": "datepicker",
-  "js": 6931,
+  "js": 7107,
   "css": 4982
  },
  {
   "kind": "angular",
   "library": "kit",
   "name": "all",
-  "js": 18837,
+  "js": 19159,
   "css": 9083
  },
  {
