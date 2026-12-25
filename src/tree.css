@@ -1,7 +1,7 @@
 .kit-tree {min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;}
 .kit-tree-row.kit-choice-item {min-height:var(--kit-row-size,2rem);gap:.3rem;padding-block:0;padding-inline-start:calc((var(--kit-level) - 1) * var(--kit-tree-indent,1rem) + .25rem);white-space:nowrap;content-visibility:visible;}
 .kit-tree .kit-tree-row[aria-expanded=true]:not(:hover,:focus-visible) {background:transparent;}
-.kit-tree .kit-tree-row.kit-choice-item[aria-selected=true] {background:var(--control-active);color:var(--ink);} .kit-tree[data-window] .kit-tree-row.kit-choice-item {height:var(--kit-row-size);min-height:0;}
+.kit-tree .kit-tree-row.kit-choice-item[aria-selected=true] {background:var(--kit-pick,var(--control-active));color:var(--kit-on-pick,var(--ink));} [aria-selected=true] > .kit-tree-twist {color:inherit;} .kit-tree[data-window] .kit-tree-row.kit-choice-item {height:var(--kit-row-size);min-height:0;}
 .kit-tree-twist {font-style:normal;display:grid;flex:none;place-items:center;align-self:stretch;width:1.25rem;color:var(--muted);font-size:.7rem;} .kit-tree-twist > svg {rotate:-90deg;transition:rotate .15s;} [aria-expanded=true] > .kit-tree-twist > svg {rotate:0deg;}
 [dir=rtl] [aria-expanded=false] > .kit-tree-twist > svg {rotate:90deg;}
 .kit-tree-label {display:flex;flex:1;align-items:center;gap:.4rem;min-width:0;overflow:hidden;text-overflow:ellipsis;} .kit-tree-empty {padding:.5rem;color:var(--muted);font-size:.84rem;}

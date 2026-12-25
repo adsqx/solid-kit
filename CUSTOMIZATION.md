@@ -37,9 +37,20 @@ Colours and surfaces are in [`src/tokens.css`](src/tokens.css): `--background`, 
 | Panels and windows | `--kit-popup-fill`, `--kit-popup-radius`, `--kit-popup-max-height`, `--kit-panel-width`, `--kit-panel-height`, `--kit-item-height`, `--kit-item-radius`, `--kit-dialog-width`, `--kit-dialog-pad`, `--kit-sheet-radius`, `--kit-backdrop`, `--kit-tooltip-fill`, `--kit-tooltip-ink`, `--kit-tooltip-radius`, `--kit-toaster-width` |
 | Data | `--kit-lead`, `--kit-row-about`, `--kit-table-head`, `--kit-progress`, `--kit-progress-fill`, `--kit-bar`, `--kit-bar-fill`, `--kit-spark`, `--kit-height`, `--kit-ring-size` |
 | Chat | `--kit-bubble`, `--kit-bubble-pad`, `--kit-bubble-radius`, `--kit-code-fill`, `--kit-code-height`, `--kit-mono` |
+| Lettering | `--kit-display` (the font of titles and figures), `--kit-display-weight`, `--kit-display-scale`, `--kit-display-space`, `--kit-eyebrow-ink`, `--kit-eyebrow-font`, `--kit-eyebrow-weight`, `--kit-eyebrow-space`, `--kit-button-weight`, `--kit-button-space` |
+| Lines and corners | `--kit-stroke` (their width), `--kit-edge` (the line of controls), `--kit-corner` (a `corner-shape`, where the browser has it), `--kit-dialog-radius`, `--kit-toast-radius`, `--kit-message-radius`, `--kit-chip-radius` |
+| Depth and press | `--kit-raised-shadow`, `--kit-float-shadow`, `--kit-button-shadow`, `--kit-press` (a `transform`), `--kit-press-shadow` |
+| Main action and picked state | `--kit-solid`, `--kit-on-solid`, `--kit-solid-line`, `--kit-solid-dots`, `--kit-pick`, `--kit-on-pick`, `--kit-pick-line`, `--kit-on-choice` |
+| Tinted things | `--kit-accent-fill` (a gradient), `--kit-accent-line`, `--kit-bubble-fill` (a gradient), `--kit-bubble-line`, `--kit-message-tone`, `--kit-badge-fill`, `--kit-badge-pad`, `--kit-badge-radius`, `--kit-badge-shadow`, `--kit-badge-mask`, `--kit-badge-turn`, `--kit-avatar-fill`, `--kit-avatar-ink` |
+| Decoration | `--kit-sticker`, `--kit-on-sticker`, `--kit-sticker-rim`, `--kit-sticker-radius`, `--kit-stamp`, `--kit-marker`, `--kit-on-marker`, `--kit-marquee-time`, `--kit-fan-card`, `--kit-fan-step`, `--kit-fan-turn` |
 | The rest | `--kit-avatar`, `--kit-coin`, `--kit-day`, `--kit-day-radius`, `--kit-code`, `--kit-slide`, `--kit-sidebar`, `--kit-sidebar-height`, `--kit-command-height`, `--kit-skeleton-radius` |
 
-A skin is a set of these under one attribute. [`src/skins.css`](src/skins.css) has `neutral` (close to shadcn's default), `terminal` and `soft`: copy one and change the values.
+### A skin of your own
+
+A skin is a set of these under one attribute. Copy a file from [`src/skins/`](src/skins), change the name and the values, and leave out what you do not need: a missing variable is the kit's own value.
+Keep its first rule, `:where([data-skin])`. It clears what a skin around yours has set. Colours and surfaces are the plain names (`--ink`, `--sheet`), all else starts with `--kit-`.
+A skin without a font takes the one of the page. A web font belongs in the file of the skin, as an `@font-face`: the browser fetches it when a text needs it.
+
 A value that differs by theme is written once, for both: `--kit-line: var(--kit-dark, #333) var(--kit-light, #ddd)`. It then follows the nearest `data-theme`, however themes and skins nest.
 
 A panel, a window or a toast that closes plays its closing animation with the class `kit-leaving`. It takes no clicks and readers do not see it. Give that class

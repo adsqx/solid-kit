@@ -1,0 +1,6 @@
+/* Old Terminal was phosphor green; keep its silhouette in both modes. */
+:root[data-skin=terminal][data-theme=light]{color-scheme:light;--background:#eef6ef;--sheet:#f8fff8;--ink:#122c20;--muted:#456452;--accent:#11613a;--border:#95b9a2;--control:#e7f2e9;--control-active:#cce6d5;--field-bg:#fcfffb;--card-fill:var(--sheet);--card-line:var(--border);--positive:#165c37;--negative:#9a3430;}
+:root[data-skin=terminal] :is(.specimen,.skin-select select){font-family:var(--mono)}
+:root[data-skin=terminal] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1){font-weight:550;letter-spacing:-.08em}
+:root[data-skin=terminal] .kl-windowbar{border-bottom-style:dashed}
+:root[data-skin=terminal] .kl-grid{stroke-dasharray:3 6}

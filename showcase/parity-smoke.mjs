@@ -8,7 +8,7 @@ const require=createRequire(resolve(here,'upstream/package.json'));
 const {chromium,devices}=require('playwright');
 const frameworks=['solid','angular','react'];
 const deployed={'solid':'solidkit','angular':'angularkit','react':'reactkit'};
-const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
+const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webp':'image/webp'};
 const live=process.argv.includes('--live');
 const sampleOnly=process.argv.includes('--sample');
 const targets=Object.fromEntries(frameworks.map(f=>[f,resolve(process.env.KIT_CATALOG_ROOT||resolve(here,'dist-catalog'),f+'-kit')]));

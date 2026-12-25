@@ -9,8 +9,6 @@
 .doc-block>.skin-picker{margin-top:12px}
 :root[data-skin][data-theme=dark]{--kit-dark:initial;--kit-light: ;}
 :root[data-skin][data-theme=light]{--kit-dark: ;--kit-light:initial;}
-/* Old Terminal was phosphor green; keep its silhouette in both modes. */
-:root[data-skin=terminal][data-theme=light]{color-scheme:light;--background:#eef6ef;--sheet:#f8fff8;--ink:#122c20;--muted:#456452;--accent:#11613a;--border:#95b9a2;--control:#e7f2e9;--control-active:#cce6d5;--field-bg:#fcfffb;--card-fill:var(--sheet);--card-line:var(--border);--positive:#165c37;--negative:#9a3430;}
 :root[data-skin] {
   --page:var(--background);--surface:var(--sheet);--well:color-mix(in srgb,var(--page) 30%, var(--surface));--top:color-mix(in srgb,var(--page) 96%,transparent);
   --side:color-mix(in srgb,var(--page) 66%,var(--surface));--ink-doc:var(--ink);--second:color-mix(in srgb,var(--ink) 70%,var(--muted));
@@ -21,40 +19,12 @@
 :root[data-skin] :is(.kl-window,.feature-card,.hero-figure,.card-link,.previewbox,.codebox,.more-props,.api-list,.kit-landing .kl-features a){border-radius:var(--card-corner)}
 :root[data-skin] :is(.kit-landing .kl-actions a,.tool-btn,.frameworks,.frameworks a,.tag,.mark,.anchorbar a,.skin-select select,.landing-theme,.search-wrap input){border-radius:var(--kit-doc-radius)}
 :root[data-skin] .kit-landing{--kl-radius:var(--kit-doc-radius)}
-:root[data-skin=terminal] :is(.specimen,.skin-select select){font-family:var(--mono)}
-:root[data-skin=terminal] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1){font-weight:550;letter-spacing:-.08em}
-:root[data-skin=terminal] .kl-windowbar{border-bottom-style:dashed}
-:root[data-skin=terminal] .kl-grid{stroke-dasharray:3 6}
-:root[data-skin=soft] .kl-window{box-shadow:var(--card-shadow)}
-:root[data-skin=soft] .kl-windowbar{padding-inline:18px}
-:root[data-skin=soft] .kl-graph{color:var(--accent)}
-:root[data-skin=soft] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1){font-weight:520;letter-spacing:-.055em}
-:root[data-skin=vintage-cinema]{
-  --cinema-display:Georgia,'Times New Roman',serif;
-  --cinema-ribbon:var(--kit-dark,#603136) var(--kit-light,#792f35);
-  --cinema-brass:var(--kit-dark,#b29365) var(--kit-light,#967248);
-}
-:root[data-skin=vintage-cinema] body{font-family:system-ui,sans-serif}
-:root[data-skin=vintage-cinema] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1,.kl-section-head h2,.kl-features strong,.grouphead h2,.block-title,.logo-link,.kl-balance p){font-family:var(--cinema-display);font-weight:normal;letter-spacing:-.042em}
-:root[data-skin=vintage-cinema] :is(.kl-window,.hero-figure,.previewbox){border:1px solid var(--cinema-brass);box-shadow:0 3px 0 var(--page),0 4px 0 var(--cinema-brass)}
-:root[data-skin=vintage-cinema] .kl-windowbar,:root[data-skin=vintage-cinema] .previewhead{background:var(--cinema-ribbon);color:#fff1d2;border-bottom:3px double #cda56e}
-:root[data-skin=vintage-cinema] .kl-window-tag{color:#fff1d2;border-color:#cda56e;border-radius:0}
-:root[data-skin=vintage-cinema] .kl-dots i{width:3px;height:9px;border:0;border-radius:1px;background:#d6b37a}
-:root[data-skin=vintage-cinema] .kl-demo{position:relative;border-inline:9px solid var(--surface);background:repeating-linear-gradient(90deg,transparent 0 17px,color-mix(in srgb,var(--cinema-brass) 5%,transparent) 17px 18px);padding-bottom:18px}
-:root[data-skin=vintage-cinema] .kl-demo::after{content:'';position:absolute;left:8px;right:8px;bottom:2px;height:4px;background:repeating-linear-gradient(90deg,var(--cinema-brass) 0 6px,transparent 6px 16px);opacity:.7;pointer-events:none}
-:root[data-skin=vintage-cinema] .kl-live-row,:root[data-skin=vintage-cinema] .kl-eyebrow{letter-spacing:.16em}
-:root[data-skin=vintage-cinema] :is(.kl-feature-section,.kl-native,.kl-native-body){border-top:3px double var(--cinema-brass)}
-:root[data-skin=vintage-cinema] .kl-features a{border-top:3px double var(--cinema-brass)}
-:root[data-skin=vintage-cinema] .kl-actions .kl-primary{background:var(--cinema-ribbon);color:#fff1d2;border-color:var(--cinema-brass)}
-:root[data-skin=vintage-cinema] .specimen{font-family:var(--cinema-display)}
 @media(prefers-reduced-motion:reduce){.skin-select select{scroll-behavior:auto}}
-/* A theatre-programme title and the brass reel numbering only appear in the cinema look. */
-:root[data-skin=vintage-cinema] .kl-copy h1{font-style:italic;letter-spacing:-.055em}
-:root[data-skin=vintage-cinema] .kl-windowbar:after{content:"35 MM";margin-left:auto;font:600 9px/1.3 var(--mono);letter-spacing:.15em;color:#f5dcad}
-:root[data-skin=vintage-cinema] .kl-window-tag{order:1;margin-left:0}
-:root[data-skin=vintage-cinema] .kl-eyebrow:after{content:"";width:45px;height:4px;border-block:1px solid var(--cinema-brass);opacity:.8}
 @media(max-width:365px){
   :root[data-skin] .kit-home .top{column-gap:4px;padding-inline:9px}
   :root[data-skin] .kit-home .landing-nav{gap:1px}
   :root[data-skin] .kit-home .top :is(.landing-nav,.frameworks) a{font:600 11px/1.4 system-ui,sans-serif;padding-inline:3px}
 }
+/* Titles take the lettering of the skin. */
+:root[data-skin] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1,.kl-section-head h2,.grouphead h2,.block-title,.kl-features strong,.logo-link,.kl-balance p){font-family:var(--kit-display,inherit);font-weight:var(--kit-display-weight,600);letter-spacing:var(--kit-display-space,-.03em)}
+:root[data-skin] :is(.kl-eyebrow,.kicker){color:var(--kit-eyebrow-ink,var(--hot));letter-spacing:var(--kit-eyebrow-space,.08em)}

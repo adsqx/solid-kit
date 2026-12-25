@@ -33,6 +33,7 @@ try {
       './styles/*.css': './adapters/angular/styles/*.css',
       './tokens.css': './src/tokens.css',
       './skins.css': './src/skins.css',
+      './skins/*.css': './src/skins/*.css',
       './coins/*': './coins/*',
       './package.json': './package.json',
     },
@@ -53,6 +54,7 @@ try {
   for (const file of await readdir(join(root, 'src'))) {
     if (file.endsWith('.css')) await cp(join(root, 'src', file), join(temp, 'src', file));
   }
+  await cp(join(root, 'src/skins'), join(temp, 'src/skins'), { recursive: true });
   await writeFile(join(temp, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
   await writeFile(join(temp, 'README.md'), `# Angular Kit
 

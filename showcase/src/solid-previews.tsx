@@ -2,7 +2,6 @@ import { For, Show, createSignal, onMount, type JSX } from 'solid-js';
 import { render } from 'solid-js/web';
 import * as K from '../upstream/src/index';
 import '../upstream/src/tokens.css';
-import '../upstream/src/skins.css';
 declare const __SOLID_USAGE__: Record<string, string>;
 
 const choices = [{ value: 'overview', label: 'Overview' }, { value: 'activity', label: 'Activity' }];
@@ -129,6 +128,11 @@ const views: Record<string, () => JSX.Element> = {
   Trace: () => <K.Trace data-frame="wide" title="Prepare workspace" open steps={[{ id: 'read', kind: 'tool', title: 'Read settings', status: 'done', startedAt: 0, endedAt: 120, output: 'theme: dark' }]}/>,
   TraceStep: () => <K.Trace data-frame="wide" title="Prepare workspace" state="done" open><K.TraceStep title="Read settings" state="done" note="120 ms"/></K.Trace>,
   Questionnaire: () => { const [name, setName] = createSignal(''); return <div data-frame="wide"><K.Questionnaire questions={questions} onDone={answers => setName(answers['workspace']?.own ?? '')}/><Show when={name()}><output>{name()}</output></Show></div>; },
+  Sticker: () => <K.Sticker movable motion="stick" turn={-6} style={{ 'font-size': '1.4rem' }}>No fees</K.Sticker>,
+  Stamp: () => <K.Stamp text="APPROVED · APPROVED · " center="OK" motion="stick" turn={-12}/>,
+  Marker: () => <p style={{ 'font-size': '1.4rem' }}>Open an account <K.Marker motion>in three minutes</K.Marker>.</p>,
+  Marquee: () => <K.Marquee label="Exchange rates" data-frame="wide"><span>EUR 4.31</span><span>USD 3.94</span><span>GBP 5.02</span><span>CHF 4.58</span></K.Marquee>,
+  Fan: () => <K.Fan data-frame="wide"><For each={records}>{row => <K.Card title={row.name}>{row.status}</K.Card>}</For></K.Fan>,
   Avatar: () => <K.Avatar name="Alex Morgan"/>,
   Coin: () => <K.Coin symbol="BTC"/>,
   coinMarks: () => <output data-frame="wide" style={{ 'overflow-wrap': 'anywhere' }}>{[...K.coinMarks].sort().join(', ')}</output>,

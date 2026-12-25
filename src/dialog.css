@@ -1,19 +1,19 @@
 /* A window: --kit-dialog-width, --kit-fill, --kit-line, --kit-radius, --kit-dialog-pad. */
 .kit-dialog {
   box-sizing:border-box;margin:auto;width:min(var(--kit-dialog-width,30rem),calc(100% - 24px));max-width:none;max-height:calc(100dvh - 28px);padding:0;overflow:hidden;
-  border:1px solid var(--kit-line,var(--border));border-radius:var(--kit-radius,28px);background:var(--kit-fill,var(--sheet));color:var(--ink);box-shadow:var(--kit-shadow,0 20px 70px #0007);
+  border:var(--kit-stroke,1px) solid var(--kit-line,var(--kit-edge,var(--border)));border-radius:var(--kit-radius,var(--kit-dialog-radius,28px));corner-shape:var(--kit-corner,round);background:var(--kit-fill,var(--sheet));color:var(--ink);box-shadow:var(--kit-shadow,var(--kit-float-shadow,0 20px 70px #0007));
 }
 .kit-dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:kit-window .16s ease-out;}
 @keyframes kit-window {from {opacity:0;transform:translateY(-6px) scale(.98);}}
 .kit-dialog::backdrop {background:var(--kit-backdrop,#0b0b1c80);animation:kit-dim .16s ease-out;} @keyframes kit-dim {from {opacity:0;}}
 .kit-dialog.kit-leaving {display:grid;grid-template-rows:auto minmax(0,1fr) auto;} .kit-dialog.kit-leaving::backdrop {animation:kit-dim .14s ease-in reverse forwards;}
 .kit-dialog-head {display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:3.5rem;box-sizing:border-box;padding:.4rem .75rem .4rem var(--kit-dialog-pad,1.1rem);border-bottom:1px solid var(--border);}
-.kit-dialog-head .kit-title {font-size:1.02rem;outline:none;}
+.kit-dialog-head .kit-title {font-size:calc(1.02rem * var(--kit-display-scale,1));outline:none;}
 .kit-dialog-body {min-height:0;overflow:auto;overscroll-behavior:contain;padding:.9rem var(--kit-dialog-pad,1.1rem) calc(1.1rem + env(safe-area-inset-bottom,0px));}
 .kit-dialog-foot {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding:.75rem var(--kit-dialog-pad,1.1rem) calc(.75rem + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border);}
 .kit-dialog-head + .kit-dialog-foot {border-top:0;} .kit-dialog-head > div {min-width:0;padding-block:.3rem;} .kit-dialog-head .kit-hint {margin-top:.1rem;}
 @media (max-width:620px) {
-  .kit-dialog:not([data-side]) {width:100%;margin:auto 0 0;max-height:calc(100dvh - clamp(12px,4dvh,32px));border-width:1px 0 0;border-radius:var(--kit-radius,28px) var(--kit-radius,28px) 0 0;}
+  .kit-dialog:not([data-side]) {width:100%;margin:auto 0 0;max-height:calc(100dvh - clamp(12px,4dvh,32px));border-width:1px 0 0;border-radius:var(--kit-radius,var(--kit-dialog-radius,28px)) var(--kit-radius,var(--kit-dialog-radius,28px)) 0 0;}
   .kit-dialog[open]:not([data-side]) {--to:0 28px;animation-name:kit-slide;}
 }
 /* On an edge of the screen: --kit-dialog-width is its width, or its height at the top and the bottom. */

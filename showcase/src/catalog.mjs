@@ -110,6 +110,13 @@ Spinner|An animated sign that work is in progress.|Give it an accessible label a
 Skeleton|Placeholder lines shaped like the content that is loading.|Choose a line count that resembles the final content. Replace it with actual content or an error state.
 Wait|A compact waiting state with optional text.|Describe the operation when a generic loading message would not explain the delay.
 `],
+["decoration","Stickers & stamps","Put a hand-made accent on a page: things that stick, turn, run and fan out.",`
+Sticker|A label with a rim that lands, floats, sways or can be dragged about.|Say one short thing per sticker and keep it off the text. Give one that is only an ornament aria-hidden.
+Stamp|A rubber stamp with words around a ring.|Repeat a short phrase around the ring and put a sign in the middle. Readers hear the words once.
+Marker|Words under a highlighter stroke.|Mark two or three words of a headline, not a whole sentence.
+Marquee|A strip of short items that runs round and round.|Use it for things nobody has to read, such as rates or names. It stops under the pointer, in focus and for reduced motion.
+Fan|Up to seven things held like a hand of cards.|Give it cards of the same size. The one that is pointed at or focused comes out of the hand.
+`],
 ["conversation","Conversation","Compose messages, assistant traces and input controls.",`
 ChatLog|A scrolling region for a sequence of conversation turns.|Supply the messages in chronological order and label the conversation so the region can be identified.
 Bubble|A single message turn with optional author and status.|Set the direction to match the sender. Distinguish the speaker in text, not only by bubble colour.

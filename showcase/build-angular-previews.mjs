@@ -114,7 +114,6 @@ const angularPlugin = {
 await build({absWorkingDir:root,outfile:resolve(target,'assets/previews.js'),entryPoints:['.aot/src/catalog-angular.generated.js'],bundle:true,minify:true,format:'esm',target:'es2022',plugins:[angularPlugin],define:{ngDevMode:'false',ngJitMode:'false',ngI18nClosureMode:'false'}});
 await build({absWorkingDir:root,outfile:resolve(target,'assets/previews.css'),bundle:true,minify:true,
   stdin:{contents:`@import "./upstream/src/tokens.css";
-    @import "./upstream/src/skins.css";
     @import "./upstream/adapters/angular/styles.css";
     kit-catalog-angular { display:contents; }
     .specimen > kit-catalog-angular > * { min-width:0; max-width:100%; }

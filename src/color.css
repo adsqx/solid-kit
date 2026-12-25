@@ -1,9 +1,9 @@
 .kit-color-field .kit-field-box > .kit-popover {display:flex;flex:none;padding-left:.55rem;}
-.kit-color-swatch {flex:none;width:1.5rem;height:1.5rem;margin:0;padding:0;border:1px solid var(--border);border-radius:var(--kit-color-swatch-radius,.4rem);background:linear-gradient(var(--kit-color,transparent),var(--kit-color,transparent)),conic-gradient(#bbb 25%,#fff 0 50%,#bbb 0 75%,#fff 0) 0 0 / .6rem .6rem;cursor:pointer;}
+.kit-color-swatch {flex:none;width:1.5rem;height:1.5rem;margin:0;padding:0;border:var(--kit-stroke,1px) solid var(--kit-edge,var(--border));border-radius:var(--kit-chip-radius,.4rem);corner-shape:var(--kit-corner,round);background:linear-gradient(var(--kit-color,transparent),var(--kit-color,transparent)),conic-gradient(#bbb 25%,#fff 0 50%,#bbb 0 75%,#fff 0) 0 0 / .6rem .6rem;cursor:pointer;}
 .kit-button.kit-color-trigger {width:auto;min-width:0;min-height:0;padding:0;border:0;background:none;}
 .kit-color-swatch:focus-visible {outline:2px solid var(--accent);outline-offset:2px;} @media (pointer:coarse) {.kit-color-swatch {width:2rem;height:2rem;}}
 .kit-color {display:grid;gap:.65rem;width:14rem;max-width:100%;}
-.kit-color-area {position:relative;height:9rem;border-radius:var(--kit-item-radius,.55rem);background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--kit-hue) 100% 50%));cursor:crosshair;touch-action:none;}
+.kit-color-area {position:relative;height:9rem;border-radius:var(--kit-item-radius,.55rem);corner-shape:var(--kit-corner,round);background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--kit-hue) 100% 50%));cursor:crosshair;touch-action:none;}
 .kit-color-area:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
 .kit-color-area > i {position:absolute;width:.8rem;height:.8rem;margin:-.4rem;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0009;pointer-events:none;}
 .kit-color:is(#kit,.kit-color) > input {appearance:none;width:100%;height:.8rem;min-height:0;margin:0;padding:0;border:0;border-radius:99rem;cursor:pointer;touch-action:none;}

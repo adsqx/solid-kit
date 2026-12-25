@@ -10,7 +10,7 @@ In an Angular 20.3 app with Core and Common installed, install the standalone pr
 npm install https://angularkit.adsq.work/downloads/adsq-angular-kit-0.2.0.tgz
 ```
 
-Add the two imports to a global stylesheet. Include `@adsq/angular-kit/skins.css` to opt into the additional skins.
+Add the two imports to a global stylesheet. A skin is one more sheet: `@import "@adsq/angular-kit/skins/elegant.css";` and `data-skin="elegant"` on the page or on a part of it. [The skins](../../README.md#look).
 
 ```css
 @import "@adsq/angular-kit/tokens.css";
@@ -80,6 +80,7 @@ Import the names directly from `@adsq/angular-kit`. For most components the tag 
 | Area | Components and conventions |
 | --- | --- |
 | Surfaces | `Card`, `CardHeader`, `details[kitFold]`, `details[kitFoldCard]`, `Accordion`, `Separator`, `ButtonGroup`, `AspectRatio`, `ScrollArea`, `Prose`, `Split` (project the first pane with `kitFirst`), `Carousel` |
+| Decoration | `[kitSticker]` (it can be moved about), `kit-stamp`, `mark[kitMarker]`, `kit-marquee` with an `ng-template`, `[kitFan]` |
 | Values | `Stat`, `Badge`, `StatusDot`, `kbd[kitKbd]`, `Avatar`, `Coin`, `Alert`, `Message`, `Empty`, `Progress`, `Spinner`, `Skeleton`, `Wait`. Serve packaged coin marks under `/coins/` or set `path`. |
 | Records | `ul[kitRows]`, `li[kitRow]`, `dl[kitFacts]`, `div[kitFact]`, `Table` surrounding your own table, `Each`, `DataTable`, `VirtualList`, `Pagination` |
 | Charts | `LineChart` takes time-ordered `{time,value}` points with epoch milliseconds. Pixel thinning preserves local extrema. The pointer uses binary search. `Sparkline`, `RingDial`, `BarChart`, `DotMeter` and `DotStrip` share the theme. |

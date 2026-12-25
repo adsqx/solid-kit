@@ -31,6 +31,7 @@ export { CodeBlock } from "./code";
 export { Trace, TraceStep, type StepState, type TraceItem, type TraceKind, type TraceLabels, type TraceProps, type TraceStatus, type TraceStepProps } from "./trace";
 export { Questionnaire, type Answer, type Question } from "./questionnaire";
 export { Avatar, Coin } from "./Coin";
+export { Fan, Marker, Marquee, Stamp, Sticker } from "./stickers";
 export { drawn as coinMarks } from "./coins";
 export { LineChart, type ChartPoint } from "./LineChart";
 export { BarChart, Sparkline, type Bar } from "./bars";

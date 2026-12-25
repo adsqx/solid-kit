@@ -1,0 +1,4 @@
+:root[data-skin=soft] .kl-window{box-shadow:var(--card-shadow)}
+:root[data-skin=soft] .kl-windowbar{padding-inline:18px}
+:root[data-skin=soft] .kl-graph{color:var(--accent)}
+:root[data-skin=soft] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1){font-weight:520;letter-spacing:-.055em}

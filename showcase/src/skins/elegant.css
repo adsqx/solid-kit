@@ -1,0 +1,9 @@
+/* Elegant: letterhead. The heading stands on a rule, the preview in the frame of a certificate. */
+:root[data-skin=elegant] body{font-family:"Instrument Sans Variable","Avenir Next",system-ui,sans-serif}
+:root[data-skin=elegant] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1){font-size:clamp(50px,7vw,104px);line-height:.95;letter-spacing:-.025em}
+:root[data-skin=elegant] :is(.kl-section-head h2,.grouphead h2){font-size:clamp(30px,3.6vw,44px)}
+:root[data-skin=elegant] .kl-balance p{font-size:clamp(36px,4.4vw,56px)}
+:root[data-skin=elegant] :is(.kl-features strong,.block-title){font-size:23px}
+:root[data-skin=elegant] .logo-link{font-size:21px}
+:root[data-skin=elegant] :is(.kl-window,.previewbox,.kl-features a){box-shadow:var(--kit-raised-shadow)}
+:root[data-skin=elegant] .kl-window{padding:4px}
