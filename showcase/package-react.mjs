@@ -4,6 +4,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { styleGraph } from "../adapters/styles-graph.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
@@ -67,9 +68,23 @@ try {
   await writeFile(join(stage, "styles.css"), tokens + "\n" + emittedCss.text);
   await cp(join(root, "src/skins.css"), join(stage, "skins.css"));
   await writeFile(join(stage, "style.d.ts"), "export {};\n");
+  // One entry for each module that brings its own sheets: an app that uses a few blocks does not need styles.css.
+  await mkdir(join(stage, "css"), { recursive: true });
+  await mkdir(join(stage, "components"), { recursive: true });
+  const checker = program.getTypeChecker();
+  for (const [module, sheets] of await styleGraph()) {
+    const file = program.getSourceFile(join(root, "adapters/react", module + ".tsx").split("\\").join("/"));
+    if (!file) continue;
+    const names = checker.getExportsOfModule(checker.getSymbolAtLocation(file))
+      .filter(symbol => (symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol).flags & ts.SymbolFlags.Value).map(symbol => symbol.name);
+    for (const sheet of sheets) await cp(join(root, "src", sheet), join(stage, "css", sheet));
+    await writeFile(join(stage, "components", module + ".js"), '"use client";\n' + sheets.map(sheet => `import "../css/${sheet}";\n`).join("")
+      + `export { ${names.join(", ")} } from "../adapters/react/${module}.js";\n`);
+    await writeFile(join(stage, "components", module + ".d.ts"), `export * from "../adapters/react/${module}.js";\n`);
+  }
   await cp(join(root, "coins"), join(stage, "coins"), { recursive: true });
   await cp(join(root, "LICENSE"), join(stage, "LICENSE"));
-  await writeFile(join(stage, "README.md"), "# React Kit\n\nNative React 19 components from the [React Kit catalog](https://reactkit.adsq.work/).\n\n```tsx\nimport \"@adsq/react-kit/styles.css\";\nimport { Kbd } from \"@adsq/react-kit\";\n\nexport const Shortcut = () => <Kbd>⌘ K</Kbd>;\n```\n\nImport styles once in your app entry. Skins are optional via `@adsq/react-kit/skins.css`; `@adsq/react-kit/coins/*` exposes the bundled icon assets.\n");
+  await writeFile(join(stage, "README.md"), "# React Kit\n\nNative React 19 components from the [React Kit catalog](https://reactkit.adsq.work/).\n\n```tsx\nimport \"@adsq/react-kit/styles.css\";\nimport { Kbd } from \"@adsq/react-kit\";\n\nexport const Shortcut = () => <Kbd>⌘ K</Kbd>;\n```\n\nImport styles once in your app entry. With a bundler, an import from `@adsq/react-kit/components/button` brings only the styles of that module (add `tokens.css` once). Skins are optional via `@adsq/react-kit/skins.css`; `@adsq/react-kit/coins/*` exposes the bundled icon assets.\n");
   const styles = Object.fromEntries(["styles.css", "tokens.css", "skins.css"].map(name => [
     "./" + name, { types: "./style.d.ts", default: "./" + name },
   ]));
@@ -79,6 +94,7 @@ try {
     sideEffects: ["**/*.css"], main: "./adapters/react/index.js", types: "./adapters/react/index.d.ts",
     peerDependencies, exports: {
       ".": { types: "./adapters/react/index.d.ts", import: "./adapters/react/index.js", default: "./adapters/react/index.js" },
+      "./components/*": { types: "./components/*.d.ts", import: "./components/*.js", default: "./components/*.js" },
       ...styles, "./coins/*": "./coins/*", "./package.json": "./package.json",
     },
   }, null, 2) + "\n");

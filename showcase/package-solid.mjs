@@ -12,7 +12,7 @@ try {
   const {name,version,type,license,repository,sideEffects,exports:entries,peerDependencies} =
     JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
   const exports = Object.fromEntries(Object.entries(entries).filter(([key]) =>
-    !['./react','./angular','./angular.css'].includes(key)));
+    !/^\.\/(react|angular)(\W|$)/.test(key)));
   await writeFile(resolve(stage,'package.json'),JSON.stringify({
     name,version,type,license,repository,sideEffects,exports,
     description:'Typed, composable UI components for SolidJS.',

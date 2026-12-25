@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Directive, EventEmitter, Input, Output, booleanAttribute, numberAttribute } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Directive, EventEmitter, Injector, Input, Output, afterNextRender, booleanAttribute, inject, numberAttribute } from "@angular/core";
 import { clamp, hostElement, navigate, uid } from "./shared.js";
 
 @Directive({selector:"[kitInputGroup],kit-input-group",host:{class:"kit-field-box",role:"group"}})
@@ -133,10 +133,11 @@ export class Checkbox {
   @Input({transform:booleanAttribute}) required=false;
   @Input({transform:booleanAttribute}) disabled=false;
   @Output() readonly checkedChange=new EventEmitter<boolean>();
+  private readonly injector=inject(Injector);
   change(input:HTMLInputElement) {
     this.checkedChange.emit(input.checked);
-    input.checked=this.checked;
-    input.indeterminate=this.indeterminate;
+    // The owner's new value arrives with the next render. Only then is it known whether the change was taken.
+    afterNextRender(()=>{ input.checked=this.checked; input.indeterminate=this.indeterminate; },{injector:this.injector});
   }
 }
 @Component({selector:"kit-switch",changeDetection:ChangeDetectionStrategy.OnPush,template:choice})
@@ -152,6 +153,7 @@ export type RadioOption<T extends string=string> = {value:T; label:string; hint?
   }`})
 export class RadioGroup<T extends string> {
   private readonly host=hostElement();
+  private readonly injector=inject(Injector);
   @Input({required:true}) label!:string;
   @Input({required:true}) options:readonly RadioOption<T>[]=[];
   @Input() name=uid();
@@ -161,7 +163,7 @@ export class RadioGroup<T extends string> {
   @Output() readonly valueChange=new EventEmitter<T>();
   choose(next:T) {
     this.valueChange.emit(next);
-    for (const radio of this.host.querySelectorAll("input")) radio.checked=radio.value===this.value;
+    afterNextRender(()=>{ for (const radio of this.host.querySelectorAll("input")) radio.checked=radio.value===this.value; },{injector:this.injector});
   }
 }
 

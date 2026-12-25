@@ -30,6 +30,7 @@ try {
     exports: {
       '.': { types: component + '.d.ts', import: component + '.js', default: component + '.js' },
       './styles.css': './adapters/angular/styles.css',
+      './styles/*.css': './adapters/angular/styles/*.css',
       './tokens.css': './src/tokens.css',
       './skins.css': './src/skins.css',
       './coins/*': './coins/*',
@@ -47,6 +48,8 @@ try {
   await cp(join(root, 'coins'), join(temp, 'coins'), { recursive: true });
   await cp(join(root, 'LICENSE'), join(temp, 'LICENSE'));
   await cp(join(root, 'adapters/angular/styles.css'), join(temp, 'adapters/angular/styles.css'));
+  await cp(join(root, 'adapters/angular/host.css'), join(temp, 'adapters/angular/host.css'));
+  await cp(join(root, 'adapters/angular/styles'), join(temp, 'adapters/angular/styles'), { recursive: true });
   for (const file of await readdir(join(root, 'src'))) {
     if (file.endsWith('.css')) await cp(join(root, 'src', file), join(temp, 'src', file));
   }
