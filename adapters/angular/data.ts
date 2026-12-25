@@ -19,7 +19,7 @@ export class RowValue {}
 @Directive({selector:"[kitDetail]"})
 export class RowDetail {}
 @Component({selector:"li[kitRow]",changeDetection:ChangeDetectionStrategy.OnPush,
-  host:{class:"kit-row","[attr.data-slim]":"valued() || detailed() ? null : ''","[attr.aria-busy]":"busy || null"},
+  host:{"[attr.title]":"null",class:"kit-row","[attr.data-slim]":"valued() || detailed() ? null : ''","[attr.aria-busy]":"busy || null"},
   template:`<span class="kit-row-lead"><ng-content select="[kitLead]"/></span>
     <div class="kit-row-main"><strong>{{title}}<ng-content/></strong>@if (note != null) {<small>{{note}}</small>}</div>
     @if (valued() || detailed()) {

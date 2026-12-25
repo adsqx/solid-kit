@@ -7,9 +7,14 @@
 @font-face {font-family:"DejaVu Sans Web";src:url(fonts/dejavu-sans-latin-ext-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
 @font-face {font-family:"Ubuntu Sans Mono Variable";src:url(fonts/ubuntu-sans-mono-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122;}
 @font-face {font-family:"Ubuntu Sans Mono Variable";src:url(fonts/ubuntu-sans-mono-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
+/* Stand-ins, made by adapters/stand-ins.mjs. */
+@font-face {font-family:"DejaVu Sans Web stand-in";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");font-weight:100 500;size-adjust:113.7%;ascent-override:81.8%;descent-override:21.1%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"DejaVu Sans Web stand-in";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");font-weight:501 900;size-adjust:107.1%;ascent-override:86.8%;descent-override:22.4%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Ubuntu Sans Mono Variable stand-in";src:local("Courier New"),local("CourierNewPSMT"),local("Liberation Mono");font-weight:100 500;size-adjust:93.3%;ascent-override:100.7%;descent-override:27.9%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Ubuntu Sans Mono Variable stand-in";src:local("Courier New Bold"),local("CourierNewPS-BoldMT"),local("Liberation Mono Bold");font-weight:501 900;size-adjust:93.3%;ascent-override:100.7%;descent-override:27.9%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
 [data-skin=hud],[data-skin=hud] [data-theme]:not([data-skin]) {
   --hud-on:var(--kit-dark,#baeb54) var(--kit-light,#4b6a08);--hud-off:var(--kit-dark,#566927) var(--kit-light,#a9b88a);--hud-go:var(--kit-dark,#e653d5) var(--kit-light,#a3129a);
-  --kit-display-weight:700;--kit-display-scale:1.06;--kit-display-space:-.005em;--kit-label-font:"Ubuntu Sans Mono Variable",ui-monospace,SFMono-Regular,Menlo,monospace;--kit-label-case:uppercase;--kit-eyebrow-ink:var(--kit-dark,#3fb4c4) var(--kit-light,#0b6b7a);--kit-eyebrow-weight:400;--kit-eyebrow-space:.13em;
+  --kit-display-weight:700;--kit-display-scale:1.06;--kit-display-space:-.005em;--kit-label-font:"Ubuntu Sans Mono Variable","Ubuntu Sans Mono Variable stand-in",ui-monospace,SFMono-Regular,Menlo,monospace;--kit-label-case:uppercase;--kit-eyebrow-ink:var(--kit-dark,#3fb4c4) var(--kit-light,#0b6b7a);--kit-eyebrow-weight:400;--kit-eyebrow-space:.13em;
   --background:var(--kit-dark,#000) var(--kit-light,#e9edea);--sheet:var(--kit-dark,#040706) var(--kit-light,#f8faf7);--ink:var(--kit-dark,#fff) var(--kit-light,#0c1311);
   --muted:var(--kit-dark,#87939a) var(--kit-light,#55615d);--accent:var(--hud-on);--border:var(--kit-dark,#171d1f) var(--kit-light,#cbd3cd);
   --control:var(--kit-dark,#090d10) var(--kit-light,#fff);--control-active:var(--kit-dark,#121a1c) var(--kit-light,#e4ebe2);--field-bg:var(--kit-dark,#070a0c) var(--kit-light,#fff);
@@ -26,5 +31,5 @@
   --card-corner:0px;--kit-control-radius:2px;--kit-control-height:2.7rem;--kit-segment-radius:999px;--kit-item-radius:0;--kit-choice-radius:0;--kit-tooltip-radius:0;--kit-tile-radius:0;
   --kit-day-radius:0;--kit-bubble-radius:0;--kit-sheet-radius:0;--kit-dialog-radius:0;--kit-toast-radius:0;--kit-message-radius:0;--kit-popup-radius:0;--kit-skeleton-radius:0;
   --kit-sticker:var(--kit-dark,#baeb54) var(--kit-light,#0c1311);--kit-on-sticker:var(--kit-dark,#0b1000) var(--kit-light,#fff);--kit-sticker-rim:var(--kit-dark,#000) var(--kit-light,#fff);--kit-sticker-radius:0;--kit-marker:var(--kit-dark,#baeb54) var(--kit-light,#d5f58e);--kit-on-marker:#0b1000;
-  font-family:"DejaVu Sans Web",Verdana,"DejaVu Sans",sans-serif;
+  font-family:"DejaVu Sans Web","DejaVu Sans Web stand-in",Verdana,"DejaVu Sans",sans-serif;
 }

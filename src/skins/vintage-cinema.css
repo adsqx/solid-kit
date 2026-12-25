@@ -4,13 +4,17 @@
 @font-face {font-family:Shrikhand;src:url(fonts/shrikhand-latin-ext-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
 @font-face {font-family:"Jost Variable";src:url(fonts/jost-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122;}
 @font-face {font-family:"Jost Variable";src:url(fonts/jost-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
+/* Stand-ins, made by adapters/stand-ins.mjs. */
+@font-face {font-family:"Shrikhand stand-in";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");size-adjust:110.5%;ascent-override:93.2%;descent-override:38.9%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Jost Variable stand-in";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");font-weight:100 500;size-adjust:97%;ascent-override:110.3%;descent-override:39.2%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Jost Variable stand-in";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");font-weight:501 900;size-adjust:101%;ascent-override:106%;descent-override:37.6%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
 [data-skin=vintage-cinema],[data-skin=vintage-cinema] [data-theme]:not([data-skin]) {
   /* Five gels. Everything on the page is mixed from them. */
   --film-pink:var(--kit-dark,#f3a3b5) var(--kit-light,#f6b3bd);--film-butter:var(--kit-dark,#f7d488) var(--kit-light,#fbdc93);--film-mint:var(--kit-dark,#93d3bd) var(--kit-light,#a9dcc6);
   --film-sky:var(--kit-dark,#93bfe6) var(--kit-light,#a8d0ea);--film-tomato:var(--kit-dark,#ff8d73) var(--kit-light,#c93a2b);--film-edge:var(--kit-dark,#0f0b20) var(--kit-light,#3a1733);
-  --film-text:"Jost Variable",Futura,"Century Gothic",system-ui,sans-serif;
+  --film-text:"Jost Variable","Jost Variable stand-in",Futura,"Century Gothic",system-ui,sans-serif;
   /* Shrikhand is drawn on a slant, so nothing is faked with skew. */
-  --kit-display:Shrikhand,"Cooper Black",Georgia,serif;--kit-display-weight:400;--kit-display-scale:1.25;--kit-display-space:.005em;
+  --kit-display:Shrikhand,"Shrikhand stand-in","Cooper Black",Georgia,serif;--kit-display-weight:400;--kit-display-scale:1.25;--kit-display-space:.005em;
   --kit-eyebrow-ink:var(--accent);--kit-eyebrow-weight:600;--kit-eyebrow-space:.16em;
   --background:var(--kit-dark,#1d1636) var(--kit-light,#fdeee6);--sheet:var(--kit-dark,#2a2049) var(--kit-light,#fffaf0);--ink:var(--kit-dark,#fdeede) var(--kit-light,#3a1733);
   --muted:var(--kit-dark,#c9b9da) var(--kit-light,#74506a);--accent:var(--film-tomato);--border:var(--kit-dark,#5d4d84) var(--kit-light,#dcb9b4);

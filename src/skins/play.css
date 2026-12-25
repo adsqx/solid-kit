@@ -2,6 +2,9 @@
 /* Play: a learning app. Everything is a chunky key that goes down when it is pressed; sun, sky and a coral sticker. */
 @font-face {font-family:"Baloo 2 Variable";src:url(fonts/baloo-2-latin-wght-normal.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122;}
 @font-face {font-family:"Baloo 2 Variable";src:url(fonts/baloo-2-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
+/* Stand-ins, made by adapters/stand-ins.mjs. */
+@font-face {font-family:"Baloo 2 Variable stand-in";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");font-weight:100 500;size-adjust:94.1%;ascent-override:114.8%;descent-override:55.3%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Baloo 2 Variable stand-in";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");font-weight:501 900;size-adjust:93.2%;ascent-override:115.9%;descent-override:55.8%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
 [data-skin=play],[data-skin=play] [data-theme]:not([data-skin]) {
   --kit-display-weight:750;--kit-display-scale:1.14;--kit-display-space:-.012em;--kit-eyebrow-weight:700;--kit-eyebrow-space:.02em;--kit-eyebrow-ink:var(--accent);--kit-stroke:2px;
   --background:var(--kit-dark,#0f1c2b) var(--kit-light,#dff2ff);--sheet:var(--kit-dark,#182a3e) var(--kit-light,#fff);--ink:var(--kit-dark,#eef7ff) var(--kit-light,#17324d);--muted:var(--kit-dark,#a6bdd3) var(--kit-light,#4c6680);--accent:var(--kit-dark,#6cc4ff) var(--kit-light,#0966bd);--border:var(--kit-dark,#33506d) var(--kit-light,#bcdcf2);--kit-edge:var(--kit-dark,#41617f) var(--kit-light,#9cc6e4);
@@ -15,5 +18,5 @@
   --card-corner:22px;--kit-control-radius:16px;--kit-control-height:2.85rem;--kit-field-radius:14px;--kit-segment-radius:14px;--kit-item-radius:12px;--kit-choice-radius:.45rem;--kit-tooltip-radius:12px;--kit-message-radius:16px;--kit-popup-radius:20px;
   --kit-day-radius:12px;--kit-bubble-radius:20px;--kit-sheet-radius:26px;--kit-dialog-radius:26px;--kit-toast-radius:18px;--kit-pad:1.35rem;--kit-dialog-pad:1.5rem;
   --kit-sticker:#ff7a66;--kit-on-sticker:#3b0d06;--kit-sticker-rim:#fff;--kit-sticker-radius:.9em;--kit-marker:#ffc81f;--kit-on-marker:#3a2600;
-  font-family:"Baloo 2 Variable","Nunito",ui-rounded,system-ui,sans-serif;
+  font-family:"Baloo 2 Variable","Baloo 2 Variable stand-in","Nunito",ui-rounded,system-ui,sans-serif;
 }

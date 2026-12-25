@@ -46,7 +46,7 @@ const attributes=`[id]="controlId" [attr.aria-describedby]="description" [attr.a
 
 @Component({selector:"kit-text-field",imports:[Field],changeDetection:ChangeDetectionStrategy.OnPush,
   template:fieldStart+`<input #control `+attributes+` [type]="type" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
-    [attr.min]="min" [attr.max]="max" [attr.step]="step" [attr.pattern]="pattern" [readOnly]="readonly"
+    [attr.min]="min" [attr.max]="max" [attr.step]="step" [attr.pattern]="pattern" [attr.maxlength]="maxlength" [attr.autofocus]="autofocus ? '' : null" [readOnly]="readonly"
     (input)="valueChange.emit(control.value)">`+fieldEnd})
 export class TextField extends NativeField {
   @Input() type:"text" | "search" | "email" | "tel" | "url" | "password" | "number" | "date" | "time" | "datetime-local" | "month" = "text";
@@ -54,15 +54,20 @@ export class TextField extends NativeField {
   @Input() max?:string|number;
   @Input() step?:string|number;
   @Input() pattern?:string;
+  @Input() maxlength?:string|number;
+  /** Takes the focus when a Dialog or a Drawer opens. */
+  @Input({transform:booleanAttribute}) autofocus=false;
   @Input({transform:booleanAttribute}) readonly=false;
 }
 
 @Component({selector:"kit-text-area-field",imports:[Field],changeDetection:ChangeDetectionStrategy.OnPush,
   template:fieldStart+`<textarea #control `+attributes+` [rows]="rows" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
-    [attr.data-grow]="grow || null" (input)="valueChange.emit(control.value)"></textarea>`+fieldEnd})
+    [attr.data-grow]="grow || null" [attr.maxlength]="maxlength" [attr.autofocus]="autofocus ? '' : null" (input)="valueChange.emit(control.value)"></textarea>`+fieldEnd})
 export class TextAreaField extends NativeField {
   @Input({transform:booleanAttribute}) grow=false;
   @Input({transform:numberAttribute}) rows=3;
+  @Input() maxlength?:string|number;
+  @Input({transform:booleanAttribute}) autofocus=false;
 }
 
 @Component({selector:"kit-select-field",imports:[Field],changeDetection:ChangeDetectionStrategy.OnPush,

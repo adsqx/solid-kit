@@ -53,7 +53,7 @@ const traceMark=`<span class="kit-trace-mark" [attr.data-state]="state" role="im
 </span>`;
 
 @Component({selector:"li[kitTraceStep]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Fold,CodeBlock,Icon,Spinner,KitButton,NgTemplateOutlet],
-  host:{class:"kit-step","[attr.data-state]":"state","[attr.data-kind]":"item?.kind","[attr.aria-busy]":"state==='running' || null"},
+  host:{"[attr.title]":"null",class:"kit-step","[attr.data-state]":"state","[attr.data-kind]":"item?.kind","[attr.aria-busy]":"state==='running' || null"},
   template:`@if (folds) {
     <details kitFold [open]="isOpen" (toggle)="toggled($event)"><span kitTitle>${traceMark}{{title}}</span>
       @if (note || time) {<small kitBadge aria-live="off">{{note || time}}</small>}
@@ -123,7 +123,7 @@ export class TraceStep extends Timed {
   }
 }
 
-@Component({selector:"kit-trace",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Fold,Icon,Spinner,TraceStep],
+@Component({selector:"kit-trace",changeDetection:ChangeDetectionStrategy.OnPush,host:{"[attr.title]":"null"},imports:[Fold,Icon,Spinner,TraceStep],
   template:`<details kitFold class="kit-trace" [open]="isOpen" (toggle)="toggled($event)">
     <span kitTitle>@if (state ?? data?.state; as state) {${traceMark}}@if (steps) {<span class="kit-trace-now" aria-live="polite">{{words}}</span>} @else { {{words}} }</span>
     @if (note || time) {<small kitBadge aria-live="off">{{note || time}}</small>}

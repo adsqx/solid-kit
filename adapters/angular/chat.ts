@@ -106,7 +106,7 @@ export class ChatInput {
   }
 }
 @Component({selector:"kit-code-block,figure[kitCodeBlock]",imports:[KitButton,Icon],changeDetection:ChangeDetectionStrategy.OnPush,
-  host:{class:"kit-code-block"},
+  host:{"[attr.title]":"null",class:"kit-code-block"},
   template:`<figcaption><span>{{title}}</span><button kitButton look="icon" [attr.aria-label]="copyLabel" (click)="copy(code)">
     <svg [kitIcon]="icon"/></button></figcaption>
   <pre tabindex="0" [attr.data-lines]="lines || null"><code #code>@if (lines && text != null) {

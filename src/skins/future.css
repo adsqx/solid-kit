@@ -3,6 +3,9 @@
    Where a browser cannot cut corners yet (corner-shape), they are small and round. */
 @font-face {font-family:"Oxanium Variable";src:url(fonts/oxanium-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122;}
 @font-face {font-family:"Oxanium Variable";src:url(fonts/oxanium-latin-ext-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
+/* Stand-ins, made by adapters/stand-ins.mjs. */
+@font-face {font-family:"Oxanium Variable stand-in";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");font-weight:100 500;size-adjust:102.6%;ascent-override:77%;descent-override:20.5%;line-gap-override:24.4%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Oxanium Variable stand-in";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");font-weight:501 900;size-adjust:99.3%;ascent-override:79.6%;descent-override:21.2%;line-gap-override:25.2%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
 [data-skin=future],[data-skin=future] [data-theme]:not([data-skin]) {
   --ship-grid:var(--kit-dark,#9cc3ff0f) var(--kit-light,#1b3f8f0f);
   --kit-corner:bevel;--kit-display-weight:600;--kit-display-scale:1.08;--kit-display-space:.005em;--kit-eyebrow-ink:var(--accent);--kit-eyebrow-weight:600;--kit-eyebrow-space:.2em;
@@ -22,5 +25,5 @@
   --card-corner:16px 0;--kit-control-radius:8px;--kit-control-height:2.55rem;--kit-segment-radius:7px;--kit-item-radius:5px;--kit-choice-radius:4px;--kit-chip-radius:7px;--kit-tooltip-radius:6px;
   --kit-day-radius:6px;--kit-bubble-radius:12px;--kit-sheet-radius:14px;--kit-dialog-radius:20px;--kit-toast-radius:14px;--kit-message-radius:9px;--kit-popup-radius:10px;
   --kit-sticker:#ff6326;--kit-on-sticker:#190700;--kit-sticker-rim:var(--kit-dark,#e4edff) var(--kit-light,#0d1728);--kit-sticker-radius:.4em;--kit-marker:color-mix(in srgb,#ff6326 40%,transparent);
-  font-family:"Oxanium Variable","Eurostile","Bank Gothic",system-ui,sans-serif;
+  font-family:"Oxanium Variable","Oxanium Variable stand-in","Eurostile","Bank Gothic",system-ui,sans-serif;
 }

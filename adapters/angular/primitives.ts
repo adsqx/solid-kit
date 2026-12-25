@@ -35,7 +35,7 @@ export class Toggle {
 }
 
 @Component({selector:"header[kitCardHeader],kit-card-header",changeDetection:ChangeDetectionStrategy.OnPush,
-  host:{class:"kit-card-head","[attr.data-hint]":"hint ? '' : null","[attr.data-actions]":"actions ? '' : null"},
+  host:{"[attr.title]":"null",class:"kit-card-head","[attr.data-hint]":"hint ? '' : null","[attr.data-actions]":"actions ? '' : null"},
   template:`<div>
     @if (eyebrow) {<span class="kit-eyebrow">{{eyebrow}}</span>}
     @if (title != null) {
@@ -57,7 +57,7 @@ export class CardHeader {
 }
 
 @Component({selector:"[kitCard],kit-card",changeDetection:ChangeDetectionStrategy.OnPush,imports:[CardHeader],
-  host:{class:"kit-card","[attr.data-tone]":"tone","[attr.aria-label]":"label","[attr.aria-labelledby]":"!label && title != null ? id : null"},
+  host:{"[attr.title]":"null",class:"kit-card","[attr.data-tone]":"tone","[attr.aria-label]":"label","[attr.aria-labelledby]":"!label && title != null ? id : null"},
   template:`@if (title != null || eyebrow || hint || actions) {
     <header kitCardHeader [headingId]="id" [title]="title" [level]="level" [hint]="hint" [eyebrow]="eyebrow" [actions]="actions">
       <ng-content select="[kitActions]"/>
@@ -83,7 +83,7 @@ export class Accordion {
 }
 
 @Component({selector:"details[kitFold]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Icon],
-  host:{class:"kit-fold","[attr.name]":"name ?? (group?.single ? group?.name : null)","[attr.data-tone]":"tone"},
+  host:{"[attr.title]":"null",class:"kit-fold","[attr.name]":"name ?? (group?.single ? group?.name : null)","[attr.data-tone]":"tone"},
   template:`<summary><span class="kit-title">{{title}}<ng-content select="[kitTitle]"/></span>
     <ng-content select="[kitBadge]"/><svg [kitIcon]="chevron"/></summary>
     <div class="kit-fold-body"><ng-content/></div>`})
@@ -149,12 +149,12 @@ export class Skeleton { @Input() lines?: number; }
 @Directive({selector:"[kitMessage],kit-message",host:{class:"kit-message","[attr.data-tone]":"tone","[attr.role]":"tone === 'down' ? 'alert' : 'status'"}})
 export class Message { @Input() tone: Tone = "flat"; }
 
-@Component({selector:"kit-empty,[kitEmpty]",changeDetection:ChangeDetectionStrategy.OnPush,host:{class:"kit-empty"},
+@Component({selector:"kit-empty,[kitEmpty]",changeDetection:ChangeDetectionStrategy.OnPush,host:{"[attr.title]":"null",class:"kit-empty"},
   template:`<ng-content select="[kitLead]"/><strong>{{title}}</strong><ng-content/>`})
 export class Empty { @Input({required:true}) title!: Text; }
 
 @Component({selector:"kit-alert,[kitAlert]",changeDetection:ChangeDetectionStrategy.OnPush,
-  host:{class:"kit-message kit-alert",role:"note","[attr.data-tone]":"tone"},
+  host:{"[attr.title]":"null",class:"kit-message kit-alert",role:"note","[attr.data-tone]":"tone"},
   template:`<ng-content select="[kitLead]"/><div><strong>{{title}}</strong><div><ng-content/></div></div><ng-content select="[kitActions]"/>`})
 export class Alert { @Input({required:true}) title!: Text; @Input() tone: Tone = "flat"; }
 

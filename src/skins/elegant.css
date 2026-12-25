@@ -4,9 +4,13 @@
 @font-face {font-family:"Instrument Serif";src:url(fonts/instrument-serif-latin-ext-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
 @font-face {font-family:"Instrument Sans Variable";src:url(fonts/instrument-sans-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122;}
 @font-face {font-family:"Instrument Sans Variable";src:url(fonts/instrument-sans-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
+/* Stand-ins, made by adapters/stand-ins.mjs. */
+@font-face {font-family:"Instrument Serif stand-in";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Noto Serif");size-adjust:82.1%;ascent-override:120.6%;descent-override:37.7%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Instrument Sans Variable stand-in";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");font-weight:100 500;size-adjust:100.2%;ascent-override:96.8%;descent-override:24.9%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Instrument Sans Variable stand-in";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");font-weight:501 900;size-adjust:98%;ascent-override:99%;descent-override:25.5%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
 [data-skin=elegant],[data-skin=elegant] [data-theme]:not([data-skin]) {
   --bank-brass:var(--kit-dark,#d2b57c) var(--kit-light,#80622a);
-  --kit-display:"Instrument Serif","Iowan Old Style",Georgia,serif;--kit-display-weight:400;--kit-display-scale:1.42;--kit-display-space:-.012em;
+  --kit-display:"Instrument Serif","Instrument Serif stand-in","Iowan Old Style",Georgia,serif;--kit-display-weight:400;--kit-display-scale:1.42;--kit-display-space:-.012em;
   --kit-eyebrow-ink:var(--bank-brass);--kit-eyebrow-weight:550;--kit-eyebrow-space:.17em;
   --background:var(--kit-dark,#0a1410) var(--kit-light,#eef1ed);--sheet:var(--kit-dark,#101e18) var(--kit-light,#fcfdfb);--ink:var(--kit-dark,#edf1e9) var(--kit-light,#12211b);
   --muted:var(--kit-dark,#9fb0a5) var(--kit-light,#56665d);--accent:var(--kit-dark,#d2b57c) var(--kit-light,#17513c);--border:var(--kit-dark,#2a3d33) var(--kit-light,#d3dad3);
@@ -25,5 +29,5 @@
   --card-corner:3px;--kit-control-radius:2px;--kit-field-radius:2px;--kit-control-height:2.6rem;--kit-segment-radius:2px;--kit-item-radius:1px;--kit-choice-radius:2px;--kit-chip-radius:2px;--kit-tooltip-radius:2px;
   --kit-day-radius:2px;--kit-bubble-radius:4px;--kit-sheet-radius:4px;--kit-dialog-radius:4px;--kit-toast-radius:3px;--kit-pad:1.4rem;--kit-dialog-pad:1.6rem;
   --kit-sticker:var(--kit-dark,#d2b57c) var(--kit-light,#153f30);--kit-on-sticker:var(--kit-dark,#15180f) var(--kit-light,#f6f4e8);--kit-sticker-rim:var(--kit-dark,#101e18) var(--kit-light,#fcfdfb);--kit-sticker-radius:.18em;--kit-marker:color-mix(in srgb,var(--bank-brass) 26%,transparent);
-  font-family:"Instrument Sans Variable","Avenir Next",system-ui,sans-serif;
+  font-family:"Instrument Sans Variable","Instrument Sans Variable stand-in","Avenir Next",system-ui,sans-serif;
 }

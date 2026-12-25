@@ -50,7 +50,7 @@ Colours and surfaces are in [`src/tokens.css`](src/tokens.css): `--background`, 
 
 A skin is a set of these under one attribute. Copy a file from [`src/skins/`](src/skins), change the name and the values, and leave out what you do not need: a missing variable is the kit's own value.
 Keep its first rule, `:where([data-skin])`. It clears what a skin around yours has set. Colours and surfaces are the plain names (`--ink`, `--sheet`), all else starts with `--kit-`.
-A skin without a font takes the one of the page. A web font belongs in the file of the skin, as an `@font-face`: the browser fetches it when a text needs it.
+A skin without a font takes the one of the page. A web font belongs in the file of the skin, as an `@font-face`: the browser fetches it when a text needs it. To keep the page still while it arrives, run `node adapters/stand-ins.mjs` in this repository: it measures the typefaces of every skin and writes a system font of the same size next to each.
 
 A value that differs by theme is written once, for both: `--kit-line: var(--kit-dark, #333) var(--kit-light, #ddd)`. It then follows the nearest `data-theme`, however themes and skins nest.
 

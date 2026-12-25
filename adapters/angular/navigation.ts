@@ -164,7 +164,7 @@ export class NavItem {
   @Input({transform:booleanAttribute}) active=false;
   @Input() note?:string;
 }
-@Component({selector:"kit-nav-group",changeDetection:ChangeDetectionStrategy.OnPush,host:{role:"group",class:"kit-nav-group"},
+@Component({selector:"kit-nav-group",changeDetection:ChangeDetectionStrategy.OnPush,host:{"[attr.title]":"null",role:"group",class:"kit-nav-group"},
   template:`@if (title) {<div class="kit-choice-label">{{title}}</div>}<ng-content/>`})
 export class NavGroup { @Input() title?:string; }
 @Component({selector:"kit-breadcrumb,nav[kitBreadcrumb]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitLink],

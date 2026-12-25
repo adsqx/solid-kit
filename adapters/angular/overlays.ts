@@ -146,7 +146,7 @@ const modal=`<dialog #panel class="kit-dialog" [attr.data-side]="side" [attr.rol
   </footer>
 </dialog>`;
 
-@Component({selector:"kit-dialog",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Icon,KitButton],template:modal})
+@Component({selector:"kit-dialog",changeDetection:ChangeDetectionStrategy.OnPush,host:{"[attr.title]":"null"},imports:[Icon,KitButton],template:modal})
 export class Dialog {
   readonly cross=CloseIcon;
   readonly id=uid();
@@ -239,7 +239,7 @@ export class Sheet extends Dialog { override side:Side="right"; override outside
 export class AlertDialog extends Dialog { override readonly alert=true; }
 
 export type Notice={id:string;title:string;note?:string;unread?:boolean};
-@Component({selector:"kit-notifications",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Popover,Icon,Badge,Card,Rows,Row,Empty],
+@Component({selector:"kit-notifications",changeDetection:ChangeDetectionStrategy.OnPush,host:{"[attr.title]":"null"},imports:[Popover,Icon,Badge,Card,Rows,Row,Empty],
   template:`<kit-popover [label]="unread && unreadLabel ? unreadLabel(unread) : label" align="end" triggerLook="icon" triggerClass="kit-notification-trigger">
     <svg kitTrigger [kitIcon]="bell"/>
     @if (unread) {<span kitTrigger kitBadge aria-hidden="true" class="kit-notification-count">{{unread}}</span>}

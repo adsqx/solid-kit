@@ -33,7 +33,7 @@ toast.promise=async <T>(work:Promise<T>,say:{loading:string;done:string|((value:
 };
 
 @Component({selector:"kit-toast",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,Icon],
-  host:{class:"kit-toast","[attr.role]":"tone==='down' ? 'alert' : 'status'"},
+  host:{"[attr.title]":"null",class:"kit-toast","[attr.role]":"tone==='down' ? 'alert' : 'status'"},
   template:`<span class="kit-dot" [attr.data-tone]="tone"></span><div><strong>{{title}}</strong>
     @if (text) {<p>{{text}}</p>}</div><ng-content/>
     <button kitButton look="icon" [attr.aria-label]="closeLabel" (click)="dismiss.emit()"><svg [kitIcon]="cross"/></button>`})

@@ -4,8 +4,12 @@
 @font-face {font-family:"League Gothic";src:url(fonts/league-gothic-latin-ext-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
 @font-face {font-family:"Source Serif 4 Variable";src:url(fonts/source-serif-4-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122;}
 @font-face {font-family:"Source Serif 4 Variable";src:url(fonts/source-serif-4-latin-ext-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
+/* Stand-ins, made by adapters/stand-ins.mjs. */
+@font-face {font-family:"League Gothic stand-in";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");size-adjust:55.3%;ascent-override:175.5%;descent-override:41.6%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Source Serif 4 Variable stand-in";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Noto Serif");font-weight:100 500;size-adjust:115.1%;ascent-override:90.3%;descent-override:29.5%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Source Serif 4 Variable stand-in";src:local("Times New Roman Bold"),local("TimesNewRomanPS-BoldMT"),local("Liberation Serif Bold"),local("Noto Serif Bold");font-weight:501 900;size-adjust:113.2%;ascent-override:91.9%;descent-override:30%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
 [data-skin=gazette],[data-skin=gazette] [data-theme]:not([data-skin]) {
-  --kit-display:"League Gothic","Arial Narrow",Impact,sans-serif;--kit-display-weight:400;--kit-display-scale:1.62;--kit-display-space:.004em;--kit-eyebrow-weight:650;--kit-eyebrow-space:.01em;--kit-eyebrow-ink:var(--accent);
+  --kit-display:"League Gothic","League Gothic stand-in","Arial Narrow",Impact,sans-serif;--kit-display-weight:400;--kit-display-scale:1.62;--kit-display-space:.004em;--kit-eyebrow-weight:650;--kit-eyebrow-space:.01em;--kit-eyebrow-ink:var(--accent);
   --background:var(--kit-dark,#14161a) var(--kit-light,#e7e8e5);--sheet:var(--kit-dark,#1b1e23) var(--kit-light,#f4f5f2);--ink:var(--kit-dark,#eeeeea) var(--kit-light,#15171a);--muted:var(--kit-dark,#a9adb3) var(--kit-light,#53575d);--accent:var(--kit-dark,#9db8ff) var(--kit-light,#1f3fc4);--border:var(--kit-dark,#3a3f47) var(--kit-light,#bfc2c0);
   --control:transparent;--control-active:var(--kit-dark,#2a2f37) var(--kit-light,#d9dbd8);--field-bg:var(--kit-dark,#14161a) var(--kit-light,#fbfcfa);--positive:var(--kit-dark,#86d3a6) var(--kit-light,#14663f);--negative:var(--kit-dark,#ff9d8f) var(--kit-light,#b3261e);
   /* A column hangs from a double rule and has no sides. */
@@ -18,5 +22,5 @@
   --card-corner:0px;--kit-control-radius:0px;--kit-control-height:2.6rem;--kit-field-radius:0px;--kit-segment-radius:0px;--kit-item-radius:0px;--kit-choice-radius:0px;--kit-chip-radius:0px;--kit-tooltip-radius:0px;--kit-message-radius:0px;--kit-popup-radius:0px;
   --kit-day-radius:0px;--kit-bubble-radius:0px;--kit-sheet-radius:0px;--kit-dialog-radius:0px;--kit-toast-radius:0px;--kit-pad:1.2rem;--kit-dialog-pad:1.5rem;
   --kit-sticker:var(--kit-dark,#9db8ff) var(--kit-light,#1f3fc4);--kit-on-sticker:var(--kit-dark,#10131a) var(--kit-light,#f4f5f2);--kit-sticker-rim:var(--sheet);--kit-sticker-radius:0px;--kit-marker:var(--kit-dark,#3a4f96) var(--kit-light,#b9c8ff);--kit-on-marker:var(--ink);
-  font-family:"Source Serif 4 Variable",Charter,Georgia,serif;
+  font-family:"Source Serif 4 Variable","Source Serif 4 Variable stand-in",Charter,Georgia,serif;
 }

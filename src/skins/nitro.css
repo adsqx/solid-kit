@@ -8,6 +8,12 @@
 @font-face {font-family:"Archivo Variable";src:url(fonts/archivo-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
 @font-face {font-family:"Kode Mono Variable";src:url(fonts/kode-mono-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122;}
 @font-face {font-family:"Kode Mono Variable";src:url(fonts/kode-mono-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1EFF;}
+/* Stand-ins, made by adapters/stand-ins.mjs. */
+@font-face {font-family:"Archivo Expanded stand-in";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");size-adjust:134.1%;ascent-override:65.6%;descent-override:15.7%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Archivo Variable stand-in";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");font-weight:100 500;size-adjust:97.6%;ascent-override:90.1%;descent-override:21.5%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Archivo Variable stand-in";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");font-weight:501 900;size-adjust:98.3%;ascent-override:89.6%;descent-override:21.4%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Kode Mono Variable stand-in";src:local("Courier New"),local("CourierNewPSMT"),local("Liberation Mono");font-weight:100 500;size-adjust:100%;ascent-override:98%;descent-override:30%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
+@font-face {font-family:"Kode Mono Variable stand-in";src:local("Courier New Bold"),local("CourierNewPS-BoldMT"),local("Liberation Mono Bold");font-weight:501 900;size-adjust:100%;ascent-override:98%;descent-override:30%;line-gap-override:0%;unicode-range:U+0-2BA,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;}
 [data-skin=nitro] {--hot:#f11c61;--glow:#ff9a3d;--deep:#2a0f94;--neon:#e4ee2c;--warm:#fd6b45;--say:#ad0350;}
 [data-skin=nitro][data-tint=acid],[data-skin=nitro] [data-tint=acid]:not([data-skin]) {--hot:#dcea2e;--glow:#ffb000;--deep:#3a7a12;--neon:#dcea2e;--warm:#a6e34a;--say:#4a5200;}
 [data-skin=nitro][data-tint=violet],[data-skin=nitro] [data-tint=violet]:not([data-skin]) {--hot:#8a4dff;--glow:#ff4fa8;--deep:#2b12a8;--neon:#b18cff;--warm:#ff8fd0;--say:#4f22c4;}
@@ -15,8 +21,8 @@
 [data-skin=nitro][data-tint=sun],[data-skin=nitro] [data-tint=sun]:not([data-skin]) {--hot:#ff5a1f;--glow:#ffd23a;--deep:#b3124f;--neon:#ffb04a;--warm:#ffdf5c;--say:#a13400;}
 [data-skin=nitro][data-tint=mono],[data-skin=nitro] [data-tint=mono]:not([data-skin]) {--hot:#5d6468;--glow:#c9d0d2;--deep:#1d2124;--neon:#f1f4f4;--warm:#c3cacb;--say:#33393c;}
 [data-skin=nitro],[data-skin=nitro] :is([data-theme],[data-tint]):not([data-skin]) {
-  --kit-display:"Archivo Expanded","Archivo Variable",Impact,sans-serif;--kit-display-weight:900;--kit-display-scale:.96;--kit-display-space:-.025em;
-  --kit-label-font:"Kode Mono Variable",ui-monospace,SFMono-Regular,Menlo,monospace;--kit-label-case:uppercase;--kit-eyebrow-weight:500;--kit-eyebrow-space:.12em;
+  --kit-display:"Archivo Expanded","Archivo Expanded stand-in","Archivo Variable","Archivo Variable stand-in",Impact,sans-serif;--kit-display-weight:900;--kit-display-scale:.96;--kit-display-space:-.025em;
+  --kit-label-font:"Kode Mono Variable","Kode Mono Variable stand-in",ui-monospace,SFMono-Regular,Menlo,monospace;--kit-label-case:uppercase;--kit-eyebrow-weight:500;--kit-eyebrow-space:.12em;
   --background:var(--kit-dark,#050507) var(--kit-light,#a9b0e0);--sheet:var(--kit-dark,#0e0d11) var(--kit-light,#f3f2fc);--ink:var(--kit-dark,#fbf8fa) var(--kit-light,#170b3d);
   --muted:var(--kit-dark,#a59ea8) var(--kit-light,#463d6b);--accent:var(--kit-dark,var(--neon)) var(--kit-light,var(--say));--border:var(--kit-dark,#262229) var(--kit-light,#d3d2ee);
   --control:var(--kit-dark,#1a171e) var(--kit-light,#fff);--control-active:var(--kit-dark,#2a252f) var(--kit-light,#e2e0f8);--field-bg:var(--kit-dark,#08080b) var(--kit-light,#fff);
@@ -37,5 +43,5 @@
   --card-corner:20px;--kit-control-radius:12px;--kit-control-height:2.7rem;--kit-segment-radius:9px;--kit-item-radius:9px;--kit-choice-radius:6px;--kit-chip-radius:9px;--kit-tooltip-radius:8px;--kit-tile-radius:16px;
   --kit-day-radius:9px;--kit-bubble-radius:16px;--kit-sheet-radius:24px;--kit-dialog-radius:24px;--kit-toast-radius:14px;--kit-message-radius:12px;--kit-popup-radius:16px;
   --kit-sticker:var(--hot);--kit-on-sticker:#fff;--kit-sticker-rim:var(--kit-dark,#050507) var(--kit-light,#fff);--kit-sticker-radius:.5em;--kit-marker:var(--neon);--kit-on-marker:#12120a;
-  font-family:"Archivo Variable","Segoe UI",system-ui,sans-serif;
+  font-family:"Archivo Variable","Archivo Variable stand-in","Segoe UI",system-ui,sans-serif;
 }

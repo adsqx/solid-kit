@@ -130,17 +130,19 @@ export const Page = () => <main data-theme="light" data-skin="elegant">
 
 | Skin | What it is | CSS, gzip | Fonts, fetched when used |
 |---|---|---:|---|
-| `elegant` | A private bank: bottle green, brass, the double frame of a certificate, guilloche | 1.4 kB | Instrument Serif, Instrument Sans, 51 kB |
+| `elegant` | A private bank: bottle green, brass, the double frame of a certificate, guilloche | 1.8 kB | Instrument Serif, Instrument Sans, 51 kB |
 | `fintech` | A young bank: heavy grotesk, ink and one loud colour, badges like stickers. Lime, or `data-tint="magenta"`, `sun`, `graphite`, `cobalt`, `coral`, `violet` | 1.8 kB | Hanken Grotesk, 35 kB |
-| `future` | An instrument panel: cut corners, a drafting grid, signal orange | 1.5 kB | Oxanium, 14 kB |
-| `vintage-cinema` | A pastel title card: slanted lettering, ink lines, ticket badges | 1.5 kB | Shrikhand, Jost, 43 kB |
-| `gazette` | The front page of a daily: condensed headlines, double rules, one overprinted blue | 1.4 kB | League Gothic, Source Serif 4, 61 kB |
-| `play` | A learning app: chunky keys that go down, sun, sky and coral | 1.4 kB | Baloo 2, 33 kB |
-| `nitro` | Heat on the dark: wide black lettering, magenta and acid yellow at night, coral, orange and indigo on lilac by day. `data-tint` works on the page or on one card: `acid`, `violet`, `teal`, `sun`, `mono` | 2.1 kB | Archivo, Kode Mono, 68 kB |
-| `hud` | The menu of a game: black, corner marks, lime for what is chosen, cyan for small labels, magenta for the one button that starts something | 1.8 kB | DejaVu Sans, Ubuntu Sans Mono, 46 kB |
-| `neutral` | Close to the default of shadcn/ui | 0.7 kB | |
-| `soft` | Round and warm | 0.7 kB | |
-| `terminal` | Green on black | 0.6 kB | |
+| `future` | An instrument panel: cut corners, a drafting grid, signal orange | 1.7 kB | Oxanium, 14 kB |
+| `vintage-cinema` | A pastel title card: slanted lettering, ink lines, ticket badges | 1.8 kB | Shrikhand, Jost, 43 kB |
+| `gazette` | The front page of a daily: condensed headlines, double rules, one overprinted blue | 1.7 kB | League Gothic, Source Serif 4, 61 kB |
+| `play` | A learning app: chunky keys that go down, sun, sky and coral | 1.6 kB | Baloo 2, 33 kB |
+| `nitro` | Heat on the dark: wide black lettering, magenta and acid yellow at night, coral, orange and indigo on lilac by day. `data-tint` works on the page or on one card: `acid`, `violet`, `teal`, `sun`, `mono` | 2.4 kB | Archivo, Kode Mono, 68 kB |
+| `hud` | The menu of a game: black, corner marks, lime for what is chosen, cyan for small labels, magenta for the one button that starts something | 2.0 kB | DejaVu Sans, Ubuntu Sans Mono, 46 kB |
+| `neutral` | Close to the default of shadcn/ui | 0.8 kB | |
+| `soft` | Round and warm | 0.8 kB | |
+| `terminal` | Green on black | 0.7 kB | |
+
+A skin draws its words in a system font, stretched to the size of its own, until the typeface arrives. So the page does not jump: our test page has a layout shift of 0.000 in all eight skins that bring one.
 
 ![fintech in magenta, sun, graphite, cobalt and coral](docs/fintech-tints.webp)
 
@@ -151,7 +153,7 @@ A page with the same 23 elements, framework included, min + gzip ([method and ev
 
 | | Script | CSS | Together | One more look |
 |---|---:|---:|---:|---|
-| **Solid Kit** | **25.7 kB** | 10.3 kB | **36.1 kB** | 0.6 to 1.5 kB, fetched when a page asks for it |
+| **Solid Kit** | **25.7 kB** | 10.3 kB | **36.1 kB** | 0.7 to 2.4 kB, fetched when a page asks for it |
 | SolidUI | 79.0 kB | **5.5 kB** | 84.6 kB | your own colour tokens |
 | shadcn/ui (React) | 184.1 kB | 10.3 kB | 194.4 kB | your own colour tokens, or another style in place of the components |
 | daisyUI (classes only) | none | 12.0 kB | | about 0.2 kB a theme: colours, radii and depth, all in one sheet |
