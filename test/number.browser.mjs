@@ -36,6 +36,10 @@ await frameworks("number", fixtures, async (page, where) => {
   assert.equal(await unit.inputValue(), "%", where);
   await input.press("ArrowUp"); await is("51", "up");
   await input.press("Shift+ArrowUp"); await is("61", "ten up");
+  await input.evaluate(node => { for (const key of ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown"]) node.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); });
+  await is("61", "keys that come before a render all count");
+  await input.evaluate(node => { for (const key of ["ArrowUp", "ArrowUp"]) node.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); });
+  await is("63", "two keys, two steps"); await input.press("ArrowDown"); await input.press("ArrowDown");
   await input.press("Alt+ArrowDown"); await is("60.9", "a tenth down");
   await input.press("PageDown"); await is("50.9", "page down");
   await input.press("End"); await is("200", "the maximum");

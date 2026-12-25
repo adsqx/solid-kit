@@ -2,7 +2,7 @@
 kit-card,kit-table,kit-data-table,kit-virtual-list,kit-line-chart,kit-bar-chart,kit-ring-dial,kit-code-block,kit-carousel,kit-scroll-area,kit-aspect-ratio,kit-prose,kit-tabs,kit-tabs-panel,kit-dot-strip,kit-dot-meter,kit-progress,kit-skeleton,kit-wait,kit-accordion { display:block }
 .kit-card-foot:empty,.kit-actions:empty,.kit-row-actions:empty,.kit-chat-above:empty,.kit-dialog-foot:empty,.kit-sidebar-foot:empty,.kit-sidebar-head:empty,.kit-bubble-lead:empty,.kit-field-icon:empty,.kit-field-suffix:empty { display:none }
 kit-tabs-panel[hidden],.kit-tabs-panel[hidden] {display:none}
-kit-data-table,kit-text-field,kit-text-area-field,kit-select-field,kit-code-field,kit-date-picker,kit-number-field,kit-trace,kit-questionnaire,kit-message {display:block;min-width:0}
+kit-data-table,kit-text-field,kit-text-area-field,kit-select-field,kit-code-field,kit-date-picker,kit-number-field,kit-color-field,kit-trace,kit-questionnaire,kit-message {display:block;min-width:0}
 kit-each,kit-dialog,kit-sheet,kit-alert-dialog,kit-command-dialog {display:contents}
 .kit-hover > span {display:inline-flex}
 .kit-card-head[data-hint]:has(.kit-actions:not(:empty)) .kit-actions {align-self:flex-start}

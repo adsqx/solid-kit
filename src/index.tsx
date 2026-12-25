@@ -12,6 +12,7 @@ export { AlertDialog, Dialog, Sheet, type DialogProps } from "./dialog";
 export { Toast, Toaster, toast, type Note, type ToastProps } from "./toast";
 export { CodeField, Field, FormField, InputGroup, SelectField, Slider, TextAreaField, TextField, type ControlState, type FieldParts, type SelectFieldProps, type TextAreaFieldProps, type TextFieldProps } from "./field";
 export { NumberField, type NumberFieldProps } from "./number";
+export { ColorField, type ColorFieldProps, type ColorLabels } from "./color";
 export { Checkbox, RadioGroup, Segments, Switch, Toggle, ToggleGroup, type RadioOption, type Segment } from "./choice";
 export { Combobox, Select, type ComboOption, type ComboboxProps, type SelectProps } from "./select";
 export type { ListOption } from "./list";
