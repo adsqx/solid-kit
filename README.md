@@ -110,7 +110,7 @@ export const Page = () => <main data-theme="light" data-skin="elegant">
 | Skin | What it is | CSS, gzip | Fonts, fetched when used |
 |---|---|---:|---|
 | `elegant` | A private bank: bottle green, brass, the double frame of a certificate, guilloche | 1.4 kB | Instrument Serif, Instrument Sans, 51 kB |
-| `fintech` | A young bank: heavy grotesk, ink and one lime, badges like stickers | 1.4 kB | Hanken Grotesk, 35 kB |
+| `fintech` | A young bank: heavy grotesk, ink and one loud colour, badges like stickers. Lime, or `data-tint="magenta"`, `sun`, `graphite`, `cobalt`, `coral`, `violet` | 1.8 kB | Hanken Grotesk, 35 kB |
 | `future` | An instrument panel: cut corners, a drafting grid, signal orange | 1.5 kB | Oxanium, 14 kB |
 | `vintage-cinema` | A pastel title card: slanted lettering, ink lines, ticket badges | 1.5 kB | Shrikhand, Jost, 43 kB |
 | `gazette` | The front page of a daily: condensed headlines, double rules, one overprinted blue | 1.4 kB | League Gothic, Source Serif 4, 61 kB |
@@ -118,6 +118,8 @@ export const Page = () => <main data-theme="light" data-skin="elegant">
 | `neutral` | Close to the default of shadcn/ui | 0.7 kB | |
 | `soft` | Round and warm | 0.7 kB | |
 | `terminal` | Green on black | 0.6 kB | |
+
+![fintech in magenta, sun, graphite, cobalt and coral](docs/fintech-tints.webp)
 
 A skin is one file of variables, so it adds no rule to any block, and a skin inside another one looks as it does alone. Words have a contrast of at least 4.5:1 in both themes; a test holds that.
 Each of these files works by itself; `skins.css` has the last three together. [Make your own](CUSTOMIZATION.md#a-skin-of-your-own).
