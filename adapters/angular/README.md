@@ -1,25 +1,25 @@
-# Angular · Solid Kit
+# Angular Kit
 
 Standalone Angular 20.3 components and attribute directives. The Angular entry uses Angular Core and Common plus the kit’s own code. It shares the Solid styles, market symbols and date formatting. An application can use Angular Signal Store, an observable or plain component fields. This adapter does not create application signals.
 
 ## Install and import
 
-In an Angular 20.3 app with Core and Common installed, install the repository package. The Git install runs the package’s Angular partial build. Keep install scripts enabled.
+In an Angular 20.3 app with Core and Common installed, install the standalone preview package. It ships partial-Ivy output for the Angular linker.
 
 ```sh
-npm install 'git+https://github.com/adsqx/solid-kit.git'
+npm install https://angularkit.adsq.work/downloads/adsq-angular-kit-0.2.0.tgz
 ```
 
-Add the two imports to a global stylesheet. Include `@adsq/solid-kit/skins.css` to opt into the additional skins.
+Add the two imports to a global stylesheet. Include `@adsq/angular-kit/skins.css` to opt into the additional skins.
 
 ```css
-@import "@adsq/solid-kit/tokens.css";
-@import "@adsq/solid-kit/angular.css";
+@import "@adsq/angular-kit/tokens.css";
+@import "@adsq/angular-kit/styles.css";
 ```
 
 ```ts
 import { ChangeDetectionStrategy, Component } from "@angular/core";
-import { Badge, Card, KitButton, Stat } from "@adsq/solid-kit/angular";
+import { Badge, Card, KitButton, Stat } from "@adsq/angular-kit";
 
 @Component({
   selector: "account-balance",
@@ -43,7 +43,7 @@ Bind state with inputs and outputs, for example `[value]="currency" (valueChange
 
 ```ts
 import { ChangeDetectionStrategy, Component, Input } from "@angular/core";
-import { DataTable, VirtualList, type Column } from "@adsq/solid-kit/angular";
+import { DataTable, VirtualList, type Column } from "@adsq/angular-kit";
 
 type Quote = { symbol: string; price: number };
 
@@ -75,7 +75,7 @@ Both views use fixed row heights. Four-row scroll increments and overscan keep m
 
 ## API guide
 
-Import the names directly from `@adsq/solid-kit/angular`. For most components the tag is `kit-` plus the kebab-case name. Attribute selectors keep the original native control and its browser behavior.
+Import the names directly from `@adsq/angular-kit`. For most components the tag is `kit-` plus the kebab-case name. Attribute selectors keep the original native control and its browser behavior.
 
 | Area | Components and conventions |
 | --- | --- |

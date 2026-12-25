@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, Input, Output, ViewChild, afterNextRender, booleanAttribute, inject } from "@angular/core";
 import { Icon, CheckIcon, CloseIcon, CopyIcon, DownIcon, SendIcon } from "./icons.js";
-import { KitButton, Fold, type CardTone } from "./primitives.js";
+import { KitButton, CardHeader, Fold, Spinner, type CardTone } from "./primitives.js";
 import { Checkbox, RadioGroup, TextField, type RadioOption } from "./forms.js";
 import { hostElement } from "./shared.js";
 
@@ -149,29 +149,41 @@ export class Attachment {
   @Output() readonly remove=new EventEmitter<void>();
 }
 export type StepState="waiting"|"running"|"done"|"failed";
-@Component({selector:"kit-trace",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Fold],
+const traceMark=`<span class="kit-trace-mark" [attr.data-state]="state" role="img" [attr.aria-label]="state">
+  @switch (state) {
+    @case ("running") {<span kitSpinner></span>}
+    @case ("done") {<svg [kitIcon]="check"/>}
+    @case ("failed") {<svg [kitIcon]="cross"/>}
+    @default {<span class="kit-dot" data-status="offline"></span>}
+  }
+</span>`;
+@Component({selector:"kit-trace",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Fold,Icon,Spinner],
   template:`<details kitFold class="kit-trace" [open]="open">
-    <span kitTitle><span class="kit-trace-mark" [attr.data-state]="state">{{state}}</span>{{title}}</span>
+    <span kitTitle>@if (state) {${traceMark}}{{title}}</span>
     @if (note) {<small kitBadge>{{note}}</small>}<ol><ng-content/></ol>
   </details>`})
 export class Trace {
+  readonly check=CheckIcon;
+  readonly cross=CloseIcon;
   @Input({required:true}) title!:string;
   @Input() note?:string;
   @Input() state?:StepState;
   @Input({transform:booleanAttribute}) open=false;
 }
-@Component({selector:"li[kitTraceStep]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Fold,CodeBlock],
+@Component({selector:"li[kitTraceStep]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Fold,CodeBlock,Icon,Spinner],
   host:{class:"kit-step","[attr.aria-busy]":"state==='running' || null"},
   template:`@if (input!=null || output!=null || expandable) {
-    <details kitFold [open]="open"><span kitTitle>{{title}} ({{state}})</span><small kitBadge>{{note}}</small>
+    <details kitFold [open]="open"><span kitTitle>${traceMark}{{title}}</span><small kitBadge>{{note}}</small>
       @if (input!=null) {<kit-code-block [title]="inputLabel" [text]="input"/>}
       @if (output!=null) {<kit-code-block [title]="outputLabel" [text]="output"/>}<ng-content/>
     </details>
   } @else {<div class="kit-step-line"><span class="kit-title">
-    <span class="kit-trace-mark" [attr.data-state]="state">{{state}}</span>
+    ${traceMark}
     @if (href) {<a [href]="href">{{title}}</a>} @else { {{title}} }
   </span><small>{{note}}</small></div>}`})
 export class TraceStep {
+  readonly check=CheckIcon;
+  readonly cross=CloseIcon;
   @Input({required:true}) title!:string;
   @Input() note?:string;
   @Input() href?:string;
@@ -186,11 +198,12 @@ export class TraceStep {
 
 export type Question={id:string;title:string;hint?:string;options?:readonly RadioOption[];many?:boolean;own?:string;optional?:boolean};
 export type Answer={chosen:string[];own:string};
-@Component({selector:"kit-questionnaire",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,Checkbox,RadioGroup,TextField],
-  host:{class:"kit-card",tabindex:"-1",role:"group","[attr.aria-label]":"question?.title"},
+@Component({selector:"kit-questionnaire",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,CardHeader,Checkbox,RadioGroup,TextField],
+  host:{class:"kit-card","data-tone":"plain",tabindex:"-1",role:"group","[attr.aria-label]":"question?.title"},
   template:`@if (question; as q) {
-    <header class="kit-card-head"><div><h3 class="kit-title">{{q.title}}</h3>
-      @if (q.hint) {<p class="kit-hint">{{q.hint}}</p>}</div><small>{{index+1}} / {{questions.length}}</small></header>
+    <header kitCardHeader [title]="q.title" [hint]="q.hint" actions>
+      <small class="kit-hint">{{index+1}} / {{questions.length}}</small>
+    </header>
     <div class="kit-questions">
       @if (q.options) {
         @if (q.many) { @for (o of q.options; track o.value) {
@@ -202,12 +215,12 @@ export type Answer={chosen:string[];own:string};
       }
       @if (q.own) {<kit-text-field [label]="q.own" [(value)]="answer.own"/>}
     </div>
-    <footer class="kit-card-foot kit-question-foot">
+    <footer class="kit-card-foot"><div class="kit-question-foot">
       <button kitButton look="quiet" [disabled]="index===0" (click)="move(index-1)">{{backLabel}}</button>
       <button kitButton look="solid" [disabled]="!answered && !q.optional" (click)="move(index+1)">
         {{q.optional && !answered ? skipLabel : index===questions.length-1 ? doneLabel : nextLabel}}
       </button>
-    </footer>
+    </div></footer>
   }`})
 export class Questionnaire {
   @Input({required:true}) questions:readonly Question[]=[];

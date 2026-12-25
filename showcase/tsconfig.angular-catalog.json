@@ -1,0 +1,6 @@
+{
+  "extends":"./upstream/adapters/angular/tsconfig.json",
+  "compilerOptions":{"rootDir":".","outDir":".aot","declaration":false},
+  "angularCompilerOptions":{"compilationMode":"full"},
+  "files":["src/catalog-angular.generated.ts"]
+}

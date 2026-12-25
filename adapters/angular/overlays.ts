@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, afterNextRender, booleanAttribute } from "@angular/core";
 import { Row, Rows } from "./data.js";
 import { AlertIcon, CloseIcon, Icon } from "./icons.js";
-import { Badge, Card, Empty, KitButton } from "./primitives.js";
+import { Badge, Card, Empty, KitButton, type ButtonLook } from "./primitives.js";
 import { hostElement, uid } from "./shared.js";
 
 export type Side = "top"|"bottom"|"left"|"right";
@@ -63,7 +63,7 @@ export class Popup {
 
 @Component({selector:"kit-popover",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,Popup],
   host:{class:"kit-popover"},
-  template:`<button #trigger kitButton [attr.popovertarget]="id" [attr.aria-label]="label" [attr.aria-controls]="id"
+  template:`<button #trigger kitButton [look]="triggerLook" [class]="triggerClass" [attr.popovertarget]="id" [attr.aria-label]="label" [attr.aria-controls]="id"
       aria-haspopup="dialog" [attr.aria-expanded]="shown">{{text}}<ng-content select="[kitTrigger]"/></button>
     <div [id]="id" #panel class="kit-card kit-popover-panel" data-tone="raised" role="dialog" [attr.aria-label]="label"
       [kitPopup]="trigger" [side]="side" [align]="align" [gap]="gap" (visibleChange)="sync($event)">
@@ -74,6 +74,8 @@ export class Popover {
   shown=false;
   @Input({required:true}) label!:string;
   @Input() text?:string;
+  @Input() triggerLook:ButtonLook="soft";
+  @Input() triggerClass="";
   @Input() side:Side="bottom";
   @Input() align:Align="start";
   @Input() gap=6;
@@ -231,10 +233,9 @@ export class AlertDialog extends Dialog { override readonly alert=true; }
 
 export type Notice={id:string;title:string;note?:string;unread?:boolean};
 @Component({selector:"kit-notifications",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Popover,Icon,Badge,Card,Rows,Row,Empty],
-  template:`<kit-popover [label]="unread && unreadLabel ? unreadLabel(unread) : label" align="end">
-    <span kitTrigger class="kit-notification-trigger"><svg [kitIcon]="bell"/>
-      @if (unread) {<span kitBadge aria-hidden="true" class="kit-notification-count">{{unread}}</span>}
-    </span>
+  template:`<kit-popover [label]="unread && unreadLabel ? unreadLabel(unread) : label" align="end" triggerLook="icon" triggerClass="kit-notification-trigger">
+    <svg kitTrigger [kitIcon]="bell"/>
+    @if (unread) {<span kitTrigger kitBadge aria-hidden="true" class="kit-notification-count">{{unread}}</span>}
     <section kitCard tone="ghost" [title]="title ?? label" [footer]="footer">
       <ul kitRows [label]="label">@for (item of items; track item.id) {
         <li kitRow [title]="item.title" [note]="item.note" [attr.data-unread]="item.unread || null"></li>

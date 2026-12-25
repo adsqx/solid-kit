@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, booleanAttribute } from "@angular/core";
+import { BackIcon, CalendarIcon, Icon, NextIcon } from "./icons.js";
 import { Field } from "./forms.js";
 import { Popup } from "./overlays.js";
 import { KitButton } from "./primitives.js";
@@ -37,13 +38,13 @@ abstract class CalendarState {
 }
 
 interface Cell {day:Day; number:number; disabled:boolean; blocked:boolean; label:string}
-@Component({selector:"kit-calendar",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton],
+@Component({selector:"kit-calendar",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,Icon],
   host:{class:"kit-calendar",role:"group","[attr.aria-label]":"label","(keydown)":"key($event)","(pointerleave)":"span()"},
   template:`<div class="kit-month">
     <div class="kit-month-head">
-      <button kitButton look="icon" [attr.aria-label]="backLabel" [disabled]="!back" (click)="move(-1)">‹</button>
+      <button kitButton look="icon" [attr.aria-label]="backLabel" [disabled]="!back" (click)="move(-1)"><svg [kitIcon]="backGlyph"/></button>
       <span class="kit-title" [id]="id" aria-live="polite">{{title}}</span>
-      <button kitButton look="icon" [attr.aria-label]="nextLabel" [disabled]="!next" (click)="move(1)">›</button>
+      <button kitButton look="icon" [attr.aria-label]="nextLabel" [disabled]="!next" (click)="move(1)"><svg [kitIcon]="nextGlyph"/></button>
     </div>
     <table role="grid" [attr.aria-labelledby]="id" [attr.aria-multiselectable]="range ? true : null">
       <thead><tr>@for (w of week; track $index) {<th scope="col" [abbr]="w.long">{{w.short}}</th>}</tr></thead>
@@ -62,6 +63,8 @@ interface Cell {day:Day; number:number; disabled:boolean; blocked:boolean; label
     </table>
   </div>`})
 export class Calendar extends CalendarState {
+  readonly backGlyph=BackIcon;
+  readonly nextGlyph=NextIcon;
   private readonly host=hostElement();
   readonly now=today();
   rows:(Cell|null)[][]=[];
@@ -129,11 +132,11 @@ export class Calendar extends CalendarState {
     requestAnimationFrame(()=>this.host.querySelector<HTMLElement>(".kit-day[tabindex='0']")?.focus());
   }
 }
-@Component({selector:"kit-date-picker",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Field,Calendar,Popup],
+@Component({selector:"kit-date-picker",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Field,Calendar,Popup,Icon],
   template:`<kit-field class="kit-date" [label]="label" [controlId]="id" [hint]="hint" [error]="error">
     <button #button type="button" class="kit-select-button" [id]="id" [disabled]="disabled" aria-haspopup="dialog"
       [attr.aria-expanded]="shown" [attr.aria-invalid]="error ? true : null" [attr.popovertarget]="id+'-panel'">
-      <span [class.kit-placeholder]="!words">{{words || placeholder}}</span>
+      <span [class.kit-placeholder]="!words">{{words || placeholder}}</span><svg [kitIcon]="calendarGlyph"/>
     </button>
     @if (name) {<input type="hidden" [name]="name" [value]="sent" [disabled]="disabled">}
   </kit-field>
@@ -144,6 +147,7 @@ export class Calendar extends CalendarState {
       (rangeChange)="rangeChange.emit($event); $event.to && close()"/>}
   </div>`})
 export class DatePicker extends CalendarState {
+  readonly calendarGlyph=CalendarIcon;
   @Input() name?:string;
   @Input() placeholder="";
   @Input() error?:string;

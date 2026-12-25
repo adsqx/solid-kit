@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, booleanAttribute } from "@angular/core";
+import { Icon, SearchIcon } from "./icons.js";
 import { Field, FieldState } from "./forms.js";
 import { Dialog, Popup } from "./overlays.js";
 import { uid } from "./shared.js";
@@ -202,12 +203,13 @@ export class Select<T extends CommandItem,V extends Selection=string> extends Op
   host:{class:"kit-choice-root kit-combobox"},template:picker})
 export class Combobox<T extends CommandItem,V extends Selection=string> extends Select<T,V> { override readonly typing=true; }
 
-@Component({selector:"kit-command",changeDetection:ChangeDetectionStrategy.OnPush,host:{class:"kit-command"},
-  template:`<div class="kit-field-box"><input #control type="text" role="combobox" aria-expanded="true" [attr.aria-controls]="listId"
+@Component({selector:"kit-command",imports:[Icon],changeDetection:ChangeDetectionStrategy.OnPush,host:{class:"kit-command"},
+  template:`<div class="kit-field-box"><span class="kit-field-icon"><svg [kitIcon]="searchIcon"/></span><input #control type="text" role="combobox" aria-expanded="true" [attr.aria-controls]="listId"
     [attr.aria-label]="label" [attr.autofocus]="autofocus ? '' : null" [placeholder]="placeholder || label" [value]="text"
-    [attr.aria-activedescendant]="active>=0 ? listId+'-'+active : null" autocomplete="off" aria-autocomplete="list"
+    [attr.aria-activedescendant]="active>=0 ? listId+'-'+active : null" autocomplete="off" spellcheck="false" aria-autocomplete="list"
     (input)="edit(control.value)" (keydown)="key($event)"></div>`+list+`<ng-content/>`})
 export class Command extends Options<CommandItem> {
+  readonly searchIcon=SearchIcon;
   @Input() items:readonly CommandItem[]=[];
   @Input({transform:booleanAttribute}) autofocus=false;
   @Output() readonly picked=new EventEmitter<CommandItem>();

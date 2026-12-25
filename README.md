@@ -2,6 +2,12 @@
 
 Typed building blocks for dashboards and chat. The root entry targets Solid. [React 19](adapters/react/README.md) and [Angular 20.3](adapters/angular/README.md) have separate entry points, optional peers, and a shared set of styles, formatters and sorting rules. The adapter guides list differences in behavior. Git installation compiles the Angular entry, so allow prepare scripts even in a Solid-only app.
 
+## Component docs
+
+[Solid Kit](https://solidkit.adsq.work/) · [React Kit](https://reactkit.adsq.work/) · [Angular Kit](https://angularkit.adsq.work/)
+
+Each catalog uses the same inventory and includes native previews, examples and API references. [Build the catalogs from this checkout](showcase/README.md). Each site’s installation guide provides its own preview package, with root imports from `@adsq/solid-kit`, `@adsq/react-kit` or `@adsq/angular-kit`. The original Git package’s adapter subpaths remain supported.
+
 ![The demo page](docs/dark.png)
 
 - **Earlier Solid size measurements.** In the original fixture, a `Card` is 5 kB of script, a `Select` 10 kB, all of it 39 kB and 12 kB of styles (gzip, without Solid).

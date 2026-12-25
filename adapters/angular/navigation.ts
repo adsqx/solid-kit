@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, afterNextRender, booleanAttribute, inject } from "@angular/core";
+import { BackIcon, Icon, NextIcon } from "./icons.js";
 import { Sheet } from "./overlays.js";
 import { KitButton, KitLink } from "./primitives.js";
 import { clamp, hostElement, navigate, rtl, uid } from "./shared.js";
@@ -101,12 +102,14 @@ export class Split {
   }
 }
 
-@Component({selector:"kit-carousel",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton],
+@Component({selector:"kit-carousel",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,Icon],
   host:{class:"kit-carousel",role:"region","aria-roledescription":"carousel","[attr.aria-label]":"label"},
   template:`<div class="kit-carousel-track" #track role="group" tabindex="0" [attr.aria-label]="label" (scroll)="look()"><ng-content/></div>
-    <button kitButton look="icon" class="kit-carousel-back" [disabled]="first" [attr.aria-label]="backLabel" (click)="move(-1)">‹</button>
-    <button kitButton look="icon" class="kit-carousel-next" [disabled]="last" [attr.aria-label]="nextLabel" (click)="move(1)">›</button>`})
+    <button kitButton look="icon" class="kit-carousel-back" [disabled]="first" [attr.aria-label]="backLabel" (click)="move(-1)"><svg [kitIcon]="backGlyph"/></button>
+    <button kitButton look="icon" class="kit-carousel-next" [disabled]="last" [attr.aria-label]="nextLabel" (click)="move(1)"><svg [kitIcon]="nextGlyph"/></button>`})
 export class Carousel {
+  readonly backGlyph=BackIcon;
+  readonly nextGlyph=NextIcon;
   @Input({required:true}) label!:string;
   @Input() backLabel="Previous";
   @Input() nextLabel="Next";

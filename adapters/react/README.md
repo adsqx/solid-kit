@@ -1,12 +1,16 @@
-# Solid Kit for React 19
+# React Kit
 
-Import components from `@adsq/solid-kit/react` and the theme from `@adsq/solid-kit/tokens.css`. The package ships typed TSX. Use a bundler with automatic React JSX support and CSS imports. The React entry has no runtime dependency on Solid or Angular.
+Install the native React 19 preview package. It ships ESM and TypeScript declarations and has no runtime dependency on Solid or Angular.
 
-For Vite projects serving dependency TSX directly, include `optimizeDeps: { include: ["react-dom"] }` in the Vite config. This prebundles the CommonJS portal API used by `Toaster`, even when the application entry imports only `react-dom/client`.
+```sh
+npm install https://reactkit.adsq.work/downloads/adsq-react-kit-0.2.0.tgz
+```
+
+Import the stylesheet once at your app root.
 
 ```tsx
-import "@adsq/solid-kit/tokens.css";
-import { Badge, Card, DataTable, type Column } from "@adsq/solid-kit/react";
+import "@adsq/react-kit/styles.css";
+import { Badge, Card, DataTable, type Column } from "@adsq/react-kit";
 
 type Quote = { symbol: string; price: number };
 const key = (row: Quote) => row.symbol;
@@ -28,7 +32,7 @@ With a store, keep the subscription in the smallest component that reads the dat
 
 ```tsx
 import { createStore, useStorePath } from "@adsq/react-signal-store";
-import { TextField } from "@adsq/solid-kit/react";
+import { TextField } from "@adsq/react-kit";
 
 const makeStore = () => createStore({ query: "" });
 
