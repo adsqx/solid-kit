@@ -2,7 +2,7 @@ import { sortRows as orderRows } from "../../src/sort.js";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component, ContentChild, DestroyRef, Directive, ElementRef,
-  EventEmitter, Input, NgZone, Output, TemplateRef, ViewChild, afterNextRender, booleanAttribute, inject, type SimpleChanges
+  EventEmitter, Injector, Input, NgZone, Output, TemplateRef, ViewChild, afterNextRender, booleanAttribute, inject, type SimpleChanges
 } from "@angular/core";
 import { BackIcon, ChevronIcon, Icon, NextIcon } from "./icons.js";
 import { Empty, KitButton, Wait, type Text } from "./primitives.js";
@@ -231,6 +231,7 @@ export class DataTable<T> {
   readonly chevron=ChevronIcon;
   visibleColumns:readonly Column<T>[]=[];
   private sorted:readonly T[]=[];
+  private readonly injector=inject(Injector);
   private readonly range=viewport(()=>this.box.nativeElement,()=>!!this.height && this.update());
   shown:readonly T[]=[];
   all=false;
@@ -267,9 +268,11 @@ export class DataTable<T> {
     const input=event.target as HTMLInputElement, next=new Set(this.selected);
     const toggle=(id:Key)=>input.checked ? next.add(id) : next.delete(id);
     if (key===undefined) for (const row of this.rows) toggle(this.by(row)); else toggle(key);
-    input.checked=key===undefined ? this.all : !!this.selected?.has(key);
-    if (key===undefined) input.indeterminate=this.partial;
     this.selectedChange.emit(next);
+    afterNextRender(()=>{
+      input.checked=key===undefined ? this.all : !!this.selected?.has(key);
+      if (key===undefined) input.indeterminate=this.partial;
+    },{injector:this.injector});
   }
   private update(force=false) {
     const count=this.sorted.length;

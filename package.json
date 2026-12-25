@@ -72,7 +72,7 @@
     "test:browser": "node test/catalog.browser.mjs && node test/blocks.browser.mjs && node test/edges.browser.mjs && node test/interactive.browser.mjs && node test/server.browser.mjs",
     "build:angular": "node adapters/angular/style-entries.mjs && ngc -p adapters/angular/tsconfig.json",
     "prepare": "npm run build:angular",
-    "test:angular": "npm run build:angular && node --test adapters/angular/test.mjs",
+    "test:angular": "npm run build:angular && node --test adapters/angular/test.mjs adapters/angular/controlled.test.mjs",
     "test:react": "tsc -p adapters/react && node --test adapters/react/*.test.mjs",
     "bench:react": "node adapters/react/bench.mjs",
     "bench:angular": "node adapters/angular/bench.mjs",
