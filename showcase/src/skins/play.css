@@ -1,0 +1,8 @@
+/* Play: everything that can be pressed is a key. */
+:root[data-skin=play] body{font-family:"Baloo 2 Variable",ui-rounded,system-ui,sans-serif;font-size:17px}
+:root[data-skin=play] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1){font-size:clamp(52px,7.6vw,108px);line-height:.95;letter-spacing:-.03em}
+:root[data-skin=play] :is(.kl-window,.previewbox,.kl-features a){border-width:2px;box-shadow:var(--kit-raised-shadow)}
+:root[data-skin=play] .kl-actions a{border:2px solid var(--kit-edge);box-shadow:0 4px 0 var(--kit-edge);transition:transform .1s,box-shadow .1s}
+:root[data-skin=play] .kl-actions .kl-primary{background:#ffc81f;border-color:#c98f00;box-shadow:0 4px 0 #c98f00;color:#3a2600}
+:root[data-skin=play] .kl-actions a:active{transform:translateY(4px);box-shadow:none}
+@media(prefers-reduced-motion:reduce){:root[data-skin=play] .kl-actions a{transition:none}}
