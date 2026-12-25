@@ -1,0 +1,5 @@
+.kit-number {display:grid;min-width:0;} .kit-number .kit-field-box > input {font-variant-numeric:tabular-nums;}
+/* The name is a handle: drag it to change the number. */
+.kit-number[data-scrub] .kit-field-label,.kit-number[data-scrub] .kit-field-icon {width:fit-content;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;}
+.kit-number-unit {margin:0;padding:.2rem 0;border:0;border-radius:.35rem;background:none;color:inherit;font:inherit;cursor:pointer;} .kit-number-unit:focus-visible {outline:2px solid var(--accent);}
+.kit-number .kit-field-suffix {padding-right:.5rem;gap:.3rem;} .kit-number-steps {display:inline-flex;} .kit-number-steps > .kit-button[data-look=icon] {min-width:1.8rem;min-height:1.8rem;padding:0;font-size:1rem;touch-action:manipulation;} @media (pointer:coarse) {.kit-number-steps > .kit-button[data-look=icon] {min-width:2.75rem;min-height:2.75rem;}}
