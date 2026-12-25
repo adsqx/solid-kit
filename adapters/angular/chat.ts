@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, Input, Output, ViewChild, afterNextRender, booleanAttribute, inject } from "@angular/core";
 import { Icon, CheckIcon, CloseIcon, CopyIcon, DownIcon, SendIcon } from "./icons.js";
-import { KitButton, CardHeader, Fold, Spinner, type CardTone } from "./primitives.js";
+import { KitButton, CardHeader, type CardTone } from "./primitives.js";
 import { Checkbox, RadioGroup, TextField, type RadioOption } from "./forms.js";
 import { hostElement } from "./shared.js";
 
@@ -148,54 +148,6 @@ export class Attachment {
   @Input() removeLabel?:string;
   @Output() readonly remove=new EventEmitter<void>();
 }
-export type StepState="waiting"|"running"|"done"|"failed";
-const traceMark=`<span class="kit-trace-mark" [attr.data-state]="state" role="img" [attr.aria-label]="state">
-  @switch (state) {
-    @case ("running") {<span kitSpinner></span>}
-    @case ("done") {<svg [kitIcon]="check"/>}
-    @case ("failed") {<svg [kitIcon]="cross"/>}
-    @default {<span class="kit-dot" data-status="offline"></span>}
-  }
-</span>`;
-@Component({selector:"kit-trace",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Fold,Icon,Spinner],
-  template:`<details kitFold class="kit-trace" [open]="open">
-    <span kitTitle>@if (state) {${traceMark}}{{title}}</span>
-    @if (note) {<small kitBadge>{{note}}</small>}<ol><ng-content/></ol>
-  </details>`})
-export class Trace {
-  readonly check=CheckIcon;
-  readonly cross=CloseIcon;
-  @Input({required:true}) title!:string;
-  @Input() note?:string;
-  @Input() state?:StepState;
-  @Input({transform:booleanAttribute}) open=false;
-}
-@Component({selector:"li[kitTraceStep]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Fold,CodeBlock,Icon,Spinner],
-  host:{class:"kit-step","[attr.aria-busy]":"state==='running' || null"},
-  template:`@if (input!=null || output!=null || expandable) {
-    <details kitFold [open]="open"><span kitTitle>${traceMark}{{title}}</span><small kitBadge>{{note}}</small>
-      @if (input!=null) {<kit-code-block [title]="inputLabel" [text]="input"/>}
-      @if (output!=null) {<kit-code-block [title]="outputLabel" [text]="output"/>}<ng-content/>
-    </details>
-  } @else {<div class="kit-step-line"><span class="kit-title">
-    ${traceMark}
-    @if (href) {<a [href]="href">{{title}}</a>} @else { {{title}} }
-  </span><small>{{note}}</small></div>}`})
-export class TraceStep {
-  readonly check=CheckIcon;
-  readonly cross=CloseIcon;
-  @Input({required:true}) title!:string;
-  @Input() note?:string;
-  @Input() href?:string;
-  @Input() input?:string;
-  @Input() output?:string;
-  @Input() inputLabel="Input";
-  @Input() outputLabel="Output";
-  @Input() state:StepState="done";
-  @Input({transform:booleanAttribute}) open=false;
-  @Input({transform:booleanAttribute}) expandable=false;
-}
-
 export type Question={id:string;title:string;hint?:string;options?:readonly RadioOption[];many?:boolean;own?:string;optional?:boolean};
 export type Answer={chosen:string[];own:string};
 @Component({selector:"kit-questionnaire",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,CardHeader,Checkbox,RadioGroup,TextField],

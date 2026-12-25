@@ -128,6 +128,20 @@ export function Talk(props: { messages: Message[]; onSend: (text: string) => voi
 }
 ```
 
+**Steps of an agent.** `Trace` also draws plain objects, so a stream only has to fill a list. A step is
+`{ id, kind: "reasoning" | "tool" | "search" | "task" | "source", title, status: "pending" | "running" | "done" | "error" | "approval", startedAt?, endedAt?, input?, output?, detail?, url?, children? }`
+(`TraceItem`). The trace opens while something runs and folds when it is over, until the reader folds it; reasoning says how long it took; an approval gets two buttons.
+
+```tsx
+import { Trace, type TraceItem } from "@adsq/solid-kit";
+
+export const Steps = (props: { steps: readonly TraceItem[]; decide: (id: string, approved: boolean) => void }) =>
+  <Trace steps={props.steps} onApprove={props.decide}/>;
+```
+
+The same in React; in Angular `<kit-trace [steps]="steps" (approve)="decide($event)"/>`. `renderDetail` (Angular: `detailTemplate`) draws a step's `detail`,
+as Markdown for one. `input` and `output` that are not strings are shown as JSON. A link is made only of a web, mail or relative address.
+
 ### With Chat Maker
 
 [Chat Maker](https://github.com/adsqx/solid-chat-maker) reads the stream and draws the Markdown, the kit gives the look. No adapter is needed:

@@ -7,6 +7,7 @@ export * from "./overlays.js";
 export * from "./picker.js";
 export * from "./navigation.js";
 export * from "./chat.js";
+export * from "./trace.js";
 export * from "./calendar.js";
 export * from "./menu.js";
 export * from "./toast.js";

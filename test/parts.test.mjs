@@ -45,3 +45,9 @@ test("Angular's sheets for one part style every class the component of that name
     }
   }
 });
+
+test("Angular's full sheet has every sheet that a part needs", async () => {
+  const all = await readFile(root + "adapters/angular/styles.css", "utf8");
+  const needed = new Set([...(await styleGraph()).values()].flat());
+  assert.deepEqual([...needed].filter(sheet => !all.includes(`/src/${sheet}'`)), []);
+});

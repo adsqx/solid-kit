@@ -1,11 +1,10 @@
 // A conversation, for people or a model. Nothing here knows a protocol: give it text, signals or store fields, from any source.
-import { Show, createContext, createMemo, createSignal, onCleanup, onMount, splitProps, useContext, type Accessor, type JSX } from "solid-js";
+import { Show, createSignal, onCleanup, onMount, splitProps, type JSX } from "solid-js";
 import { KitButton } from "./button";
-import { Card, Fold, type CardProps } from "./card";
+import { Card, type CardProps } from "./card";
 import { InputGroup } from "./field";
-import { CheckIcon, CloseIcon, CopyIcon, DownIcon, SendIcon } from "./icons";
-import { bag, cls, dress, fixed, give, has, invoke, once, root, slot, styleWith, when, type Part, type Slot } from "./presentation";
-import { Spinner } from "./values";
+import { CloseIcon, DownIcon, SendIcon } from "./icons";
+import { bag, cls, fixed, give, has, invoke, once, root, slot, styleWith, when, type Part, type Slot } from "./presentation";
 import "./chat.css";
 
 /** The scrolling box of a conversation. While the reader is at the end it follows new words; when they scroll up it stays,
@@ -52,45 +51,6 @@ export function Bubble(props: BubbleProps) {
     {slot(props, "lead", lead => <span class="kit-bubble-lead">{lead()}</span>)}
     <div>{when(constant, () => has(author()) || has(time()), () => <div class="kit-bubble-by">{author()}{when(constant, () => has(time()), () => <small>{time()}</small>)}</div>)}
       <Card {...card as CardProps}/></div></article>;
-}
-
-export type StepState = "waiting" | "running" | "done" | "failed";
-const marks: Record<StepState, () => Slot> = { waiting: () => <span class="kit-dot" data-status="offline"/>, running: () => <Spinner/>, done: () => <CheckIcon/>, failed: () => <CloseIcon/> };
-type Words = Partial<Record<StepState, string>>;
-const Said = createContext<() => Words | undefined>(() => undefined), said: Record<StepState, string> = { waiting: "waiting", running: "running", done: "done", failed: "failed" };
-/** What a model did on the way: calls of functions, searches, thoughts. A fold with TraceSteps in it. `labels`: the words for a
- * state in another language, for the steps too. */
-export function Trace(props: Omit<Parameters<typeof Fold>[0], "badge"> & { state?: StepState | undefined; note?: Slot; labels?: Words | undefined }) {
-  const [own, rest] = splitProps(props, ["state", "note", "title", "class", "children", "labels"]);
-  return <Said.Provider value={() => own.labels}><Fold {...rest} class={cls("kit-trace", own.class)} title={<>{own.state && <Mark state={own.state} labels={own.labels}/>}{own.title}</>} badge={slot(own, "note", note => <small>{note()}</small>)}><ol>{own.children}</ol></Fold></Said.Provider>;
-}
-const Mark = (props: { state: StepState; labels?: Words | undefined }) => <span class="kit-trace-mark" data-state={props.state} role="img" aria-label={props.labels?.[props.state] ?? said[props.state]}>{marks[props.state]()}</span>;
-/** One step. With `input`, `output` or children it opens; without them it is a line, and with `href` a link. */
-export function TraceStep(props: Omit<Part<HTMLLIElement>, "title"> & { title: Slot; href?: string | undefined; state?: StepState | undefined; /** How long it took, what it cost. */ note?: Slot; icon?: Slot; input?: Slot; output?: Slot; inputLabel?: Slot; outputLabel?: Slot; open?: boolean | undefined; labels?: Words | undefined }) {
-  const attrs = root(props, ["title", "href", "state", "note", "icon", "input", "output", "inputLabel", "outputLabel", "open", "labels", "children"], "kit-step", { get "aria-busy"() { return props.state === "running" || undefined; } }), words = useContext(Said);
-  const input = once(props, "input"), output = once(props, "output"), more = once(props, "children"), folds = createMemo(() => has(input()) || has(output()) || has(more()));
-  const head = () => <><Show when={props.icon} fallback={<Mark state={props.state ?? "done"} labels={props.labels ?? words()}/>}>{icon => <span class="kit-trace-mark" data-state={props.state ?? "done"}>{icon()}</span>}</Show>{props.title}</>;
-  // Words that still come are written into the same block.
-  const code = (label: () => Slot, body: Accessor<Slot>) => { const text = createMemo(() => typeof body() === "string"); return <Show when={text()} fallback={body()}><CodeBlock title={label()}>{body()}</CodeBlock></Show>; };
-  return <li {...attrs}>
-    <Show when={folds()} fallback={<div class="kit-step-line"><span class="kit-title"><Show when={props.href} fallback={head()}><a href={props.href}>{head()}</a></Show></span>{slot(props, "note", note => <small>{note()}</small>)}</div>}>
-      <Fold open={props.open} title={head()} badge={slot(props, "note", note => <small>{note()}</small>)}>
-        <Show when={has(input())}>{code(() => props.inputLabel ?? "Input", input)}</Show><Show when={has(output())}>{code(() => props.outputLabel ?? "Output", output)}</Show>{more()}</Fold></Show></li>;
-}
-
-/** Code, JSON or terminal output with a button that copies it. Give coloured markup as children and the plain text as `text`. */
-export function CodeBlock(props: Omit<Part<HTMLElement>, "title"> & { title?: Slot; text?: string | undefined; copyLabel?: string | undefined; /** Line numbers. */ lines?: boolean | undefined; parts?: { code?: Part<HTMLElement> | undefined } | undefined }) {
-  const attrs = root(props, ["title", "text", "copyLabel", "lines", "children", "parts"], "kit-code-block"), [copied, setCopied] = createSignal(false), content = once(props, "children");
-  const plain = () => { const all = props.text ?? content(); return typeof all === "string" ? all : undefined; };
-  let code!: HTMLElement, timer = 0;
-  onCleanup(() => clearTimeout(timer));
-  const copy = async () => {
-    // Without a permission or https the words are at least selected, ready for the keys that copy.
-    try { await navigator.clipboard.writeText(plain() ?? code.textContent ?? ""); } catch { getSelection()?.selectAllChildren(code); return; }
-    setCopied(true); clearTimeout(timer); timer = window.setTimeout(() => setCopied(false), 1600);
-  };
-  return <figure {...attrs}><figcaption><span>{props.title}</span><KitButton look="icon" aria-label={props.copyLabel ?? "Copy"} onClick={copy}><Show when={copied()} fallback={<CopyIcon/>}><CheckIcon/></Show></KitButton></figcaption>
-    <pre tabindex="0" data-lines={props.lines || undefined}>{dress(<code ref={code}><Show when={props.lines && plain() !== undefined} fallback={content() ?? props.text}>{plain()!.split("\n").map(line => <span>{line + "\n"}</span>)}</Show></code>, props, "code")}</pre></figure>;
 }
 
 /** A file that goes with a message, or waits to. */
