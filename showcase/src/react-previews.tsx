@@ -261,7 +261,7 @@ const demos = {
   },
   ChatLog: () => <k.ChatLog label="Conversation" data-frame="wide"><k.Bubble from="plain" author="Atlas">Your workspace is ready.</k.Bubble></k.ChatLog>,
   CodeBlock: () => <k.CodeBlock data-frame="wide" title="workspace.ts" text={'const workspace = "Studio";'}/>,
-  Trace: () => <k.Trace data-frame="wide" title="Prepare workspace" state="done" open><k.TraceStep title="Read settings" state="done" note="120 ms"/></k.Trace>,
+  Trace: () => <k.Trace data-frame="wide" title="Prepare workspace" open steps={[{ id: 'read', kind: 'tool', title: 'Read settings', status: 'done', startedAt: 0, endedAt: 120, output: 'theme: dark' }]}/>,
   TraceStep: () => <k.Trace data-frame="wide" title="Prepare workspace" state="done" open><k.TraceStep title="Read settings" state="done" note="120 ms"/></k.Trace>,
   Questionnaire: () => {
     const [name, setName] = useState("");

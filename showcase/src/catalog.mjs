@@ -111,8 +111,8 @@ Wait|A compact waiting state with optional text.|Describe the operation when a g
 ChatLog|A scrolling region for a sequence of conversation turns.|Supply the messages in chronological order and label the conversation so the region can be identified.
 Bubble|A single message turn with optional author and status.|Set the direction to match the sender. Distinguish the speaker in text, not only by bubble colour.
 ChatInput|A composer for drafting and submitting a message.|Keep the draft in application state and handle submission in the host. This example does not call an AI service.
-Trace|A disclosure that groups the steps behind an operation.|Summarise the overall state in its title and put individual operations in TraceStep children.
-TraceStep|One operation within a Trace.|Use a clear verb for the title and report waiting, running or completed state from the real operation.
+Trace|A disclosure that groups the steps behind an operation: reasoning, tool calls, searches, tasks and sources.|Give it plain step objects and it opens while they run, folds when they are done and asks for approval, or write TraceStep children yourself.
+TraceStep|One operation within a Trace.|Use a clear verb for the title and report waiting, running, approval, error or completed state from the real operation.
 CodeBlock|A block of code with optional title and line numbers.|Pass the original code as text so formatting and copying stay accurate.
 Attachment|A file summary with optional transfer progress.|Show the original name and a readable size. Only offer removal when the application can actually remove the file.
 `],

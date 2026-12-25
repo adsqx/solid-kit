@@ -123,7 +123,7 @@ const views: Record<string, () => JSX.Element> = {
   ChatInput: () => { const [message, setMessage] = createSignal(''); const [sent, setSent] = createSignal(''); return <><K.ChatInput label="Compose" value={message()} onInput={setMessage} placeholder="Write a message…" onSend={text => { setSent(text); setMessage(''); }}/><Show when={sent()}><p role="status" aria-live="polite">Local message: {sent()}</p></Show></>; },
   ChatLog: () => <K.ChatLog label="Conversation" data-frame="wide"><K.Bubble from="plain" author="Atlas">Your workspace is ready.</K.Bubble></K.ChatLog>,
   CodeBlock: () => <K.CodeBlock data-frame="wide" title="workspace.ts" text={'const workspace = "Studio";'}/>,
-  Trace: () => <K.Trace data-frame="wide" title="Prepare workspace" state="done" open><K.TraceStep title="Read settings" state="done" note="120 ms"/></K.Trace>,
+  Trace: () => <K.Trace data-frame="wide" title="Prepare workspace" open steps={[{ id: 'read', kind: 'tool', title: 'Read settings', status: 'done', startedAt: 0, endedAt: 120, output: 'theme: dark' }]}/>,
   TraceStep: () => <K.Trace data-frame="wide" title="Prepare workspace" state="done" open><K.TraceStep title="Read settings" state="done" note="120 ms"/></K.Trace>,
   Questionnaire: () => { const [name, setName] = createSignal(''); return <div data-frame="wide"><K.Questionnaire questions={questions} onDone={answers => setName(answers['workspace']?.own ?? '')}/><Show when={name()}><output>{name()}</output></Show></div>; },
   Avatar: () => <K.Avatar name="Alex Morgan"/>,

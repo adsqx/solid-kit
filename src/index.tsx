@@ -11,6 +11,7 @@ export type { Align, Side } from "./layer";
 export { AlertDialog, Dialog, Sheet, type DialogProps } from "./dialog";
 export { Toast, Toaster, toast, type Note, type ToastProps } from "./toast";
 export { CodeField, Field, FormField, InputGroup, SelectField, Slider, TextAreaField, TextField, type ControlState, type FieldParts, type SelectFieldProps, type TextAreaFieldProps, type TextFieldProps } from "./field";
+export { NumberField, type NumberFieldProps } from "./number";
 export { Checkbox, RadioGroup, Segments, Switch, Toggle, ToggleGroup, type RadioOption, type Segment } from "./choice";
 export { Combobox, Select, type ComboOption, type ComboboxProps, type SelectProps } from "./select";
 export type { ListOption } from "./list";
@@ -23,7 +24,9 @@ export { AspectRatio, ButtonGroup, Carousel, Prose, ScrollArea, Separator, Split
 export { Fact, Facts, Row, Rows, Table, type RowProps, type TableProps } from "./data";
 export { DataTable, VirtualList, createWindow, type Column, type DataTableProps, type Sort } from "./window";
 export { Notifications, type Notice, type NotificationsProps } from "./Notifications";
-export { Attachment, Bubble, ChatInput, ChatLog, CodeBlock, Trace, TraceStep, type BubbleProps, type StepState } from "./chat";
+export { Attachment, Bubble, ChatInput, ChatLog, type BubbleProps } from "./chat";
+export { CodeBlock } from "./code";
+export { Trace, TraceStep, type StepState, type TraceItem, type TraceKind, type TraceLabels, type TraceProps, type TraceStatus, type TraceStepProps } from "./trace";
 export { Questionnaire, type Answer, type Question } from "./questionnaire";
 export { Avatar, Coin } from "./Coin";
 export { Fan, Marker, Marquee, Stamp, Sticker } from "./stickers";
