@@ -64,6 +64,14 @@ try {
   assert.match(html, /<kbd[^>]*>⌘ K<\/kbd>/);
   const built = await build({ absWorkingDir: stage, entryPoints: ["app.tsx"], outdir: stage, bundle: true, write: false, format: "esm", jsx: "automatic", platform: "browser", minify: true, metafile: true });
   assert(!Object.keys(built.metafile.inputs).some(path => /node_modules\/(solid-js|@angular)\//.test(path)));
+  // A file of components/ brings its own styles, also through a file that re-exports it, and also in Rollup, which drops what has no side effects.
+  await writeFile(join(stage, "parts.ts"), 'export { KitButton } from "@adsq/react-kit/components/button"; export * from "@adsq/react-kit/components/card";');
+  await writeFile(join(stage, "one.tsx"), 'import { KitButton } from "./parts"; import { Badge } from "@adsq/react-kit/components/values"; console.log(KitButton, Badge);');
+  const { build: vite } = await import("vite");
+  const [bundle] = [await vite({ root: stage, configFile: false, logLevel: "silent", build: { write: false, rollupOptions: { input: join(stage, "one.tsx") } } })].flat();
+  const css = bundle.output.filter(file => file.fileName.endsWith(".css")).map(file => file.source).join("");
+  for (const part of [".kit-button", ".kit-badge", ".kit-card"]) assert(css.includes(part), "components/* lost the styles of " + part);
+  assert(!css.includes(".kit-calendar"), "only the imported parts bring styles");
   const outputs = new Map(built.outputFiles.map(file => [file.path.slice(stage.length), file.contents]));
   server = createServer((req, res) => {
     if (req.url === "/") {

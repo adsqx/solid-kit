@@ -186,7 +186,7 @@ export function createMedia(query:string,changed:(matches:boolean)=>void) {
 @Component({selector:"kit-sidebar",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Sheet,NgTemplateOutlet],
   template:`<ng-template #body>
     <nav class="kit-sidebar" [attr.aria-label]="label" [attr.data-slim]="!small && slim || null" [attr.data-sheet]="small || null">
-      @if (header && !small) {<div class="kit-sidebar-head">{{header}}</div>}
+      @if (!small) {<div class="kit-sidebar-head">{{header}}<ng-content select="[kitHeader]"/></div>}
       <div class="kit-sidebar-body"><ng-content/></div><div class="kit-sidebar-foot"><ng-content select="[kitFooter]"/></div>
     </nav>
   </ng-template>

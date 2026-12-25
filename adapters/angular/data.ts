@@ -2,7 +2,7 @@ import { sortRows as orderRows } from "../../src/sort.js";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy, Component, ContentChild, DestroyRef, Directive, ElementRef,
-  EventEmitter, Injector, Input, Output, TemplateRef, ViewChild, afterNextRender, booleanAttribute, inject, type SimpleChanges
+  EventEmitter, Injector, Input, Output, TemplateRef, ViewChild, afterNextRender, booleanAttribute, contentChild, inject, type SimpleChanges
 } from "@angular/core";
 import { BackIcon, ChevronIcon, Icon, NextIcon } from "./icons.js";
 import { Empty, KitButton, Wait, type Text } from "./primitives.js";
@@ -13,15 +13,24 @@ export { createWindow } from "./view.js";
 
 @Directive({selector:"ul[kitRows],ol[kitRows]",host:{class:"kit-rows","[attr.aria-label]":"label"}})
 export class Rows { @Input() label?: string; }
+/** On an element inside a row: what stands at its end, in place of the plain `value` and `detail`. */
+@Directive({selector:"[kitValue]"})
+export class RowValue {}
+@Directive({selector:"[kitDetail]"})
+export class RowDetail {}
 @Component({selector:"li[kitRow]",changeDetection:ChangeDetectionStrategy.OnPush,
-  host:{class:"kit-row","[attr.data-slim]":"value == null && detail == null ? '' : null","[attr.aria-busy]":"busy || null"},
+  host:{class:"kit-row","[attr.data-slim]":"valued() || detailed() ? null : ''","[attr.aria-busy]":"busy || null"},
   template:`<span class="kit-row-lead"><ng-content select="[kitLead]"/></span>
     <div class="kit-row-main"><strong>{{title}}<ng-content/></strong>@if (note != null) {<small>{{note}}</small>}</div>
-    @if (value != null || detail != null) {
-      <div class="kit-row-value"><strong>{{value}}</strong>@if (detail != null) {<small [attr.data-tone]="tone">{{detail}}</small>}</div>
+    @if (valued() || detailed()) {
+      <div class="kit-row-value"><strong>{{value}}<ng-content select="[kitValue]"/></strong>@if (detailed()) {<small [attr.data-tone]="tone">{{detail}}<ng-content select="[kitDetail]"/></small>}</div>
     }
     <div class="kit-row-actions"><ng-content select="[kitActions]"/></div>`})
 export class Row {
+  private readonly ownValue = contentChild(RowValue);
+  private readonly ownDetail = contentChild(RowDetail);
+  valued(): boolean { return this.value != null || Boolean(this.ownValue()); }
+  detailed(): boolean { return this.detail != null || Boolean(this.ownDetail()); }
   @Input() title?: Text;
   @Input() value?: Text;
   @Input() note?: Text;

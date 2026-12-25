@@ -92,7 +92,8 @@ try {
   await writeFile(join(stage, "package.json"), JSON.stringify({
     name: "@adsq/react-kit", version: sourceManifest.version, description: "Typed, composable UI components for React.",
     type: "module", license: sourceManifest.license, repository: sourceManifest.repository,
-    sideEffects: ["**/*.css"], main: "./adapters/react/index.js", types: "./adapters/react/index.d.ts",
+    // A file of components/ brings its styles: without the second entry a bundler skips the file and the styles with it.
+    sideEffects: ["**/*.css", "./components/*.js"], main: "./adapters/react/index.js", types: "./adapters/react/index.d.ts",
     peerDependencies, exports: {
       ".": { types: "./adapters/react/index.d.ts", import: "./adapters/react/index.js", default: "./adapters/react/index.js" },
       "./components/*": { types: "./components/*.d.ts", import: "./components/*.js", default: "./components/*.js" },

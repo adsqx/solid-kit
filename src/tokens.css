@@ -1,6 +1,7 @@
 /* The colours and surfaces the blocks read. Set your own on any element: everything inside follows.
-   Dark is the default; data-theme="light" on the page or on a part of it turns it light. */
-:root,[data-theme=dark] {
+   Dark is the default; data-theme="light" on the page or on a part of it turns it light.
+   :where() keeps them the weakest: a skin or your own :root rule wins in whatever order the files arrive. */
+:where(:root,[data-theme=dark]) {
   --kit-dark:initial;--kit-light: ;
   color-scheme:dark;
   --background:#000; --sheet:#151515; --ink:#f4f4f5; --muted:#aeafb5; --accent:#c0a9ef;
@@ -9,7 +10,7 @@
   --card-fill:linear-gradient(180deg,#171717,#121212); --card-line:#ffffff19; --card-corner:20px;
   --card-shadow:0 6px 21px #0003,inset 0 1px #ffffff04;
 }
-[data-theme=light] {
+:where([data-theme=light]) {
   --kit-dark: ;--kit-light:initial;
   color-scheme:light;
   --background:#f1f2ef; --sheet:#fff; --ink:#201f32; --muted:#5e5c76; --accent:#5d38b3;
