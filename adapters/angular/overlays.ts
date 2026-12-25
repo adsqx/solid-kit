@@ -10,12 +10,13 @@ type Placement = {side?:Side; align?:Align; gap?:number};
 const across={top:"bottom",bottom:"top",left:"right",right:"left"} as const, edge=8;
 
 /** Keep the top-layer element in its original DOM tree so it inherits the theme. */
-export function anchorPanel(panel:HTMLElement,anchor:Element,placement:Placement={}) {
+export type Box = {left:number;top:number;right:number;bottom:number;width:number;height:number};
+export function anchorPanel(panel:HTMLElement,anchor:Element | Box,placement:Placement={}) {
   const rtl = getComputedStyle(panel).direction === "rtl";
   let width = 0, height = 0;
   const put = (name:string, value:string) => { if (panel.style.getPropertyValue(name) !== value) panel.style.setProperty(name,value); };
   const measure = () => {
-    const at = anchor.getBoundingClientRect(), {side:wanted="bottom",align="start",gap=6}=placement;
+    const at = anchor instanceof Element ? anchor.getBoundingClientRect() : anchor, {side:wanted="bottom",align="start",gap=6}=placement;
     put("--kit-anchor",Math.round(at.width)+"px");
     width=panel.offsetWidth;
     height=Math.max(panel.offsetHeight,panel.scrollHeight);
@@ -36,7 +37,8 @@ export function anchorPanel(panel:HTMLElement,anchor:Element,placement:Placement
   };
   measure();
   const resize=new ResizeObserver(measure);
-  resize.observe(anchor); resize.observe(panel);
+  if (anchor instanceof Element) resize.observe(anchor);
+  resize.observe(panel);
   const scroll=(event:Event)=>{ if (!panel.contains(event.target as Node)) measure(); };
   window.addEventListener("scroll",scroll,{capture:true,passive:true});
   window.addEventListener("resize",measure);
@@ -48,6 +50,8 @@ export class Popup {
   private readonly panel=hostElement();
   private cleanup?:()=>void;
   @Input({required:true}) kitPopup!:HTMLElement;
+  /** A point or a box to stand at in place of the element. */
+  @Input() anchorAt?:() => Box | undefined;
   @Input() side:Side="bottom";
   @Input() align:Align="start";
   @Input() gap=6;
@@ -55,7 +59,7 @@ export class Popup {
   sync() {
     this.cleanup?.();
     const open=this.panel.matches(":popover-open");
-    this.cleanup=open ? anchorPanel(this.panel,this.kitPopup,this) : undefined;
+    this.cleanup=open ? anchorPanel(this.panel,this.anchorAt?.() ?? this.kitPopup,this) : undefined;
     this.visibleChange.emit(open);
   }
   ngOnDestroy() { this.cleanup?.(); }
