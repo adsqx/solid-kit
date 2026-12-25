@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, booleanAttribute } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, TemplateRef, ViewChild, booleanAttribute } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 import { Icon, SearchIcon } from "./icons.js";
 import { Field, FieldState } from "./forms.js";
 import { Dialog, Popup } from "./overlays.js";
@@ -21,6 +22,8 @@ abstract class Options<T extends CommandItem> extends FieldState {
   @Input() placeholder="";
   @Input() noResults="No results";
   @Input({transform:booleanAttribute}) loading=false;
+  /** Draws what is in an option instead of its label: `<ng-template let-item>`. */
+  @Input() itemTemplate?:TemplateRef<{$implicit:T}>;
   @Output() readonly query=new EventEmitter<string>();
   @ViewChild("control") control!:ElementRef<HTMLInputElement | HTMLButtonElement>;
   readonly listId=uid();
@@ -53,7 +56,7 @@ const list=`<div [id]="listId" class="kit-choice-list" role="listbox" [attr.aria
      @if (item.group && item.group!==choices[i-1]?.group) {<div class="kit-choice-label">{{item.group}}</div>}
      <div role="option" class="kit-choice-item" [id]="listId+'-'+i" [attr.aria-selected]="has(item.value)"
        [attr.data-active]="active===i || null" [attr.aria-disabled]="item.disabled || null" (click)="!item.disabled && choose(item)">
-       <span>{{item.label}}</span>@if (item.keys) {<kbd class="kit-kbd">{{item.keys}}</kbd>}
+       @if (itemTemplate) {<ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: item}"/>} @else {<span>{{item.label}}</span>@if (item.keys) {<kbd class="kit-kbd">{{item.keys}}</kbd>}}
      </div>
    } @empty {<div class="kit-choice-empty" role="status">{{loading ? '…' : noResults}}</div>}
  </div>`;
@@ -90,7 +93,7 @@ const picker=`<div #frame><kit-field [label]="label" [hint]="hint" [error]="erro
   @if (open) { `+list+` }
 </div>`;
 type Selection=string | null | undefined | readonly string[];
-@Component({selector:"kit-select",imports:[Field,Popup],changeDetection:ChangeDetectionStrategy.OnPush,
+@Component({selector:"kit-select",imports:[Field,Popup,NgTemplateOutlet],changeDetection:ChangeDetectionStrategy.OnPush,
   host:{class:"kit-choice-root kit-select"},template:picker})
 export class Select<T extends CommandItem,V extends Selection=string> extends Options<T> {
   readonly typing:boolean=false;
@@ -199,11 +202,11 @@ export class Select<T extends CommandItem,V extends Selection=string> extends Op
   }
 }
 
-@Component({selector:"kit-combobox",imports:[Field,Popup],changeDetection:ChangeDetectionStrategy.OnPush,
+@Component({selector:"kit-combobox",imports:[Field,Popup,NgTemplateOutlet],changeDetection:ChangeDetectionStrategy.OnPush,
   host:{class:"kit-choice-root kit-combobox"},template:picker})
 export class Combobox<T extends CommandItem,V extends Selection=string> extends Select<T,V> { override readonly typing=true; }
 
-@Component({selector:"kit-command",imports:[Icon],changeDetection:ChangeDetectionStrategy.OnPush,host:{class:"kit-command"},
+@Component({selector:"kit-command",imports:[Icon,NgTemplateOutlet],changeDetection:ChangeDetectionStrategy.OnPush,host:{class:"kit-command"},
   template:`<div class="kit-field-box"><span class="kit-field-icon"><svg [kitIcon]="searchIcon"/></span><input #control type="text" role="combobox" aria-expanded="true" [attr.aria-controls]="listId"
     [attr.aria-label]="label" [attr.autofocus]="autofocus ? '' : null" [placeholder]="placeholder || label" [value]="text"
     [attr.aria-activedescendant]="active>=0 ? listId+'-'+active : null" autocomplete="off" spellcheck="false" aria-autocomplete="list"
@@ -212,6 +215,8 @@ export class Command extends Options<CommandItem> {
   readonly searchIcon=SearchIcon;
   @Input() items:readonly CommandItem[]=[];
   @Input({transform:booleanAttribute}) autofocus=false;
+  /** `items` are already the answer to what was typed. On by itself when `(query)` is listened to. */
+  @Input() remote?:boolean;
   @Output() readonly picked=new EventEmitter<CommandItem>();
   get many() { return false; }
   has(_value:string) { return false; }
@@ -220,7 +225,7 @@ export class Command extends Options<CommandItem> {
   edit(text:string) { this.text=text; this.query.emit(text); this.update(); }
   private update() {
     const q=normalized(this.text.trim());
-    this.choices=!q || this.query.observed ? this.items : this.items
+    this.choices=!q || (this.remote ?? this.query.observed) ? this.items : this.items
       .map(item=>({item,score:fit(normalized(item.label+" "+(item.words ?? "")),q)}))
       .filter(o=>o.score).sort((a,b)=>b.score-a.score).map(o=>o.item);
     this.active=this.choices.findIndex(o=>!o.disabled);
@@ -236,7 +241,8 @@ export class Command extends Options<CommandItem> {
 
 @Component({selector:"kit-command-dialog",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Command,Dialog],
   template:`<kit-dialog [title]="label" [open]="open" outside (openChange)="openChange.emit($event)">
-    @if (open) {<kit-command [label]="label" [items]="items" autofocus (picked)="openChange.emit(false); picked.emit($event)"/>}
+    @if (open) {<kit-command [label]="label" [items]="items" [placeholder]="placeholder" [noResults]="noResults" [loading]="loading" [itemTemplate]="itemTemplate" [remote]="query.observed" autofocus
+      (query)="query.emit($event)" (picked)="openChange.emit(false); picked.emit($event)"><ng-content/></kit-command>}
   </kit-dialog>`})
 export class CommandDialog {
   @Input({required:true}) label!:string;
@@ -244,4 +250,10 @@ export class CommandDialog {
   @Input({transform:booleanAttribute}) open=false;
   @Output() readonly openChange=new EventEmitter<boolean>();
   @Output() readonly picked=new EventEmitter<CommandItem>();
+  @Input() placeholder="";
+  @Input() noResults="No results";
+  @Input({transform:booleanAttribute}) loading=false;
+  @Input() itemTemplate?:TemplateRef<{$implicit:CommandItem}>;
+  /** Listen to it to ask a server for `items`: what it answers is shown as it is. */
+  @Output() readonly query=new EventEmitter<string>();
 }

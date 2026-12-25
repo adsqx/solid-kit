@@ -5,18 +5,24 @@ import { frameworks } from "./frameworks.mjs";
 const data = `const items = [{ id: "copy", label: "Copy" }, { id: "cut", label: "Cut" }, { id: "close", label: "Close" }, { id: "paste", label: "Paste", disabled: true },
   { id: "more", label: "More", line: true, items: [{ id: "rename", label: "Rename" }] }];
   window.log = []; window.set = () => {}; const pick = id => window.log.push(id); items.forEach(item => { item.onSelect = () => pick(item.id); item.items?.forEach(sub => sub.onSelect = () => pick(sub.id)); });
-  const area = "display:block;width:280px;height:120px;border:1px dashed gray";`;
+  const area = "display:block;width:280px;height:120px;border:1px dashed gray";
+  const commands = ["Rename", "Duplicate", "Archive"].map(label => ({ value: label, label }));`;
 const fixtures = {
-  solid: `import { createComponent as c } from "solid-js"; import { render } from "solid-js/web"; import { ActionMenu, ContextMenu, Menubar } from "./src/index"; ${data}
+  solid: `import { createComponent as c } from "solid-js"; import { render } from "solid-js/web"; import { ActionMenu, CommandDialog, ContextMenu, KitButton, Menubar } from "./src/index"; import { createSignal } from "solid-js"; ${data}
+    const [open, setOpen] = createSignal(false);
     const box = () => { const node = document.createElement("div"); node.style.cssText = area; node.textContent = "Right click here"; return node; };
-    render(() => [c(ContextMenu, { label: "Canvas", actions: items, get children() { return box(); } }),
+    render(() => [c(KitButton, { onClick: () => setOpen(true), children: "Open palette" }), c(CommandDialog, { label: "Palette", items: commands, get open() { return open(); }, onClose: () => setOpen(false), onSelect: item => pick(item.value), renderItem: item => item.label + "!" }),
+      c(ContextMenu, { label: "Canvas", actions: items, get children() { return box(); } }),
       c(Menubar, { label: "Bar", get children() { return [c(ActionMenu, { label: "File", actions: items }), c(ActionMenu, { label: "Edit", actions: [{ id: "undo", label: "Undo" }] })]; } })], document.getElementById("app"));`,
-  react: `import { createElement as h } from "react"; import { createRoot } from "react-dom/client"; import { ActionMenu, ContextMenu, Menubar } from "./adapters/react/index"; ${data}
-    createRoot(document.getElementById("app")).render([h(ContextMenu, { key: 1, label: "Canvas", actions: items }, h("div", { style: { display: "block", width: 280, height: 120, border: "1px dashed gray" } }, "Right click here")),
+  react: `import { createElement as h, useState } from "react"; import { createRoot } from "react-dom/client"; import { ActionMenu, CommandDialog, ContextMenu, KitButton, Menubar } from "./adapters/react/index"; ${data}
+    function Palette() { const [open, setOpen] = useState(false); return [h(KitButton, { key: 1, onClick: () => setOpen(true) }, "Open palette"), h(CommandDialog, { key: 2, label: "Palette", items: commands, open, onClose: () => setOpen(false), onSelect: item => pick(item.value), renderItem: item => item.label + "!" })]; }
+    createRoot(document.getElementById("app")).render([h(Palette, { key: 0 }), h(ContextMenu, { key: 1, label: "Canvas", actions: items }, h("div", { style: { display: "block", width: 280, height: 120, border: "1px dashed gray" } }, "Right click here")),
       h(Menubar, { key: 2, label: "Bar" }, h(ActionMenu, { label: "File", actions: items }), h(ActionMenu, { label: "Edit", actions: [{ id: "undo", label: "Undo" }] }))]);`,
-  angular: `import "@angular/compiler"; import { Component, provideZonelessChangeDetection } from "@angular/core"; import { bootstrapApplication } from "@angular/platform-browser"; import { ActionMenu, ContextMenu, Menubar } from "./dist/angular/adapters/angular/index.js"; ${data}
-    class App { items = items; undo = [{ id: "undo", label: "Undo" }]; area = area; }
-    Component({ selector: "app-root", imports: [ActionMenu, ContextMenu, Menubar], template: '<kit-context-menu label="Canvas" [items]="items"><div kitTarget [style]="area">Right click here</div></kit-context-menu>'
+  angular: `import "@angular/compiler"; import { Component, provideZonelessChangeDetection } from "@angular/core"; import { bootstrapApplication } from "@angular/platform-browser"; import { ActionMenu, ContextMenu, Menubar, CommandDialog, KitButton } from "./dist/angular/adapters/angular/index.js"; ${data}
+    class App { commands = commands; open = false; pick = pick; items = items; undo = [{ id: "undo", label: "Undo" }]; area = area; }
+    Component({ selector: "app-root", imports: [ActionMenu, CommandDialog, ContextMenu, KitButton, Menubar], template: '<button kitButton (click)="open = true">Open palette</button>'
+      + '<kit-command-dialog label="Palette" [items]="commands" [open]="open" (openChange)="open = $event" (picked)="pick($event.value)" [itemTemplate]="drawn"/><ng-template #drawn let-item>{{item.label}}!</ng-template>'
+      + '<kit-context-menu label="Canvas" [items]="items"><div kitTarget [style]="area">Right click here</div></kit-context-menu>'
       + '<kit-menubar aria-label="Bar"><kit-action-menu label="File" [items]="items"/><kit-action-menu label="Edit" [items]="undo"/></kit-menubar>' })(App);
     bootstrapApplication(App, { providers: [provideZonelessChangeDetection()] });`,
 };
@@ -25,6 +31,14 @@ await frameworks("menus", fixtures, async (page, where, screen) => {
   const settled = () => page.evaluate(() => new Promise(done => setTimeout(done, 150)));
   const menu = name => page.getByRole("menu", { name }), focused = () => page.evaluate(() => document.activeElement?.textContent?.trim());
   const log = () => page.evaluate(() => window.log.splice(0));
+  await page.getByRole("button", { name: "Open palette" }).click(); await settled();
+  const palette = page.getByRole("dialog", { name: "Palette" });
+  await palette.getByRole("combobox").fill("ren"); await settled();
+  assert.deepEqual((await palette.getByRole("option").allInnerTexts()).map(text => text.trim()), ["Rename!"], where + "filtered, and drawn by the page");
+  await palette.getByRole("combobox").press("Enter"); await settled();
+  assert.deepEqual(await log(), ["Rename"], where);
+  assert.equal(await palette.isVisible(), false, where + "closed after the choice");
+
   const target = page.getByText("Right click here"), box = await target.boundingBox();
 
   const at = { x: box.x + 200, y: box.y + 60 };

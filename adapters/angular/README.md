@@ -105,7 +105,7 @@ Import the names directly from `@adsq/angular-kit`. For most components the tag 
 
 ### Differences from Solid
 
-Use native events, attributes, CSS variables and Angular content projection in place of JSX render props and per-element `parts`; `Tree` and `Trace` take an `ng-template` for custom rows. Fields expose common input properties. Use a native control inside `kit-field` for custom attributes, Angular Forms directives or a CVA. `Calendar` has no `renderDay`. Native dialogs keep projected content mounted while closed. Toast stacks are browser-local and do not move into an open modal automatically. `styles.css` includes all component styles; `styles/<component>.css` one component's. Test your own SSR/hydration path and assistive technologies separately.
+Use native events, attributes, CSS variables and Angular content projection in place of JSX render props and per-element `parts`; `Tree`, `Trace`, `Calendar` (`dayTemplate`), `Select`, `Combobox` and `Command` (`itemTemplate`) take an `ng-template` for custom rows and days; content inside `kit-command` or `kit-command-dialog` is its footer. Fields expose common input properties. Use a native control inside `kit-field` for custom attributes, Angular Forms directives or a CVA. Native dialogs keep projected content mounted while closed. Toast stacks are browser-local and do not move into an open modal automatically. `styles.css` includes all component styles; `styles/<component>.css` one component's. Test your own SSR/hydration path and assistive technologies separately.
 
 ## Reproduce the measurements
 

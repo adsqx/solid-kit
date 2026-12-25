@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, booleanAttribute, numberAttribute } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, TemplateRef, ViewChild, booleanAttribute, numberAttribute } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 import { BackIcon, CalendarIcon, Icon, NextIcon } from "./icons.js";
 import { Field } from "./forms.js";
 import { Popup } from "./overlays.js";
@@ -44,7 +45,7 @@ abstract class CalendarState {
 }
 
 interface Cell {day:Day; number:number; disabled:boolean; blocked:boolean; label:string}
-@Component({selector:"kit-calendar",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,Icon],
+@Component({selector:"kit-calendar",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,Icon,NgTemplateOutlet],
   host:{class:"kit-calendar",role:"group","[attr.aria-label]":"label","(keydown)":"key($event)","(pointerleave)":"span()"},
   template:`@for (month of shown; track $index; let first=$first, last=$last, i=$index) {<div class="kit-month">
     <div class="kit-month-head">
@@ -64,7 +65,7 @@ interface Cell {day:Day; number:number; disabled:boolean; blocked:boolean; label
               <button type="button" class="kit-day" [attr.data-day]="c.day" [tabIndex]="cursor===c.day ? 0 : -1"
                 [disabled]="c.disabled" [attr.aria-disabled]="c.blocked || null" [attr.aria-label]="c.label"
                 [attr.aria-pressed]="!!edge(c.day)" [attr.aria-current]="c.day===now ? 'date' : null"
-                (click)="!c.blocked && choose(c.day)" (pointerover)="range && span(c.day)">{{c.number}}</button>
+                (click)="!c.blocked && choose(c.day)" (pointerover)="range && span(c.day)">@if (dayTemplate) {<ng-container *ngTemplateOutlet="dayTemplate; context: {$implicit: c.day, number: c.number}"/>} @else {{{c.number}}}</button>
             </td>
           } @else {<td></td>}
         }
@@ -72,6 +73,8 @@ interface Cell {day:Day; number:number; disabled:boolean; blocked:boolean; label
     </table>
   </div>}`})
 export class Calendar extends CalendarState {
+  /** Draws what is in a day instead of its number: `<ng-template let-day let-number="number">`. */
+  @Input() dayTemplate?:TemplateRef<{$implicit:Day;number:number}>;
   readonly backGlyph=BackIcon;
   readonly nextGlyph=NextIcon;
   private readonly host=hostElement();
