@@ -29,30 +29,66 @@
 :root[data-skin=soft] .kl-windowbar{padding-inline:18px}
 :root[data-skin=soft] .kl-graph{color:var(--accent)}
 :root[data-skin=soft] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1){font-weight:520;letter-spacing:-.055em}
+/* Vintage Cinema: the page is a pastel title card, the preview a frame of film. */
 :root[data-skin=vintage-cinema]{
-  --cinema-display:Georgia,'Times New Roman',serif;
-  --cinema-ribbon:var(--kit-dark,#603136) var(--kit-light,#792f35);
-  --cinema-brass:var(--kit-dark,#b29365) var(--kit-light,#967248);
+  --film-stripes:linear-gradient(112deg,transparent 47%,var(--film-pink) 47.12% 54%,var(--film-butter) 54.12% 61%,var(--film-mint) 61.12% 68%,var(--film-sky) 68.12% 75%,transparent 75.12%);
+  --film-perf:linear-gradient(90deg,transparent 30%,var(--film-hole) 30% 70%,transparent 70%);
+  --film-hole:var(--kit-dark,#fdeede) var(--kit-light,#fffaf0);
+  --active:var(--film-tomato);--active-ink:var(--kit-dark,#2a1020) var(--kit-light,#fff8ec);
 }
-:root[data-skin=vintage-cinema] body{font-family:system-ui,sans-serif}
-:root[data-skin=vintage-cinema] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1,.kl-section-head h2,.kl-features strong,.grouphead h2,.block-title,.logo-link,.kl-balance p){font-family:var(--cinema-display);font-weight:normal;letter-spacing:-.042em}
-:root[data-skin=vintage-cinema] :is(.kl-window,.hero-figure,.previewbox){border:1px solid var(--cinema-brass);box-shadow:0 3px 0 var(--page),0 4px 0 var(--cinema-brass)}
-:root[data-skin=vintage-cinema] .kl-windowbar,:root[data-skin=vintage-cinema] .previewhead{background:var(--cinema-ribbon);color:#fff1d2;border-bottom:3px double #cda56e}
-:root[data-skin=vintage-cinema] .kl-window-tag{color:#fff1d2;border-color:#cda56e;border-radius:0}
-:root[data-skin=vintage-cinema] .kl-dots i{width:3px;height:9px;border:0;border-radius:1px;background:#d6b37a}
-:root[data-skin=vintage-cinema] .kl-demo{position:relative;border-inline:9px solid var(--surface);background:repeating-linear-gradient(90deg,transparent 0 17px,color-mix(in srgb,var(--cinema-brass) 5%,transparent) 17px 18px);padding-bottom:18px}
-:root[data-skin=vintage-cinema] .kl-demo::after{content:'';position:absolute;left:8px;right:8px;bottom:2px;height:4px;background:repeating-linear-gradient(90deg,var(--cinema-brass) 0 6px,transparent 6px 16px);opacity:.7;pointer-events:none}
-:root[data-skin=vintage-cinema] .kl-live-row,:root[data-skin=vintage-cinema] .kl-eyebrow{letter-spacing:.16em}
-:root[data-skin=vintage-cinema] :is(.kl-feature-section,.kl-native,.kl-native-body){border-top:3px double var(--cinema-brass)}
-:root[data-skin=vintage-cinema] .kl-features a{border-top:3px double var(--cinema-brass)}
-:root[data-skin=vintage-cinema] .kl-actions .kl-primary{background:var(--cinema-ribbon);color:#fff1d2;border-color:var(--cinema-brass)}
-:root[data-skin=vintage-cinema] .specimen{font-family:var(--cinema-display)}
+:root[data-skin=vintage-cinema] :is(body,.docs button,.docs select,.docs input){font-family:var(--film-text)}
+:root[data-skin=vintage-cinema] :is(.kl-eyebrow,.kicker,.crumb,.kl-live-row,.kl-days,.kl-feature-index,.kl-gain,.tag,.skin-picker,.previewhead .label,.code-head .label,.nav-count){font-family:var(--film-text);font-size:12px;letter-spacing:.06em}
+:root[data-skin=vintage-cinema] :is(.kl-eyebrow,.kicker){font-weight:650;letter-spacing:.16em}
+:root[data-skin=vintage-cinema] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1,.kl-section-head h2,.kl-features strong,.grouphead h2,.block-title,.logo-link,.kl-balance p){font-family:var(--film-display);font-weight:400;letter-spacing:0}
+/* The title climbs across the card and casts three gels, like hand-cut lettering. */
+:root[data-skin=vintage-cinema] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1){width:fit-content;max-width:100%;padding:.06em .12em .1em 0;line-height:.98;color:var(--film-tomato);rotate:-4deg;transform-origin:0 100%;
+  text-shadow:.018em .018em 0 var(--film-edge),.05em .05em 0 var(--film-butter),.085em .085em 0 var(--film-mint),.12em .12em 0 var(--film-sky)}
+:root[data-skin=vintage-cinema] .kl-copy h1{font-size:clamp(58px,8.2vw,122px);margin:34px 0 30px}
+:root[data-skin=vintage-cinema] :is(.dochead h1,.installhead h1){margin:30px 0 26px}
+:root[data-skin=vintage-cinema] .kl-copy h1 span{color:inherit}
+:root[data-skin=vintage-cinema] :is(.kl-section-head h2,.grouphead h2,.block-title){color:var(--ink);line-height:1.15}
+:root[data-skin=vintage-cinema] .kl-features strong{font-size:21px;line-height:1.15}
+:root[data-skin=vintage-cinema] .logo-link{font-size:20px}
+:root[data-skin=vintage-cinema] .kit-home .landing-layout{background:linear-gradient(transparent 420px,var(--page) 620px),var(--film-stripes) 50% 0/100% 760px no-repeat;overflow-x:clip}
+:root[data-skin=vintage-cinema] :is(.dochead,.installhead,.hero){position:relative;isolation:isolate}
+:root[data-skin=vintage-cinema] :is(.dochead,.installhead)::before{content:"";position:absolute;z-index:-1;inset:0 0 0 auto;width:min(46%,420px);background:linear-gradient(112deg,transparent 30%,var(--film-pink) 30.3% 45%,var(--film-butter) 45.3% 60%,var(--film-mint) 60.3% 75%,var(--film-sky) 75.3% 90%,transparent 90.3%);-webkit-mask:linear-gradient(#000 60%,#0000);mask:linear-gradient(#000 60%,#0000);pointer-events:none}
+:root[data-skin=vintage-cinema] .kl-lede{color:var(--ink);font-weight:450}
+/* Film stock: an ink frame with perforations along both edges. */
+:root[data-skin=vintage-cinema] :is(.kl-window,.previewbox){border:3px solid var(--film-edge);border-radius:20px;box-shadow:9px 9px 0 var(--film-tomato);background:var(--sheet)}
+:root[data-skin=vintage-cinema] .kl-window{rotate:1.5deg}
+:root[data-skin=vintage-cinema] .kl-window:has([open]){rotate:none}
+:root[data-skin=vintage-cinema] :is(.kl-windowbar,.previewhead){height:auto;min-height:58px;padding:20px 16px 8px;border:0;color:#fdeede;background:var(--film-perf) 0 7px/30px 8px round no-repeat,var(--film-edge)}
+:root[data-skin=vintage-cinema] :is(.kl-windowbar,.previewhead .label){font:600 12px/1.4 var(--film-text);letter-spacing:.08em;color:#fdeede}
+:root[data-skin=vintage-cinema] .kl-window-tag{order:1;margin-left:0;border:0;border-radius:3px;padding:3px 9px;background:var(--film-butter);color:#3a1733}
+:root[data-skin=vintage-cinema] .kl-windowbar::after{content:"REEL 1";margin-left:auto}
+:root[data-skin=vintage-cinema] .kl-dots i{width:9px;height:9px;border:0;border-radius:50%;background:var(--film-pink)}
+:root[data-skin=vintage-cinema] .kl-dots i:nth-child(2){background:var(--film-butter)}
+:root[data-skin=vintage-cinema] .kl-dots i:nth-child(3){background:var(--film-mint)}
+:root[data-skin=vintage-cinema] .kl-balance p{font-size:clamp(30px,4.2vw,50px)}
+:root[data-skin=vintage-cinema] .kl-gain{border:0;border-radius:3px;padding:6px 10px;background:var(--film-mint);color:#26352f}
+:root[data-skin=vintage-cinema] .kl-graph{color:var(--film-tomato)}
+:root[data-skin=vintage-cinema] .kl-native{border-top:3px solid var(--film-edge)}
+:root[data-skin=vintage-cinema] .kl-native summary{background:var(--film-butter);color:#3a1733}
+:root[data-skin=vintage-cinema] .kl-native summary span{color:inherit}
+:root[data-skin=vintage-cinema] .kl-actions a{border:2px solid var(--film-edge);box-shadow:4px 4px 0 var(--film-edge);font-size:15px;padding-inline:20px;background:var(--sheet);transition:transform .12s,box-shadow .12s}
+:root[data-skin=vintage-cinema] .kl-actions .kl-primary{background:var(--film-tomato);border-color:var(--film-edge);color:var(--active-ink)}
+:root[data-skin=vintage-cinema] .kl-actions a:active{transform:translate(4px,4px);box-shadow:none}
+:root[data-skin=vintage-cinema] .kl-feature-section{border-top:0;padding-top:34px}
+:root[data-skin=vintage-cinema] .kl-features{gap:18px}
+:root[data-skin=vintage-cinema] .kl-features a{border:2px solid var(--film-edge);border-radius:18px;padding:18px;color:#3a1733;background:var(--film-pink);transition:rotate .18s,translate .18s}
+:root[data-skin=vintage-cinema] .kl-features a:nth-child(2){background:var(--film-butter)}
+:root[data-skin=vintage-cinema] .kl-features a:nth-child(3){background:var(--film-mint)}
+:root[data-skin=vintage-cinema] .kl-features a:hover{rotate:-1.2deg;translate:0 -3px}
+:root[data-skin=vintage-cinema] .kl-features a :is(.kl-feature-index,.kl-feature-description){color:inherit}
+:root[data-skin=vintage-cinema] .specimen{font-family:var(--film-text)}
+@media(max-width:620px){
+  :root[data-skin=vintage-cinema] .kit-home .landing-layout{background:none}
+  :root[data-skin=vintage-cinema] .kl-hero{background:linear-gradient(var(--page),transparent 90px) 0 100%/100% 430px no-repeat,var(--film-stripes) 50% 100%/240% 430px no-repeat;margin-inline:-16px;padding-inline:16px}
+  :root[data-skin=vintage-cinema] .kl-window{rotate:none;box-shadow:5px 5px 0 var(--film-tomato)}
+  :root[data-skin=vintage-cinema] :is(.dochead h1,.installhead h1,.hero h1){font-size:clamp(38px,11vw,54px)}
+}
+@media(prefers-reduced-motion:reduce){:root[data-skin=vintage-cinema] :is(.kl-features a,.kl-actions a){transition:none}}
 @media(prefers-reduced-motion:reduce){.skin-select select{scroll-behavior:auto}}
-/* A theatre-programme title and the brass reel numbering only appear in the cinema look. */
-:root[data-skin=vintage-cinema] .kl-copy h1{font-style:italic;letter-spacing:-.055em}
-:root[data-skin=vintage-cinema] .kl-windowbar:after{content:"35 MM";margin-left:auto;font:600 9px/1.3 var(--mono);letter-spacing:.15em;color:#f5dcad}
-:root[data-skin=vintage-cinema] .kl-window-tag{order:1;margin-left:0}
-:root[data-skin=vintage-cinema] .kl-eyebrow:after{content:"";width:45px;height:4px;border-block:1px solid var(--cinema-brass);opacity:.8}
 @media(max-width:365px){
   :root[data-skin] .kit-home .top{column-gap:4px;padding-inline:9px}
   :root[data-skin] .kit-home .landing-nav{gap:1px}

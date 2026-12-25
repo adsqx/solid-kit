@@ -36,7 +36,7 @@ for(const look of ['neutral','soft','terminal','vintage-cinema']){
 }
 assert.equal(new Set(palettes).size,4,'each opt-in skin has a different palette');
 await p.reload();assert.equal(await skin.inputValue(),'vintage-cinema');
-assert.ok(await p.locator('h1').evaluate(el=>getComputedStyle(el).fontFamily.toLowerCase().includes('georgia')));
+assert.ok(await p.locator('h1').evaluate(el=>getComputedStyle(el).fontFamily.toLowerCase().includes('shrikhand')));
 assert.deepEqual(native,[],'selecting/restoring a skin should not load the native runtime');
 if(process.env.KIT_CATALOG_SCREENSHOTS&&f==='solid')await p.screenshot({path:resolve(process.env.KIT_CATALOG_SCREENSHOTS,'home-vintage-'+width+'.png')});
 assert.ok((await p.locator('.frameworks a').first().getAttribute('href')).includes('skin=vintage-cinema'));
@@ -53,7 +53,7 @@ await p.goto(origin+'/components/kit-button/');
 await p.locator('[data-preview][data-ready=true]').waitFor();
 const sample=p.locator('[data-preview] .kit-button').first();
 assert.equal(await skin.inputValue(),'vintage-cinema');
-assert.equal(await sample.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'2px');
+assert.equal(await sample.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'999px');
 const nodes=await sample.elementHandle();
 await skin.selectOption('soft');
 assert.equal(await sample.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'22.4px');
