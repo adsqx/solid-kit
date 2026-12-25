@@ -1,3 +1,12 @@
+League Gothic
+Copyright 2020 The League Gothic Project Authors (https://github.com/theleagueof/league-gothic)
+
+Source Serif 4
+Copyright 2014-2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
+Baloo 2
+Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+
 Hanken Grotesk
 Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
 

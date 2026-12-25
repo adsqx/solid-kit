@@ -113,6 +113,8 @@ export const Page = () => <main data-theme="light" data-skin="elegant">
 | `fintech` | A young bank: heavy grotesk, ink and one lime, badges like stickers | 1.4 kB | Hanken Grotesk, 35 kB |
 | `future` | An instrument panel: cut corners, a drafting grid, signal orange | 1.5 kB | Oxanium, 14 kB |
 | `vintage-cinema` | A pastel title card: slanted lettering, ink lines, ticket badges | 1.5 kB | Shrikhand, Jost, 43 kB |
+| `gazette` | The front page of a daily: condensed headlines, double rules, one overprinted blue | 1.4 kB | League Gothic, Source Serif 4, 61 kB |
+| `play` | A learning app: chunky keys that go down, sun, sky and coral | 1.4 kB | Baloo 2, 33 kB |
 | `neutral` | Close to the default of shadcn/ui | 0.7 kB | |
 | `soft` | Round and warm | 0.7 kB | |
 | `terminal` | Green on black | 0.6 kB | |

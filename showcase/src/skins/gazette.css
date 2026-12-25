@@ -1,0 +1,8 @@
+/* Gazette: a masthead over ruled columns. */
+:root[data-skin=gazette] body{font-family:"Source Serif 4 Variable",Charter,Georgia,serif}
+:root[data-skin=gazette] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1){font-size:clamp(76px,12vw,176px);line-height:.86;text-transform:uppercase}
+:root[data-skin=gazette] :is(.kl-section-head h2,.grouphead h2){font-size:clamp(36px,4.6vw,58px)}
+:root[data-skin=gazette] .kl-balance p{font-size:clamp(44px,5.4vw,70px)}
+:root[data-skin=gazette] :is(.kl-features strong,.block-title){font-size:28px}
+:root[data-skin=gazette] .logo-link{font-size:25px}
+:root[data-skin=gazette] :is(.kl-window,.previewbox,.kl-features a){border-color:transparent;box-shadow:var(--kit-raised-shadow);padding-top:8px}
