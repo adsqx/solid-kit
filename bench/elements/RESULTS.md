@@ -27,7 +27,7 @@ A page with the 23 elements that all three libraries have, with the framework, m
   added the kit is ahead or even in all of them.
 - **An update of `Avatar` and `Button`** against SolidUI: 1.6 against 1.1 ms and 2.8 against 1.5 ms for 50 of 500.
 - **CSS:** 10.3 kB for the 23 elements, SolidUI 5.5. With the script it is the other way round, 79 kB against 26.
-- **`DataTable` weighs 0.4 kB more than SolidUI's**, because it sorts, chooses, pages and mounts only what is in view; the other two are plain tables.
+- **`DataTable` weighs more than SolidUI's** (0.4 kB as a page, 1.8 kB over the bare framework), because it sorts, chooses, pages and mounts only what is in view; the other two are plain tables.
 
 ## Against version 0.1 of the kit
 
