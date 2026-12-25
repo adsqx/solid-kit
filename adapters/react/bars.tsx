@@ -35,7 +35,7 @@ export function BarChart({ bars, label, format = String, signed, height = "12rem
       <strong>{format(hit.value)}</strong><span>{hit.label}</span></div>}
   </div>;
 }
-export const Sparkline = /* @__PURE__ */ memo(function Sparkline({ values, label, tone = "flat", ...rest }: Omit<Part<HTMLSpanElement>, "children"> & {
+export const Sparkline = /* @__PURE__ */ memo(function Sparkline({ values, "aria-label": said, label = said, tone = "flat", ...rest }: Omit<Part<HTMLSpanElement>, "children"> & {
   values: readonly number[]; label?: string | undefined; tone?: "up" | "down" | "flat" | undefined;
 }) {
   const path = useMemo(() => {

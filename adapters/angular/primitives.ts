@@ -141,8 +141,8 @@ export class Progress {
 }
 
 @Directive({selector:"[kitSpinner],kit-spinner",host:{class:"kit-spinner",
-  "[attr.aria-hidden]":"label ? null : true","[attr.role]":"label ? 'status' : null","[attr.aria-label]":"label"}})
-export class Spinner { @Input() label?: string; }
+  "[attr.aria-hidden]":"said ? null : true","[attr.role]":"said ? 'status' : null","[attr.aria-label]":"said"}})
+export class Spinner { @Input() label?: string; @Input("aria-label") ariaLabel?: string; get said() { return this.label ?? this.ariaLabel; } }
 @Directive({selector:"[kitSkeleton],kit-skeleton",host:{class:"kit-skeleton","aria-hidden":"true","[attr.data-lines]":"lines","[style.--lines]":"lines"}})
 export class Skeleton { @Input() lines?: number; }
 @Directive({selector:"[kitMessage],kit-message",host:{class:"kit-message","[attr.data-tone]":"tone","[attr.role]":"tone === 'down' ? 'alert' : 'status'"}})

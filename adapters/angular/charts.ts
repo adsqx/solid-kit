@@ -4,12 +4,14 @@ import { clamp, hostElement, uid } from "./shared.js";
 import type { Tone } from "./primitives.js";
 
 @Component({selector:"kit-sparkline,[kitSparkline]", changeDetection: ChangeDetectionStrategy.OnPush,
-  host:{class:"kit-spark","[attr.role]":"label ? 'img' : null","[attr.aria-label]":"label",
-    "[attr.aria-hidden]":"label ? null : true","[attr.data-tone]":"tone"},
+  host:{class:"kit-spark","[attr.role]":"said ? 'img' : null","[attr.aria-label]":"said",
+    "[attr.aria-hidden]":"said ? null : true","[attr.data-tone]":"tone"},
   template:`<svg viewBox="0 0 100 24" preserveAspectRatio="none"><path [attr.d]="path"/></svg>`})
 export class Sparkline {
   @Input() tone: Tone = "flat";
   @Input() label?: string;
+  @Input("aria-label") ariaLabel?: string;
+  get said() { return this.label ?? this.ariaLabel; }
   @Input({required:true}) set values(values: readonly number[]) {
     let low = Infinity, high = -Infinity;
     for (const n of values) {

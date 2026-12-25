@@ -58,7 +58,7 @@ export function Progress(props: Omit<Part<HTMLDivElement>, "children"> & { value
 }
 /** `label`: said to a reader; without it the spinner is a decoration next to words. */
 export function Spinner(props: Omit<Part<HTMLSpanElement>, "children"> & { label?: string | undefined }) {
-  const attrs = root(props, ["label"], "kit-spinner", { get role() { return props.label ? "status" : undefined; }, get "aria-label"() { return props.label; }, get "aria-hidden"() { return props.label ? undefined : "true"; } });
+  const said = () => props.label ?? props["aria-label"], attrs = root(props, ["label"], "kit-spinner", { get role() { return said() ? "status" : undefined; }, get "aria-label"() { return said(); }, get "aria-hidden"() { return said() ? undefined : "true"; } });
   return <span {...attrs}/>;
 }
 /** The place of something that is being read. Size it with CSS, or give it a number of text `lines`. */

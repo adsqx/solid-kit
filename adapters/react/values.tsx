@@ -37,7 +37,7 @@ export function Progress({ value, label, style, ...rest }: Plain & { value?: num
   return <div {...part("kit-progress", rest)} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={level}
     data-busy={level === undefined || undefined} style={css(style, { "--at": (level ?? 0) / 100 })}/>;
 }
-export function Spinner({ label, ...rest }: Omit<Part<HTMLSpanElement>, "children"> & { label?: string | undefined }) {
+export function Spinner({ "aria-label": said, label = said, ...rest }: Omit<Part<HTMLSpanElement>, "children"> & { label?: string | undefined }) {
   return <span {...part("kit-spinner", rest)} role={label ? "status" : undefined} aria-label={label} aria-hidden={label ? undefined : true}/>;
 }
 export function Skeleton({ lines, style, ...rest }: Plain & { lines?: number | undefined }) {

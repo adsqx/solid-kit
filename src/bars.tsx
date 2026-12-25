@@ -22,8 +22,8 @@ export function BarChart(props: Omit<Part<HTMLDivElement>, "children"> & { bars:
 
 /** The shape of a series in a line of text or a table cell. The numbers belong next to it. */
 export function Sparkline(props: Omit<Part<HTMLSpanElement>, "children"> & { values: readonly number[]; label?: string | undefined; tone?: "up" | "down" | "flat" | undefined }) {
-  const attrs = root(props, ["values", "label", "tone"], "kit-spark", {
-    get role() { return props.label ? "img" : undefined; }, get "aria-label"() { return props.label; }, get "aria-hidden"() { return props.label ? undefined : "true"; }, get "data-tone"() { return props.tone ?? "flat"; },
+  const said = () => props.label ?? props["aria-label"], attrs = root(props, ["values", "label", "tone"], "kit-spark", {
+    get role() { return said() ? "img" : undefined; }, get "aria-label"() { return said(); }, get "aria-hidden"() { return said() ? undefined : "true"; }, get "data-tone"() { return props.tone ?? "flat"; },
   });
   const path = createMemo(() => { const values = props.values; let low = Infinity, high = -Infinity; for (const value of values) { if (value < low) low = value; if (value > high) high = value; }
     return values.map((value, index) => `${index ? "L" : "M"}${(index / Math.max(1, values.length - 1) * 100).toFixed(1)} ${(22 - (value - low) / (high - low || 1) * 20).toFixed(1)}`).join(""); });
