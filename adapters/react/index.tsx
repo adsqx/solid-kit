@@ -20,6 +20,7 @@ export type { ListOption } from "./list";
 export { Command, CommandDialog, type CommandItem, type CommandProps } from "./command";
 export { ActionMenu, ContextMenu, MenuCheck, MenuItem, MenuGroup, MenuLabel, MenuLine, Menubar, SubMenu, type ActionMenuProps, type MenuAction, type MenuItemProps } from "./menu";
 export { Tabs, TabsList, TabsPanel, TabsTrigger, type TabsListProps, type TabsPanelProps, type TabsProps, type TabsTriggerProps } from "./tabs";
+export { Tree, type TreeItem, type TreeProps } from "./tree";
 export { Breadcrumb, NavGroup, NavItem, NavMenu, Pagination, Sidebar, useMedia } from "./navigation";
 export { Calendar, DatePicker, today, type CalendarProps, type Day, type DayRange } from "./calendar";
 export { AspectRatio, ButtonGroup, Carousel, Prose, ScrollArea, Separator, Split } from "./layout";

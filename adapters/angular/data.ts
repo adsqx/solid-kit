@@ -1,12 +1,15 @@
 import { sortRows as orderRows } from "../../src/sort.js";
 import { NgTemplateOutlet } from "@angular/common";
 import {
-  ChangeDetectionStrategy, ChangeDetectorRef, Component, ContentChild, DestroyRef, Directive, ElementRef,
-  EventEmitter, Injector, Input, NgZone, Output, TemplateRef, ViewChild, afterNextRender, booleanAttribute, inject, type SimpleChanges
+  ChangeDetectionStrategy, Component, ContentChild, DestroyRef, Directive, ElementRef,
+  EventEmitter, Injector, Input, Output, TemplateRef, ViewChild, afterNextRender, booleanAttribute, inject, type SimpleChanges
 } from "@angular/core";
 import { BackIcon, ChevronIcon, Icon, NextIcon } from "./icons.js";
 import { Empty, KitButton, Wait, type Text } from "./primitives.js";
 import { hostElement } from "./shared.js";
+import { viewport } from "./view.js";
+
+export { createWindow } from "./view.js";
 
 @Directive({selector:"ul[kitRows],ol[kitRows]",host:{class:"kit-rows","[attr.aria-label]":"label"}})
 export class Rows { @Input() label?: string; }
@@ -86,35 +89,6 @@ export class Pagination {
 
 export type Key = string | number;
 export interface ItemContext<T> { $implicit:T; index:number; }
-
-/** Pure range calculation. Align the start to four rows to coalesce pixel scrolling. */
-export function createWindow(count:number, size:number, top=0, height=600, over=4): readonly [number,number] {
-  if (!(size>0) || !Number.isFinite(size)) throw new RangeError("Row size must be positive and finite");
-  const capacity=(Math.ceil((height || 600)/size/4)+1)*4 + 2*over;
-  const from=Math.max(0, Math.floor(top/size)-over);
-  const first=Math.min(from-from%4, Math.max(0,count-capacity));
-  return [first,Math.min(count,first+capacity)];
-}
-
-/** Shared listener lifetime and range cache for lists and tables. */
-function viewport(box:()=>HTMLElement, changed:()=>boolean) {
-  const ref=inject(ChangeDetectorRef), destroy=inject(DestroyRef), zone=inject(NgZone);
-  let top=0, height=600;
-  afterNextRender(() => zone.runOutsideAngular(() => {
-    const element=box();
-    const update=() => {
-      top=element.scrollTop;
-      height=element.clientHeight;
-      if (changed()) ref.markForCheck();
-    };
-    element.addEventListener("scroll",update,{passive:true});
-    const observer=new ResizeObserver(update);
-    observer.observe(element);
-    update();
-    destroy.onDestroy(() => { observer.disconnect(); element.removeEventListener("scroll",update); });
-  }));
-  return (count:number,size:number)=>createWindow(count,size,top,height);
-}
 
 @Component({selector:"kit-each",changeDetection:ChangeDetectionStrategy.OnPush,imports:[NgTemplateOutlet],
   template:`@for (item of of; track by(item); let index = $index) {

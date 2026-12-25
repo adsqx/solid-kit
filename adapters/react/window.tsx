@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource react */
 import { sortRows } from "../../src/sort";
-import { memo, useMemo, useCallback, useLayoutEffect, useState, type RefObject } from "react";
+import { memo, useMemo, useCallback, useState } from "react";
 import { Checkbox } from "./choice";
 import { Table, type TableProps } from "./data";
 import { Each } from "./each";
@@ -9,39 +9,12 @@ import { ChevronIcon } from "./icons";
 import { Pagination } from "./navigation";
 import { cls, css, part, useElement, useCurrent, type Part, type Slot } from "./presentation";
 import { Empty, Wait } from "./values";
+import { useWindow } from "./view";
 import "../../src/window.css";
 
-type Key = string | number;
-/** Four-row buckets keep high-rate scroll events outside React until the range actually changes. */
-export function useWindow(box: RefObject<HTMLElement | null>, count: number, size: number, over = 4, enabled = true) {
-  if (!(Number.isFinite(size) && size > 0)) throw new RangeError("Row height must be positive");
-  const [[start, high], set] = useState<readonly [number, number]>([0, 600]);
-  useLayoutEffect(() => {
-    const host = box.current;
-    if (!host || !enabled) return;
-    let first = -1, height = 0;
-    const scroll = () => {
-      const row = Math.max(0, Math.floor((Math.floor(host.scrollTop / size) - over) / 4) * 4);
-      if (first === row) return;
-      first = row;
-      set([first, height]);
-    };
-    const resize = () => {
-      const measured = host.clientHeight || 600;
-      if (measured !== height) { height = measured; first = -1; }
-      scroll();
-    };
-    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(resize);
-    observer?.observe(host);
-    host.addEventListener("scroll", scroll, { passive: true });
-    resize();
-    return () => { observer?.disconnect(); host.removeEventListener("scroll", scroll); };
-  }, [box, size, over, enabled]);
-  const span = (Math.ceil(high / size / 4) + 1) * 4 + 2 * over;
-  const first = Math.min(start, Math.max(0, count - Math.ceil(high / size) - over));
-  return [first, Math.min(count, first + span)] as const;
-}
+export { useWindow };
 
+type Key = string | number;
 export function VirtualList<T>({ of, by, size, height, label, fallback, children, style, ref, ...rest }: Omit<Part<HTMLDivElement>, "children"> & {
   of: readonly T[]; by: (item: T) => Key; size: number; height?: string | undefined; label: string; fallback?: Slot; children: (item: T, index: number) => Slot;
 }) {
