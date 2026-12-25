@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, NgZone, afterNextRender, booleanAttribute, inject } from "@angular/core";
+import { bounds, over, pathOf, pointAt, type ChartPoint } from "../../src/line-model.js";
 import { stamps } from "../../src/time.js";
 import { clamp, hostElement, uid } from "./shared.js";
 import type { Tone } from "./primitives.js";
@@ -101,25 +102,11 @@ export class BarChart {
   }
 }
 
-export type ChartPoint = { time: number; value: number };
-/** More points than the line has pixels: of each pixel's points keep the lowest and the highest, so no peak is lost. */
-export function thin(rows: readonly ChartPoint[], pixels: number): readonly ChartPoint[] {
-  if (rows.length <= pixels * 2) return rows;
-  const step = Math.ceil(rows.length / pixels), kept: ChartPoint[] = [rows[0]!];
-  for (let from = 1; from < rows.length - 1; from += step) {
-    let low = from, high = from;
-    for (let i = from; i < Math.min(from + step, rows.length - 1); i++) { if (rows[i]!.value < rows[low]!.value) low = i; if (rows[i]!.value > rows[high]!.value) high = i; }
-    kept.push(rows[Math.min(low, high)]!);
-    if (low !== high) kept.push(rows[Math.max(low, high)]!);
-  }
-  kept.push(rows.at(-1)!);
-  return kept;
-}
-
-function layout(rows: readonly ChartPoint[], width:number, height:number, format:(n:number)=>string, base?:number) {
+export { thin } from "../../src/line-model.js";
+export type { ChartPoint } from "../../src/line-model.js";
+function layout(rows: readonly ChartPoint[], width:number, height:number, format:(n:number)=>string, base?:number, past: readonly ChartPoint[]=[]) {
   if (rows.length<2 || width<40) return;
-  let lo=base ?? Infinity, hi=base ?? -Infinity;
-  for (const {value} of rows) { if (value<lo) lo=value; if (value>hi) hi=value; }
+  const [lo,hi]=bounds([rows,past],base);
   const pad=(hi-lo || Math.abs(hi)*.002 || 1)*.1, max=hi+pad;
   const ticks=[hi,(lo+hi)/2,lo].map(n=>({label:format(n),y:12+(max-n)/(hi-lo+2*pad)*(height-36)}));
   const edge=width-Math.min(width*.3,Math.max(...ticks.map(t=>t.label.length))*7+12);
@@ -127,9 +114,8 @@ function layout(rows: readonly ChartPoint[], width:number, height:number, format
   const x=(t:number)=>(t-from)/span*edge, y=(v:number)=>12+(max-v)/(hi-lo+2*pad)*(height-36);
   const stamp=span>2*86_400_000 ? stamps().day : stamps().minute;
   const times=[0,.5,1].map((f,i)=>({x:f*edge,label:stamp.format(from+span*f),anchor:["start","middle","end"][i]}));
-  let line="";
-  for (const point of thin(rows,edge)) line+=(line ? "L" : "M")+x(point.time).toFixed(1)+" "+y(point.value).toFixed(1);
-  return {x,y,edge,ticks,times,line,rows,last,area:line+"L"+x(last.time).toFixed(1)+" "+(height-24)+"L0 "+(height-24)+"Z"};
+  const line=pathOf(rows,edge,x,y);
+  return {past:past.length>1 ? pathOf(past,edge,over(past,edge),y) : "",part:(t:number)=>(t-from)/span,x,y,edge,ticks,times,line,rows,last,area:line+"L"+x(last.time).toFixed(1)+" "+(height-24)+"L0 "+(height-24)+"Z"};
 }
 
 @Component({selector:"kit-line-chart,[kitLineChart]",changeDetection:ChangeDetectionStrategy.OnPush,
@@ -149,6 +135,7 @@ function layout(rows: readonly ChartPoint[], width:number, height:number, format
       }
       <path [attr.d]="v.area" [attr.fill]="'url(#'+id+')'"/>
       @if (base != null) {<line class="kit-line-base" x1="0" [attr.x2]="v.edge" [attr.y1]="v.y(base)" [attr.y2]="v.y(base)"><title>{{baseLabel}}</title></line>}
+      @if (v.past) {<path class="kit-line-before" [attr.d]="v.past"/>}
       <path class="kit-line-path" [attr.d]="v.line"/>
       <circle class="kit-line-last" r="4.5" [attr.cx]="v.x(v.last.time)" [attr.cy]="v.y(v.last.value)"/>
       @if (hit; as h) {
@@ -159,9 +146,10 @@ function layout(rows: readonly ChartPoint[], width:number, height:number, format
     @if (hit; as h) {
       <div class="kit-tip" role="status" [style.left.px]="h.left"><strong>{{h.text}}</strong><span>{{h.time}}</span>
         @if (h.delta) {<span>{{h.delta}}</span>}
+        @if (h.was) {<span>{{beforeLabel}} {{h.was}}</span>}
       </div>
     }
-  } @else {<p class="kit-line-empty">{{empty}}</p>}`})
+  } @else if (points.length < 2) {<p class="kit-line-empty">{{empty}}</p>}`})
 export class LineChart {
   @Input({required:true}) label!: string;
   @Input({required:true}) points: readonly ChartPoint[] = [];
@@ -169,6 +157,9 @@ export class LineChart {
   @Input() base?: number;
   @Input() baseLabel?: string;
   @Input() compare?: (value:number,base:number)=>string;
+  /** The period before, or any other line to compare with: thin and dashed, stretched over the same width. */
+  @Input() before?: readonly ChartPoint[];
+  @Input() beforeLabel = "Before";
   @Input() tone: Tone = "flat";
   @Input() height = 230;
   @Input() empty = "No data yet";
@@ -178,7 +169,7 @@ export class LineChart {
   private at = -1;
   width = 0;
   view?: ReturnType<typeof layout>;
-  hit?: {x:number; y:number; left:number; text:string; time:string; delta?:string};
+  hit?: {x:number; y:number; left:number; text:string; time:string; delta?:string; was?:string};
   constructor() {
     const zone = inject(NgZone), destroy = inject(DestroyRef);
     afterNextRender(() => zone.runOutsideAngular(() => {
@@ -198,14 +189,14 @@ export class LineChart {
     }));
   }
   ngOnChanges() {
-    this.view = layout(this.points,this.width,this.height,this.format,this.base);
+    this.view = layout(this.points,this.width,this.height,this.format,this.base,this.before);
     this.select(Math.min(this.at,this.points.length-1));
   }
   select(i:number) {
-    const v=this.view, p=v?.rows[i];
+    const v=this.view, p=v?.rows[i], was=v && p && pointAt(this.before ?? [],v.part(p.time));
     this.at=i;
     this.hit = v && p ? {x:v.x(p.time),y:v.y(p.value),left:clamp(v.x(p.time),74,this.width-84),
-      text:this.format(p.value),time:stamps().moment.format(p.time),delta:this.base != null ? this.compare?.(p.value,this.base) : undefined} : undefined;
+      text:this.format(p.value),time:stamps().moment.format(p.time),delta:this.base != null ? this.compare?.(p.value,this.base) : undefined,was:was && this.format(was.value)} : undefined;
   }
   private readonly move = (event:PointerEvent) => {
     const v=this.view;

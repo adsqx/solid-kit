@@ -11,7 +11,7 @@ export function optionalNumber(value:number|string|null|undefined):number|undefi
     <ng-content select="[kitPrefix]" ngProjectAs="[kitPrefix]"/>
     <input #control [id]="controlId" type="text" role="spinbutton" autocomplete="off" [attr.inputmode]="min!=null && min>=0 ? 'decimal' : 'text'"
       [attr.aria-describedby]="description" [attr.aria-invalid]="error ? true : null" [attr.aria-valuenow]="value" [attr.aria-valuemin]="min" [attr.aria-valuemax]="max"
-      [attr.aria-valuetext]="value===null ? null : value+(unit ?? '')" [attr.name]="name" [placeholder]="placeholder" [value]="draft ?? text"
+      [attr.aria-valuetext]="value===null ? null : value+(unit ?? '')" [attr.name]="name" [attr.placeholder]="placeholder || null" [value]="draft ?? text"
       [disabled]="disabled" [readOnly]="readonly" [required]="required" (input)="draft=control.value" (blur)="commit()" (keydown)="key($event)">
     <ng-container kitSuffix><ng-content select="[kitSuffix]"/>
       @if ((units?.length ?? 0)>1) {<select class="kit-number-unit" [attr.aria-label]="unitLabel" [disabled]="locked" (change)="chooseUnit($event)">

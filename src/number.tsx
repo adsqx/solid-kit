@@ -32,7 +32,7 @@ export function NumberField(props: NumberFieldProps) {
     if (parsed.unit && parsed.unit !== own.unit) own.onUnitChange?.(parsed.unit);
     return say(parsed.value === null ? null : within(parsed.value, own.min, own.max));
   };
-  const commit = () => { if (draft() !== undefined) own.onValueCommit?.(take()); };
+  const commit = () => { if (draft() === undefined) return; const value = take(); own.onValueCommit?.(value); };
   const by = (count: number, size = step()) => { const value = say(nudge(take(), count, size, own.min, own.max)); own.onValueCommit?.(value); };
   const press = (event: PointerEvent) => {
     const handle = (event.target as Element).closest(".kit-field-label,.kit-field-icon");
@@ -69,7 +69,7 @@ export function NumberField(props: NumberFieldProps) {
             const asked = numberKey(event.key, own.min, own.max);
             if (!asked || locked()) return;
             event.preventDefault();
-            if ("to" in asked) { take(); own.onValueCommit?.(say(asked.to)); } else by(asked.steps, step() * factor(event));
+            if ("to" in asked) { take(); const value = say(asked.to); own.onValueCommit?.(value); } else by(asked.steps, step() * factor(event));
           }
         }}/>}</FormField>
   </div>;

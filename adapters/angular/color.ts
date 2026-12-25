@@ -20,7 +20,7 @@ export type { ColorLabels } from "../../src/color-model.js";
       </div>
     </kit-popover>
     <input #control class="kit-color-text" type="text" autocomplete="off" spellcheck="false" [id]="controlId" [attr.aria-describedby]="description" [attr.aria-invalid]="error ? true : null"
-      [attr.name]="name" [placeholder]="placeholder" [value]="draft ?? value" [disabled]="disabled" [readOnly]="readonly" [required]="required"
+      [attr.name]="name" [attr.placeholder]="placeholder || null" [value]="draft ?? value" [disabled]="disabled" [readOnly]="readonly" [required]="required"
       (input)="draft=control.value" (blur)="commit()" (keydown)="typed($event)">
   </kit-field>`})
 export class ColorField extends FieldState {

@@ -10,6 +10,8 @@ const IDS = new InjectionToken<() => string>("Kit ids", {
 });
 export const uid = () => inject(IDS)();
 export const hostElement = <T extends HTMLElement = HTMLElement>() => inject<ElementRef<T>>(ElementRef).nativeElement;
+/** The open modal windows of the kit, the topmost last, and who wants to know when they change. */
+export const windows: HTMLElement[] = [], windowsChanged = new Set<() => void>();
 export const clamp = (value: number, min = 0, max = 100) => Math.min(max, Math.max(min, value));
 export const rtl = (node: Element) => getComputedStyle(node).direction === "rtl";
 

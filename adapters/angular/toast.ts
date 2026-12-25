@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, afterNextRender, inject } from "@angular/core";
 import { CloseIcon, Icon } from "./icons.js";
 import { KitButton, type Tone } from "./primitives.js";
-import { hostElement } from "./shared.js";
+import { hostElement, windows, windowsChanged } from "./shared.js";
 
-export type Note={id:number;title:string;text?:string;tone?:Tone;time?:number};
+/** A button in a toast, such as Undo. A press also closes the toast. */
+export type ToastAction={label:string;run:()=>void};
+export type Note={id:number;title:string;text?:string;tone?:Tone;time?:number;actions?:readonly ToastAction[]};
 type Change=Partial<Omit<Note,"id">>;
 let next=0;
 let notes:readonly Note[]=[];
@@ -44,12 +46,12 @@ export class Toast {
   @Output() readonly dismiss=new EventEmitter<void>();
 }
 
-@Component({selector:"kit-toaster",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Toast],
+@Component({selector:"kit-toaster",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Toast,KitButton],
   host:{class:"kit-toaster",popover:"manual",role:"region","[attr.aria-label]":"label","[attr.data-position]":"position",
     "(pointerenter)":"over=true; sync()","(pointerleave)":"over=false; sync()","(focusin)":"inside=true; sync()",
     "(focusout)":"inside=false; sync()","(document:visibilitychange)":"sync()"},
   template:`<div aria-live="polite" class="kit-toaster-list">@for (note of shown; track note.id) {
-    <kit-toast [title]="note.title" [text]="note.text" [tone]="note.tone ?? 'flat'" [closeLabel]="closeLabel" (dismiss)="close(note.id)"/>
+    <kit-toast [title]="note.title" [text]="note.text" [tone]="note.tone ?? 'flat'" [closeLabel]="closeLabel" (dismiss)="close(note.id)">@for (action of note.actions; track action.label) {<button kitButton look="quiet" (click)="act(note.id,action)">{{action.label}}</button>}</kit-toast>
   }</div>`})
 export class Toaster {
   @Input() label="Notifications";
@@ -62,15 +64,27 @@ export class Toaster {
   private readonly timers=new Map<Note,ReturnType<typeof setTimeout>>();
   shown:readonly Note[]=[];
   readonly close=toast.close;
+  act(id:number,action:ToastAction) { action.run(); this.close(id); }
   over=false;
   inside=false;
   constructor() {
     afterNextRender(()=>{
+      this.home=this.host.ownerDocument.createComment("");
+      this.host.before(this.home);
       this.host.showPopover();
-      listeners.add(this.sync);
+      listeners.add(this.sync); windowsChanged.add(this.raise);
+      if (windows.length) this.raise();
       this.sync();
     });
   }
+  private home?:Comment;
+  /** Everything outside an open modal window can neither be pressed nor read out, so for that time the toasts live in the window. */
+  private readonly raise=()=>{
+    const place=windows.at(-1);
+    if (this.host.parentNode===(place ?? this.home!.parentNode)) return;
+    if (place) place.append(this.host); else this.home!.after(this.host);
+    if (this.host.isConnected) this.host.showPopover();
+  };
   readonly sync=()=>{
     this.shown=notes.slice(-this.limit);
     const paused=this.over || this.inside || this.host.ownerDocument.hidden;
@@ -85,7 +99,7 @@ export class Toaster {
     this.ref.markForCheck();
   };
   ngOnDestroy() {
-    listeners.delete(this.sync);
+    listeners.delete(this.sync); windowsChanged.delete(this.raise); this.home?.remove(); this.host.remove();
     for (const timer of this.timers.values()) clearTimeout(timer);
   }
 }

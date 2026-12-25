@@ -158,7 +158,7 @@ export class Carousel {
 export class NavMenu { @Input({required:true}) label!:string; }
 @Component({selector:"button[kitNavItem],a[kitNavItem]",changeDetection:ChangeDetectionStrategy.OnPush,
   host:{class:"kit-nav-item kit-choice-item","[attr.aria-current]":"active ? 'page' : null","[attr.type]":"button ? 'button' : null"},
-  template:`<ng-content select="[kitLead]"/><span><ng-content/></span>@if (note) {<small>{{note}}</small>}`})
+  template:`<span class="kit-nav-icon" aria-hidden="true"><ng-content select="[kitLead]"/></span><span><ng-content/></span>@if (note) {<small>{{note}}</small>}`})
 export class NavItem {
   readonly button=hostElement().localName==="button";
   @Input({transform:booleanAttribute}) active=false;

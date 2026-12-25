@@ -94,7 +94,7 @@ Facts|A group of related label–value pairs.|Use it for metadata such as owner,
 Stat|A prominent value with a label and optional context.|Include the unit when the number would be ambiguous and use the label to say what is being measured.
 `],
 ["charts","Charts & meters","Show a trend, a distribution or progress at a glance.",`
-LineChart|A line plot for a sequence of time-value points.|Pass ordered points and use consistent units. Label the chart with what the values represent.
+LineChart|A line plot for a sequence of time-value points.|Pass ordered points and use consistent units. Label the chart with what the values represent. Give it the period before as well to draw it under the line, thin and dashed.
 BarChart|A chart for comparing values across categories.|Keep category labels legible and use one value scale for the comparison.
 Sparkline|A compact trend line intended to sit next to a value.|Use it for direction and shape, not exact readings; expose the numeric value separately.
 RingDial|A ring chart for the shares of a whole.|Use non-negative shares and meaningful labels. Keep the number of segments small enough to distinguish them.

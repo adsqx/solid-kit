@@ -28,7 +28,17 @@ abstract class Options<T extends CommandItem> extends FieldState {
   @ViewChild("control") control!:ElementRef<HTMLInputElement | HTMLButtonElement>;
   readonly listId=uid();
   active=-1;
-  choices:readonly T[]=[];
+  private found:readonly T[]=[];
+  /** The same options by their groups, each where its first option is. `from` is the place of the first one in `choices`. */
+  sections:readonly {name:string;items:readonly T[];from:number}[]=[];
+  get choices() { return this.found; }
+  set choices(options:readonly T[]) {
+    const groups=new Map<string,T[]>();
+    for (const option of options) { const name=option.group ?? "", own=groups.get(name); if (own) own.push(option); else groups.set(name,[option]); }
+    let from=0;
+    this.sections=[...groups].map(([name,items])=>{ const section={name,items,from}; from+=items.length; return section; });
+    this.found=groups.size<2 ? options : this.sections.flatMap(section=>section.items);
+  }
   text="";
   open=false;
   abstract choose(option:T):void;
@@ -52,12 +62,14 @@ abstract class Options<T extends CommandItem> extends FieldState {
 
 const list=`<div [id]="listId" class="kit-choice-list" role="listbox" [attr.aria-label]="label" [attr.aria-multiselectable]="many || null"
    (mousedown)="$event.preventDefault()">
-   @for (item of choices; track item.value; let i=$index) {
-     @if (item.group && item.group!==choices[i-1]?.group) {<div class="kit-choice-label">{{item.group}}</div>}
-     <div role="option" class="kit-choice-item" [id]="listId+'-'+i" [attr.aria-selected]="has(item.value)"
-       [attr.data-active]="active===i || null" [attr.aria-disabled]="item.disabled || null" (click)="!item.disabled && choose(item)">
+   @for (section of sections; track section.name) {<div [attr.role]="section.name ? 'group' : 'none'" [attr.aria-label]="section.name || null">
+     @if (section.name) {<div class="kit-choice-label" aria-hidden="true">{{section.name}}</div>}
+     @for (item of section.items; track item.value; let at=$index) {
+     <div role="option" class="kit-choice-item" [id]="listId+'-'+(section.from+at)" [attr.aria-selected]="has(item.value)"
+       [attr.data-active]="active===section.from+at || null" [attr.aria-disabled]="item.disabled || null" (click)="!item.disabled && choose(item)">
        @if (itemTemplate) {<ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: item}"/>} @else {<span>{{item.label}}</span>@if (item.keys) {<kbd class="kit-kbd">{{item.keys}}</kbd>}}
      </div>
+     }</div>
    } @empty {<div class="kit-choice-empty" role="status">{{loading ? '…' : noResults}}</div>}
  </div>`;
 const control=` #control role="combobox" [id]="controlId" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-required]="required"
@@ -72,7 +84,7 @@ const picker=`<div #frame><kit-field [label]="label" [hint]="hint" [error]="erro
       }
     }
     <input type="text" autocomplete="off" aria-autocomplete="list" class="kit-combobox-input" `+control+`
-      [value]="open ? text : many ? '' : words" [placeholder]="many && picked.length ? '' : placeholder"
+      [value]="open ? text : many ? '' : words" [attr.placeholder]="many && picked.length ? null : placeholder || null"
       (click)="show()" (input)="edit(control.value)">
   } @else {
     <button class="kit-select-button" type="button" aria-haspopup="listbox" `+control+` (click)="open ? close() : show()">

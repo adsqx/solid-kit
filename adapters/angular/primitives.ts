@@ -1,3 +1,4 @@
+import { initials } from "../../src/initials.js";
 import { Component, ChangeDetectionStrategy, Directive, EventEmitter, Input, Output, booleanAttribute, inject } from "@angular/core";
 import { drawn } from "../../src/coins.js";
 import { ChevronIcon, Icon } from "./icons.js";
@@ -165,8 +166,9 @@ export class Wait { @Input() label?: string; }
 @Component({selector:"kit-avatar,[kitAvatar]",changeDetection:ChangeDetectionStrategy.OnPush,
   host:{class:"kit-avatar","aria-hidden":"true"},
   template:`@if (src && src !== failed) {<img [src]="src" alt="" loading="lazy" decoding="async" (error)="failed=src">}
-            @else { {{name.slice(0,2)}} }`})
+            @else { {{initials(name)}} }`})
 export class Avatar {
+  protected readonly initials = initials;
   @Input({required:true}) name!: string;
   @Input() src?: string;
   failed?: string;

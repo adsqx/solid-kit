@@ -3,31 +3,21 @@
 import { Fragment, useId, useLayoutEffect, useMemo, useState, type SVGProps } from "react";
 import { css, part, useElement, type Part } from "./presentation";
 import "../../src/line.css";
+import { bounds, over, pathOf, pointAt, type ChartPoint } from "../../src/line-model";
 import { stamps } from "../../src/time";
+export type { ChartPoint };
 
-export type ChartPoint = { time: number; value: number };
-/** More points than the line has pixels: of each pixel's points keep the lowest and the highest, so no peak is lost. */
-function thin(rows: readonly ChartPoint[], pixels: number): readonly ChartPoint[] {
-  if (rows.length <= pixels * 2) return rows;
-  const step = Math.ceil(rows.length / pixels), kept: ChartPoint[] = [rows[0]!];
-  for (let from = 1; from < rows.length - 1; from += step) {
-    let low = from, high = from;
-    for (let i = from; i < Math.min(from + step, rows.length - 1); i++) { if (rows[i]!.value < rows[low]!.value) low = i; if (rows[i]!.value > rows[high]!.value) high = i; }
-    kept.push(rows[Math.min(low, high)]!);
-    if (low !== high) kept.push(rows[Math.max(low, high)]!);
-  }
-  kept.push(rows.at(-1)!);
-  return kept;
-}
 
 export function LineChart(props: Omit<Part<HTMLDivElement>, "children"> & {
   parts?: { svg?:  SVGProps<SVGSVGElement> | undefined; tooltip?: Part<HTMLDivElement> | undefined } | undefined;
   points: readonly ChartPoint[]; label: string; format: (value: number) => string;
   /** Reference value (starting balance): drawn as a line and compared in the readout. */
   base?: number | undefined; baseLabel?: string | undefined; compare?: ((value: number, base: number) => string) | undefined;
+  /** The period before, or any other line to compare with: thin and dashed, stretched over the same width. */
+  before?: readonly ChartPoint[] | undefined; beforeLabel?: string | undefined;
   tone?: "up" | "down" | "flat" | undefined; height?: number | undefined; empty?: string | undefined;
 }) {
-  const { points, label, format, base, baseLabel, compare, tone = "flat", height = 230, empty, parts, style, ref, onPointerMove, onPointerLeave, onBlur, onKeyDown, ...rest } = props;
+  const { points, label, format, base, baseLabel, compare, before, beforeLabel = "Before", tone = "flat", height = 230, empty, parts, style, ref, onPointerMove, onPointerLeave, onBlur, onKeyDown, ...rest } = props;
   const [host, connect] = useElement(ref), id = useId(), bottom = 24, top = 12;
   const [width, setWidth] = useState(0), [at, setAt] = useState(-1);
   useLayoutEffect(() => {
@@ -42,13 +32,12 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children"> & {
   const view = useMemo(() => {
     const rows = points, w = width;
     if (rows.length < 2 || w < 40) return null;
-    let lo = base ?? Infinity, hi = base ?? -Infinity;
-    for (const { value } of rows) { if (value < lo) lo = value; if (value > hi) hi = value; }
+    const past = before ?? [], [lo, hi] = bounds([rows, past], base);
     const pad = (hi - lo || Math.abs(hi) * .002 || 1) * .1;
     const min = lo - pad, max = hi + pad, ticks = [max - pad, (min + max) / 2, min + pad];
     const right = Math.min(w * .3, Math.max(...ticks.map(v => format(v).length)) * 7 + 12), from = rows[0]!.time, span = Math.max(1, rows.at(-1)!.time - from);
     const x = (time: number) => (time - from) / span * (w - right), y = (value: number) => top + (max - value) / (max - min) * (height - top - bottom);
-    const line = thin(rows, w - right).map((p, i) => (i ? "L" : "M") + x(p.time).toFixed(1) + " " + y(p.value).toFixed(1)).join("");
+    const line = pathOf(rows, w - right, x, y);
     const times = [0, .5, 1].map(f => from + span * f);
     const last = rows.at(-1)!, stamp = span > 2 * 86_400_000 ? stamps().day : stamps().minute;
     const area = `${line}L${x(last.time).toFixed(1)} ${height - bottom}L0 ${height - bottom}Z`;
@@ -59,12 +48,13 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children"> & {
       {times.map((time, i) => <text key={i} x={x(time)} y={height - 5} textAnchor={(["start", "middle", "end"] as const)[i]}>{stamp.format(time)}</text>)}
       <path d={area} fill={`url(#${id})`}/>
       {base !== undefined && <line className="kit-line-base" x1="0" x2={w - right} y1={y(base)} y2={y(base)} aria-label={baseLabel}/>}
+      {past.length > 1 && <path className="kit-line-before" d={pathOf(past, w - right, over(past, w - right), y)}/>}
       <path className="kit-line-path" d={line}/>
       <circle className="kit-line-last" r="4.5" cx={x(last.time)} cy={y(last.value)}/>
     </>;
-    return { rows, w, x, y, plot };
-  }, [points, width, height, format, base, baseLabel, id]);
-  const hit = view?.rows[at];
+    return { rows, w, x, y, plot, part: (time: number) => (time - from) / span };
+  }, [points, width, height, format, base, baseLabel, before, id]);
+  const hit = view?.rows[at], was = view && hit && pointAt(before ?? [], view.part(hit.time));
   function move(clientX: number) {
     const v = view;
     if (!v) return;
@@ -91,7 +81,8 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children"> & {
       </svg>
       {hit && <div role="status" {...part("kit-tip", parts?.tooltip)} style={css(parts?.tooltip?.style, { left: Math.min(Math.max(view.x(hit.time), 74), view.w - 84) })}>
         <strong>{format(hit.value)}</strong><span>{stamps().moment.format(hit.time)}</span>
-        {base !== undefined && compare && <span>{compare(hit.value, base)}</span>}</div>}
-    </> : <p className="kit-line-empty">{empty ?? "No data yet"}</p>}
+        {base !== undefined && compare && <span>{compare(hit.value, base)}</span>}
+        {was && <span>{beforeLabel} {format(was.value)}</span>}</div>}
+    </> : points.length < 2 && <p className="kit-line-empty">{empty ?? "No data yet"}</p>}
   </div>;
 }

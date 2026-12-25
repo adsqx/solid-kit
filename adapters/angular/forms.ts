@@ -45,7 +45,7 @@ const attributes=`[id]="controlId" [attr.aria-describedby]="description" [attr.a
   [attr.name]="name" [value]="value" [required]="required" [disabled]="disabled"`;
 
 @Component({selector:"kit-text-field",imports:[Field],changeDetection:ChangeDetectionStrategy.OnPush,
-  template:fieldStart+`<input #control `+attributes+` [type]="type" [placeholder]="placeholder" [attr.autocomplete]="autocomplete || null"
+  template:fieldStart+`<input #control `+attributes+` [type]="type" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
     [attr.min]="min" [attr.max]="max" [attr.step]="step" [attr.pattern]="pattern" [readOnly]="readonly"
     (input)="valueChange.emit(control.value)">`+fieldEnd})
 export class TextField extends NativeField {
@@ -58,7 +58,7 @@ export class TextField extends NativeField {
 }
 
 @Component({selector:"kit-text-area-field",imports:[Field],changeDetection:ChangeDetectionStrategy.OnPush,
-  template:fieldStart+`<textarea #control `+attributes+` [rows]="rows" [placeholder]="placeholder" [attr.autocomplete]="autocomplete || null"
+  template:fieldStart+`<textarea #control `+attributes+` [rows]="rows" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
     [attr.data-grow]="grow || null" (input)="valueChange.emit(control.value)"></textarea>`+fieldEnd})
 export class TextAreaField extends NativeField {
   @Input({transform:booleanAttribute}) grow=false;

@@ -35,7 +35,7 @@ export type Column<T> = {
   /** Name of the cell when a record is stacked on a phone, and of a heading that is not text. */ label?: string | undefined;
 };
 export type Sort = { id: string; down?: boolean | undefined };
-export type DataTableProps<T> = Omit<TableProps, "head" | "children" | "stack"> & {
+export type DataTableProps<T> = Omit<TableProps, "head" | "children" | "stack" | "hidden"> & {
   rows: readonly T[]; by: (row: T) => Key; columns: readonly Column<T>[]; hidden?: readonly string[] | undefined;
   /** The table's own state unless `onSortChange` is given. */ sort?: Sort | undefined; onSortChange?: ((sort: Sort | undefined) => void) | undefined;
   /** Rows chosen with a box in front of them. */ selected?: ReadonlySet<Key> | undefined; onSelectedChange?: ((keys: Set<Key>) => void) | undefined; selectLabel?: ((row: T) => string) | undefined; allLabel?: string | undefined;

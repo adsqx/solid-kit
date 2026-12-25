@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter
 import { Row, Rows } from "./data.js";
 import { AlertIcon, CloseIcon, Icon } from "./icons.js";
 import { Badge, Card, Empty, KitButton, type ButtonLook } from "./primitives.js";
-import { hostElement, uid } from "./shared.js";
+import { hostElement, uid, windows, windowsChanged } from "./shared.js";
 
 export type Side = "top"|"bottom"|"left"|"right";
 export type Align = "start"|"center"|"end";
@@ -220,12 +220,15 @@ export class Dialog {
       this.unlock=lock(panel.ownerDocument);
     }
     panel.showModal();
+    windows.push(panel); for (const change of windowsChanged) change();
     (panel.querySelector<HTMLElement>("[autofocus]") ?? panel.querySelector<HTMLElement>("h2"))?.focus({preventScroll:true});
   }
   private release() {
     if (!this.unlock) return;
     const panel=this.panel.nativeElement;
     if (panel.open) panel.close();
+    const at=windows.indexOf(panel); if (at>=0) windows.splice(at,1);
+    for (const change of windowsChanged) change();
     this.unlock(); this.unlock=undefined;
     if (this.opener?.isConnected && panel.ownerDocument.activeElement===panel.ownerDocument.body) this.opener.focus({preventScroll:true});
   }

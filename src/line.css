@@ -5,6 +5,7 @@
 .kit-line text {fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;}
 .kit-line-top {stop-color:var(--line);stop-opacity:.24;} .kit-line-end {stop-color:var(--line);stop-opacity:0;}
 .kit-line-path {fill:none;stroke:var(--line);stroke-width:2;stroke-linejoin:round;}
+.kit-line-before {fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 5;stroke-linejoin:round;}
 .kit-line-grid {stroke:var(--border);} .kit-line-base {stroke:var(--ink);stroke-opacity:.5;stroke-dasharray:2 5;} .kit-line-cross {stroke:var(--ink);stroke-opacity:.45;}
 .kit-line-last {fill:var(--line);stroke:var(--sheet);stroke-width:2;}
 .kit-line-empty {position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--muted);font-size:.84rem;}

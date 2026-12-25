@@ -1,6 +1,7 @@
 import { createMemo, createSignal, type JSX } from "solid-js";
 import { root, type Part } from "./presentation";
 import { drawn } from "./coins";
+import { initials } from "./initials";
 import "./coin.css";
 
 const glyphs: Record<string, () => JSX.Element> = {
@@ -16,7 +17,7 @@ const letters = (coin: string) => Array.from(coin).slice(0, 2).join("");
 /** Round mark of a person or an agent: a picture, or two letters of the name while there is none. Size: --kit-avatar. */
 export function Avatar(props: Omit<Part<HTMLSpanElement>, "children"> & { name: string; src?: string | undefined }) {
   const attrs = root(props, ["name", "src"], "kit-avatar", { get "aria-hidden"() { return props["aria-hidden"] ?? "true"; } }), [failed, fail] = createSignal<string>();
-  return <span {...attrs}>{props.src && failed() !== props.src ? <img src={props.src} alt="" loading="lazy" decoding="async" onError={() => fail(props.src)}/> : props.name.slice(0, 2)}</span>;
+  return <span {...attrs}>{props.src && failed() !== props.src ? <img src={props.src} alt="" loading="lazy" decoding="async" onError={() => fail(props.src)}/> : initials(props.name)}</span>;
 }
 
 /** Round mark of a pair's coin, or two letters of the name when there is none. Size: --kit-coin.

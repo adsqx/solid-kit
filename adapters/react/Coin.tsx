@@ -3,6 +3,7 @@
 import { memo, useState, type JSX } from "react";
 import { part, type Part } from "./presentation";
 import { drawn } from "../../src/coins";
+import { initials } from "../../src/initials";
 import "../../src/coin.css";
 
 const glyphs: Record<string, () => JSX.Element> = {
@@ -18,7 +19,7 @@ type Mark = Omit<Part<HTMLSpanElement>, "children">;
 export function Avatar({ name, src, ...rest }: Mark & { name: string; src?: string | undefined }) {
   const [failed, fail] = useState<string>();
   return <span aria-hidden="true" {...part("kit-avatar", rest)}>{src && failed !== src
-    ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => fail(src)}/> : letters(name)}</span>;
+    ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => fail(src)}/> : initials(name)}</span>;
 }
 export const Coin = /* @__PURE__ */ memo(function Coin({ symbol, path = "/coins/", ...rest }: Mark & { symbol: string; path?: string | undefined }) {
   const coin = nameOf(symbol), mark = Object.hasOwn(glyphs, coin) && glyphs[coin], picture = !mark && drawn.has(coin);

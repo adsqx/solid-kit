@@ -8,7 +8,7 @@ import { Field, FieldState } from "./forms.js";
       <button type="button" [disabled]="disabled || readonly" [attr.aria-label]="removeLabel+' '+tag" (click)="remove(tag)">×</button></span>}
     @if (name) { @for (tag of tags; track tag) {<input type="hidden" [name]="name" [value]="tag" [disabled]="disabled">} }
     <input #control type="text" autocomplete="off" [id]="controlId" [attr.aria-describedby]="description" [attr.aria-invalid]="error ? true : null"
-      [placeholder]="placeholder" [value]="draft" [disabled]="disabled" [readOnly]="readonly"
+      [attr.placeholder]="placeholder || null" [value]="draft" [disabled]="disabled" [readOnly]="readonly"
       (input)="type(control.value)" (paste)="paste($event)" (blur)="draft.trim() && add(draft)" (keydown)="key($event)">
   </kit-field>`})
 export class TagsInput extends FieldState {
