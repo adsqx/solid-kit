@@ -122,6 +122,17 @@ export const Page = () => <main data-theme="light" data-skin="elegant">
 A skin is one file of variables, so it adds no rule to any block, and a skin inside another one looks as it does alone. Words have a contrast of at least 4.5:1 in both themes; a test holds that.
 Each of these files works by itself; `skins.css` has the last three together. [Make your own](CUSTOMIZATION.md#a-skin-of-your-own).
 
+A page with the same 23 elements, framework included, min + gzip ([method and every element](bench/elements/RESULTS.md)):
+
+| | Script | CSS | Together | One more look |
+|---|---:|---:|---:|---|
+| **Solid Kit** | **25.7 kB** | 10.7 kB | **36.4 kB** | 0.6 to 1.5 kB, fetched when a page asks for it |
+| SolidUI | 79.0 kB | **5.5 kB** | 84.6 kB | your own colour tokens |
+| shadcn/ui (React) | 184.1 kB | 10.3 kB | 194.4 kB | your own colour tokens, or another style in place of the components |
+| daisyUI (classes only) | none | 12.0 kB | | about 0.2 kB a theme: colours, radii and depth, all in one sheet |
+
+SolidUI has the smallest stylesheet and daisyUI the smallest theme. daisyUI has no script, so a combobox, a command menu or a sorted table is yours to write.
+
 [`templates/`](templates) has five whole pages made of the kit: a bank, a front page, a chat, settings and a sign-in. Copy one and pick a skin. `npm run templates` shows them:
 `?page=landing&skin=fintech&theme=dark`.
 
