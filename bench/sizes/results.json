@@ -1,0 +1,450 @@
+[
+ {
+  "kind": "angular",
+  "library": "kit",
+  "name": "button",
+  "js": 583,
+  "css": 2268
+ },
+ {
+  "kind": "angular",
+  "library": "kit",
+  "name": "card",
+  "js": 1467,
+  "css": 2181
+ },
+ {
+  "kind": "angular",
+  "library": "kit",
+  "name": "dialog",
+  "js": 3014,
+  "css": 4009
+ },
+ {
+  "kind": "angular",
+  "library": "kit",
+  "name": "select",
+  "js": 6383,
+  "css": 5462
+ },
+ {
+  "kind": "angular",
+  "library": "kit",
+  "name": "combobox",
+  "js": 6621,
+  "css": 5462
+ },
+ {
+  "kind": "angular",
+  "library": "kit",
+  "name": "tabs",
+  "js": 1791,
+  "css": 1511
+ },
+ {
+  "kind": "angular",
+  "library": "kit",
+  "name": "table",
+  "js": 5223,
+  "css": 4793
+ },
+ {
+  "kind": "angular",
+  "library": "kit",
+  "name": "datepicker",
+  "js": 6931,
+  "css": 4982
+ },
+ {
+  "kind": "angular",
+  "library": "kit",
+  "name": "all",
+  "js": 18837,
+  "css": 9083
+ },
+ {
+  "kind": "angular",
+  "library": "material",
+  "name": "button",
+  "js": 11958,
+  "css": 1275
+ },
+ {
+  "kind": "angular",
+  "library": "material",
+  "name": "card",
+  "js": 3936,
+  "css": 1275
+ },
+ {
+  "kind": "angular",
+  "library": "material",
+  "name": "dialog",
+  "js": 33274,
+  "css": 1275
+ },
+ {
+  "kind": "angular",
+  "library": "material",
+  "name": "select",
+  "js": 42648,
+  "css": 1275
+ },
+ {
+  "kind": "angular",
+  "library": "material",
+  "name": "combobox",
+  "js": 41865,
+  "css": 1275
+ },
+ {
+  "kind": "angular",
+  "library": "material",
+  "name": "tabs",
+  "js": 23497,
+  "css": 1275
+ },
+ {
+  "kind": "angular",
+  "library": "material",
+  "name": "table",
+  "js": 72774,
+  "css": 1275
+ },
+ {
+  "kind": "angular",
+  "library": "material",
+  "name": "datepicker",
+  "js": 65576,
+  "css": 1275
+ },
+ {
+  "kind": "angular",
+  "library": "material",
+  "name": "all",
+  "js": 126421,
+  "css": 1275
+ },
+ {
+  "kind": "react",
+  "library": "aria",
+  "name": "button",
+  "js": 13313,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "aria",
+  "name": "dialog",
+  "js": 28783,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "aria",
+  "name": "select",
+  "js": 59100,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "aria",
+  "name": "combobox",
+  "js": 62817,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "aria",
+  "name": "tabs",
+  "js": 33303,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "aria",
+  "name": "table",
+  "js": 63129,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "aria",
+  "name": "datepicker",
+  "js": 77826,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "kit",
+  "name": "button",
+  "js": 384,
+  "css": 1779
+ },
+ {
+  "kind": "react",
+  "library": "kit",
+  "name": "card",
+  "js": 865,
+  "css": 1706
+ },
+ {
+  "kind": "react",
+  "library": "kit",
+  "name": "dialog",
+  "js": 2024,
+  "css": 3545
+ },
+ {
+  "kind": "react",
+  "library": "kit",
+  "name": "select",
+  "js": 5504,
+  "css": 5058
+ },
+ {
+  "kind": "react",
+  "library": "kit",
+  "name": "combobox",
+  "js": 5503,
+  "css": 5058
+ },
+ {
+  "kind": "react",
+  "library": "kit",
+  "name": "tabs",
+  "js": 1530,
+  "css": 1010
+ },
+ {
+  "kind": "react",
+  "library": "kit",
+  "name": "table",
+  "js": 3756,
+  "css": 4346
+ },
+ {
+  "kind": "react",
+  "library": "kit",
+  "name": "datepicker",
+  "js": 5836,
+  "css": 4547
+ },
+ {
+  "kind": "react",
+  "library": "kit",
+  "name": "all",
+  "js": 13305,
+  "css": 8601
+ },
+ {
+  "kind": "react",
+  "library": "mui",
+  "name": "button",
+  "js": 40040,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "mui",
+  "name": "card",
+  "js": 35581,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "mui",
+  "name": "dialog",
+  "js": 49873,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "mui",
+  "name": "select",
+  "js": 61007,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "mui",
+  "name": "combobox",
+  "js": 81634,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "mui",
+  "name": "tabs",
+  "js": 43513,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "mui",
+  "name": "table",
+  "js": 228422,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "mui",
+  "name": "datepicker",
+  "js": 133428,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "mui",
+  "name": "all",
+  "js": 286895,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "radix",
+  "name": "dialog",
+  "js": 18089,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "radix",
+  "name": "select",
+  "js": 36192,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "radix",
+  "name": "tabs",
+  "js": 10130,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "rdp",
+  "name": "datepicker",
+  "js": 48913,
+  "css": 0
+ },
+ {
+  "kind": "react",
+  "library": "tanstack",
+  "name": "table",
+  "js": 14176,
+  "css": 0
+ },
+ {
+  "kind": "solid",
+  "library": "ark",
+  "name": "datepicker",
+  "js": 45303,
+  "css": 0
+ },
+ {
+  "kind": "solid",
+  "library": "kit",
+  "name": "button",
+  "js": 711,
+  "css": 1779
+ },
+ {
+  "kind": "solid",
+  "library": "kit",
+  "name": "card",
+  "js": 1833,
+  "css": 1706
+ },
+ {
+  "kind": "solid",
+  "library": "kit",
+  "name": "dialog",
+  "js": 3156,
+  "css": 3545
+ },
+ {
+  "kind": "solid",
+  "library": "kit",
+  "name": "select",
+  "js": 7708,
+  "css": 5069
+ },
+ {
+  "kind": "solid",
+  "library": "kit",
+  "name": "combobox",
+  "js": 7708,
+  "css": 5069
+ },
+ {
+  "kind": "solid",
+  "library": "kit",
+  "name": "tabs",
+  "js": 1984,
+  "css": 1010
+ },
+ {
+  "kind": "solid",
+  "library": "kit",
+  "name": "table",
+  "js": 5670,
+  "css": 4346
+ },
+ {
+  "kind": "solid",
+  "library": "kit",
+  "name": "datepicker",
+  "js": 8036,
+  "css": 4547
+ },
+ {
+  "kind": "solid",
+  "library": "kit",
+  "name": "all",
+  "js": 18055,
+  "css": 8601
+ },
+ {
+  "kind": "solid",
+  "library": "kobalte",
+  "name": "button",
+  "js": 1640,
+  "css": 0
+ },
+ {
+  "kind": "solid",
+  "library": "kobalte",
+  "name": "dialog",
+  "js": 9489,
+  "css": 0
+ },
+ {
+  "kind": "solid",
+  "library": "kobalte",
+  "name": "select",
+  "js": 30459,
+  "css": 0
+ },
+ {
+  "kind": "solid",
+  "library": "kobalte",
+  "name": "combobox",
+  "js": 32275,
+  "css": 0
+ },
+ {
+  "kind": "solid",
+  "library": "kobalte",
+  "name": "tabs",
+  "js": 11129,
+  "css": 0
+ },
+ {
+  "kind": "solid",
+  "library": "tanstack",
+  "name": "table",
+  "js": 14395,
+  "css": 0
+ }
+]

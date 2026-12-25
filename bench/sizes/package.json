@@ -1,0 +1,25 @@
+{
+  "name": "kit-size-bench",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node run.mjs" },
+  "dependencies": {
+    "@angular/build": "20.3.26",
+    "@angular/forms": "20.3.26",
+    "@angular/cdk": "20.2.14",
+    "@angular/material": "20.2.14",
+    "@ark-ui/solid": "^5",
+    "@emotion/react": "^11",
+    "@emotion/styled": "^11",
+    "@kobalte/core": "^0.13",
+    "@mui/material": "^7",
+    "@mui/x-data-grid": "^8",
+    "@mui/x-date-pickers": "^8",
+    "@tanstack/react-table": "^8",
+    "@tanstack/solid-table": "^8",
+    "dayjs": "^1",
+    "radix-ui": "^1",
+    "react-aria-components": "^1",
+    "react-day-picker": "^9"
+  }
+}
