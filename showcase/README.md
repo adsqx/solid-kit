@@ -46,4 +46,6 @@ Set `KIT_WIDTHS=1280,390` or `KIT_THEME=light` to change the profiles.
 
 ### Showcase skins
 
-The Style selector uses the original Solid demo’s Default, Neutral, Soft and Terminal presets plus Vintage Cinema. Appearance (Dark or Light) remains a separate preference. The theme and style apply to the same native examples; choosing a skin does not mount a different component, load another framework, or change the installable packages. The current graphite/lavender style remains Default. Selection persists per host, and framework navigation carries an active skin to the equivalent route. The installation guide includes the reusable Vintage Cinema CSS as a separate download.
+The Style selector has Default, the kit without a skin, and every file of `src/skins/`. A page fetches only the skin it wears: `build-catalog.mjs` joins the skin with `showcase/src/skins/<name>.css`, what the documentation around the examples adds to it. Appearance (Dark or Light) is a separate preference, and choosing a skin does not mount a different component. The choice is kept per host, and links to the other frameworks carry it.
+
+`/templates/` on every site is `templates/` of this repository, built by Vite. The pictures on the front page are `src/shots/*.webp`; `node showcase/shots.mjs` after `npx vite build templates` takes them again.

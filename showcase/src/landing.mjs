@@ -5,6 +5,14 @@ const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({
 
 const arrow = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10m-4-4 4 4-4 4"/></svg>';
 
+const templates = [
+  ['bank', 'elegant', 'light', 'Private bank', 'Balance, cards, transfers, payments'],
+  ['landing', 'fintech', 'light', 'Front page', 'Headline, stickers, plans, questions'],
+  ['chat', 'future', 'dark', 'Chat', 'Talks, tool steps, approval, code'],
+  ['settings', 'vintage-cinema', 'light', 'Settings', 'Tabs, fields, errors, switches'],
+  ['login', 'fintech', 'dark', 'Sign-in', 'One column, one code'],
+];
+
 const features = [
   ['01', 'Forms & controls', 'Type, select and search in native controls.', 'combobox'],
   ['02', 'Dialogs & menus', 'Compose focused interactions with accessible primitives.', 'dialog'],
@@ -55,6 +63,11 @@ export function landing(f) {
     <section class="kl-feature-section" aria-labelledby="kl-features">
       <div class="kl-section-head"><div><p class="kl-eyebrow">QUICK TOUR</p><h2 id="kl-features">See it in action.</h2></div><a href="/components/">Full catalog ${arrow}</a></div>
       <div class="kl-features">${features.map(([index, label, description, slug]) => `<a href="/components/${slug}/"><span class="kl-feature-index">${index} ${arrow}</span><strong>${label}</strong><span class="kl-feature-description">${description}</span></a>`).join('')}</div>
+    </section>
+    <section class="kl-feature-section" aria-labelledby="kl-templates">
+      <div class="kl-section-head"><div><p class="kl-eyebrow">TEMPLATES</p><h2 id="kl-templates">Whole pages, any style.</h2></div></div>
+      <div class="kl-templates">${templates.map(([page, skin, theme, label, description]) => `<a href="/templates/?page=${page}&amp;skin=${skin}&amp;theme=${theme}"><img src="/assets/shots/${page}.webp" width="680" height="450" loading="lazy" alt=""><strong>${label}</strong><span>${description}</span></a>`).join('')}</div>
+      ${f.title === 'Solid' ? '' : '<p class="kl-lede">The templates are written in Solid. Every component in them has the same name and look here.</p>'}
     </section>
   </div>`;
 }

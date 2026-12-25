@@ -67,6 +67,7 @@ try {
   await writeFile(join(stage, "tokens.css"), tokens);
   await writeFile(join(stage, "styles.css"), tokens + "\n" + emittedCss.text);
   await cp(join(root, "src/skins.css"), join(stage, "skins.css"));
+  await cp(join(root, "src/skins"), join(stage, "skins"), { recursive: true });
   await writeFile(join(stage, "style.d.ts"), "export {};\n");
   // One entry for each module that brings its own sheets: an app that uses a few blocks does not need styles.css.
   await mkdir(join(stage, "css"), { recursive: true });
@@ -95,7 +96,7 @@ try {
     peerDependencies, exports: {
       ".": { types: "./adapters/react/index.d.ts", import: "./adapters/react/index.js", default: "./adapters/react/index.js" },
       "./components/*": { types: "./components/*.d.ts", import: "./components/*.js", default: "./components/*.js" },
-      ...styles, "./coins/*": "./coins/*", "./package.json": "./package.json",
+      ...styles, "./skins/*.css": { types: "./style.d.ts", default: "./skins/*.css" }, "./coins/*": "./coins/*", "./package.json": "./package.json",
     },
   }, null, 2) + "\n");
   await mkdir(output, { recursive: true });

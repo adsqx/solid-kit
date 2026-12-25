@@ -1,0 +1,4 @@
+/* Future: an instrument panel on a drafting grid. */
+:root[data-skin=future] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1){text-transform:uppercase;font-size:clamp(42px,6.2vw,92px);line-height:.96}
+:root[data-skin=future] .landing-layout{background:linear-gradient(var(--preview-grid) 1px,transparent 1px) 0 -1px/64px 64px,linear-gradient(90deg,var(--preview-grid) 1px,transparent 1px) -1px 0/64px 64px}
+:root[data-skin=future] :is(.kl-window,.previewbox,.kl-features a,.kl-actions a,.card-link){corner-shape:bevel}

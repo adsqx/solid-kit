@@ -1,0 +1,7 @@
+/* Fintech: heavy ink words, one lime. */
+:root[data-skin=fintech] body{font-family:"Hanken Grotesk Variable",system-ui,sans-serif}
+:root[data-skin=fintech] :is(.kl-copy h1,.hero h1,.dochead h1,.installhead h1){font-size:clamp(50px,7.4vw,108px);line-height:.92;letter-spacing:-.055em}
+:root[data-skin=fintech] .kl-actions .kl-primary{background:var(--kit-sticker);border-color:var(--kit-sticker);color:var(--kit-on-sticker)}
+:root[data-skin=fintech] .kl-features a:nth-child(2){background:var(--kit-sticker);border-color:transparent;color:var(--kit-on-sticker)}
+:root[data-skin=fintech] .kl-features a:nth-child(2) :is(.kl-feature-index,.kl-feature-description){color:inherit}
+:root[data-skin=fintech] .kl-gain{border:0;background:var(--kit-sticker);color:var(--kit-on-sticker);rotate:3deg}

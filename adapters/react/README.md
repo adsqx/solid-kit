@@ -28,6 +28,8 @@ export function Market({ rows }: { rows: readonly Quote[] }) {
 }
 ```
 
+A skin is one more sheet: `import "@adsq/react-kit/skins/elegant.css";` and `data-skin="elegant"` on the page or on a part of it. [The skins](../../README.md#look).
+
 With a store, keep the subscription in the smallest component that reads the data. A controlled field can subscribe to one path and write to the same path in its event handler.
 
 ```tsx

@@ -7,7 +7,7 @@ export default function Chat() {
   const [text, setText] = createSignal(""), [model, setModel] = createSignal("deep"), [menu, setMenu] = createSignal(false), [said, setSaid] = createSignal<string[]>([]);
   return <div class="t-app">
     <Sidebar label="Talks" open={menu()} onClose={() => setMenu(false)} header={<strong class="t-brand">Quay AI</strong>}>
-      <KitButton look="solid">New talk</KitButton>
+      <KitButton look="solid" class="t-new">New talk</KitButton>
       <NavGroup title="This week"><For each={talks}>{(talk, index) => <NavItem href="#" active={index() === 0}>{talk}</NavItem>}</For></NavGroup>
     </Sidebar>
     <main class="t-talk">

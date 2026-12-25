@@ -8,7 +8,7 @@ body {margin:0;background:var(--background);color:var(--ink);}
 .t-me {display:flex;align-items:center;gap:.7rem;font-weight:600;} .t-me small {display:block;color:var(--muted);font-weight:400;}
 .t-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.2rem;} .t-grid > * {grid-column:span 2;} .t-grid > .t-wide {grid-column:span 4;}
 .t-figures {display:flex;flex-wrap:wrap;align-items:end;gap:.8rem 2.4rem;margin-bottom:.8rem;}
-.t-plan {display:grid;align-content:start;gap:1rem;} .t-plan > .kit-button {justify-self:start;} .t-plan > .t-pin {position:absolute;top:-1.3rem;right:-.6rem;font-size:1.15rem;z-index:2;}
+.t-plan {display:grid;align-content:start;gap:1rem;} .t-plan > .kit-button {justify-self:start;} .t-plan > .t-pin {position:absolute;top:-1.3rem;right:-.8rem;font-size:1.55rem;z-index:2;}
 .t-chat {display:grid;grid-template-rows:auto minmax(0,1fr) auto;} .t-chat .kit-chat-list {padding:0 0 1rem;} .t-chat p {margin:.5rem 0 0;line-height:1.55;}
 .t-foot {display:flex;align-items:center;gap:1.2rem;color:var(--muted);font-size:.82rem;}
 .t-main [data-tone=up] {color:var(--positive);}
@@ -34,3 +34,6 @@ body {margin:0;background:var(--background);color:var(--ink);}
 .t-login {display:grid;grid-template-columns:minmax(0,27rem) minmax(0,1fr);gap:1.4rem;min-height:100dvh;box-sizing:border-box;max-width:78rem;margin-inline:auto;padding:clamp(1rem,4vw,3rem);align-items:stretch;} .t-login > form {display:grid;align-content:center;gap:1.1rem;padding:clamp(1.4rem,3vw,2.6rem);} .t-split {display:flex;justify-content:space-between;align-items:center;gap:1rem;}
 .t-poster {display:grid;align-content:space-between;justify-items:start;padding:clamp(1.4rem,4vw,3rem);} .t-poster > .t-title {margin:0;font-size:clamp(2.6rem,5.6vw,4.8rem);line-height:1;} .t-poster > .kit-sticker {justify-self:end;font-size:1.7rem;}
 @media (max-width:760px) {.t-login {grid-template-columns:minmax(0,1fr);} .t-poster {display:none;}}
+/* The choices of page, skin and theme: not a part of any template. */
+.t-bar {position:sticky;bottom:0;z-index:5;display:flex;justify-content:center;gap:.8rem;padding:.6rem 1rem;border-top:1px solid var(--border);background:var(--sheet);} .t-bar > * {flex:0 1 11rem;}
+.t-new {width:100%;}

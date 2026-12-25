@@ -51,6 +51,7 @@
   },
   "files": [
     "src",
+    "templates",
     "vite.js",
     "vite.d.ts",
     "coins",

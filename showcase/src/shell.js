@@ -16,9 +16,17 @@ function syncSkinLinks(){
    if(current.href!==location.href)history.replaceState(null,'',current);
  }
 }
-function setSkin(skin){
+// A skin is fetched when it is chosen, and worn once it is here. The last choice wins.
+const skinSheets=JSON.parse(doc.dataset.skins);let wanted;
+function fetchSkin(skin){
+ const old=$('link[data-skin-sheet="'+skin+'"]');if(old?.sheet||skin==='default')return Promise.resolve();
+ const link=old??Object.assign(document.createElement('link'),{rel:'stylesheet',href:skinSheets[skin]});
+ return new Promise(done=>{link.addEventListener('load',done,{once:true});link.addEventListener('error',done,{once:true});if(!old){link.dataset.skinSheet=skin;document.head.append(link)}});
+}
+async function setSkin(skin){
+ wanted=skin;for(const select of skinControls)select.value=skin;
+ if(skin!==(doc.dataset.skin||'default')){await fetchSkin(skin);if(wanted!==skin)return}
  if(skin==='default')delete doc.dataset.skin;else doc.dataset.skin=skin;
- for(const select of skinControls)select.value=skin;
  try{localStorage.setItem('kit-docs-skin',skin)}catch{}
  syncSkinLinks();
 }

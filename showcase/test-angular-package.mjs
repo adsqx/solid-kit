@@ -26,7 +26,7 @@ try {
   const sources = {};
   if (usagePath) {
     Object.assign(sources, JSON.parse(await readFile(usagePath, 'utf8')));
-    assert.equal(Object.keys(sources).length, 116);
+    assert.equal(Object.keys(sources).length, 122);
   }
   sources.Kbd ??= `
 import { ChangeDetectionStrategy, Component } from '@angular/core';

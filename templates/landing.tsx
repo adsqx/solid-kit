@@ -25,7 +25,7 @@ export default function Landing() {
         <Stamp class="t-s4" text="PROTECTED DEPOSITS · €100,000 · " center="✓" motion="spin"/>
       </div>
     </section>
-    <Marquee class="t-strip" label="Works with"><For each={["Apple Pay", "Google Pay", "SEPA Instant", "Visa", "Mastercard", "Wise", "Xero", "Fakturownia"]}>{name => <span class="t-brand">{name}</span>}</For></Marquee>
+    <Marquee class="t-strip" label="Works with"><For each={["Phone payments", "Instant transfers", "Card terminals", "Payroll", "Invoices", "Bookkeeping", "Open banking"]}>{name => <span class="t-brand">{name}</span>}</For></Marquee>
     <section class="t-three">
       <Card eyebrow="01" title="Ask in your own words" hint="“Can I pay this and still save?” The answer comes with the sums it used."/>
       <Card eyebrow="02" title="See where it goes" hint="Spending sorts itself, and you can move a payment with one press."/>

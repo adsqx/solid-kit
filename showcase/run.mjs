@@ -18,6 +18,7 @@ try {
   await symlink(root,join(stage,'upstream'),'junction');
   await symlink(deps,join(stage,'node_modules'),'junction');
   execFileSync('npm',['run','build:angular'],{cwd:root,stdio:'inherit',shell:process.platform==='win32'});
+  execFileSync(process.execPath,[join(deps,'vite/bin/vite.js'),'build','templates','--logLevel','warn'],{cwd:root,stdio:'inherit'});
   run('generate-api-tables.mjs');
   run('build-solid-previews.mjs');
   run('build-react-previews.mjs');

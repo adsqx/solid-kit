@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import * as k from "../upstream/adapters/react/index";
 import "../upstream/src/tokens.css";
-import "../upstream/src/skins.css";
 
 declare const __REACT_USAGE__: Record<string, string>;
 
@@ -270,6 +269,12 @@ const demos = {
       {name && <output>{name}</output>}
     </div>;
   },
+  NumberField: () => { const [width, setWidth] = useState<number | null>(24); return <k.NumberField data-frame="wide" label="Width" value={width} onValueChange={setWidth} min={0} max={100} unit="px"/>; },
+  Sticker: () => <k.Sticker movable motion="stick" turn={-6} style={{ fontSize: "1.4rem" }}>No fees</k.Sticker>,
+  Stamp: () => <k.Stamp text="APPROVED · APPROVED · " center="OK" motion="stick" turn={-12}/>,
+  Marker: () => <p style={{ fontSize: "1.4rem" }}>Open an account <k.Marker motion>in three minutes</k.Marker>.</p>,
+  Marquee: () => <k.Marquee label="Exchange rates" data-frame="wide"><span>EUR 4.31</span><span>USD 3.94</span><span>GBP 5.02</span><span>CHF 4.58</span></k.Marquee>,
+  Fan: () => <k.Fan data-frame="wide">{[["Atlas", "Ready"], ["Beacon", "In review"], ["Cedar", "Draft"]].map(([name, status]) => <k.Card key={name} title={name}>{status}</k.Card>)}</k.Fan>,
   Avatar: () => <k.Avatar name="Alex Morgan"/>,
   Coin: () => <k.Coin symbol="BTC"/>,
   LineChart: () => <k.LineChart data-frame="wide" label="Portfolio trend" format={String}
