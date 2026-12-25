@@ -6,6 +6,10 @@
 @import '../../src/coin.css';
 @import '../../src/color.css';
 @import '../../src/tree.css';
+@import '../../src/range.css';
+@import '../../src/tags.css';
+@import '../../src/files.css';
+@import '../../src/steps.css';
 @import '../../src/data.css';
 @import '../../src/dialog.css';
 @import '../../src/field.css';

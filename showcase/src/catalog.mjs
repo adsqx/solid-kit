@@ -44,6 +44,10 @@ CodeField|A segmented input for a short verification code.|Choose the expected l
 Slider|A range control for adjusting one numeric value.|Set a meaningful range and label. Display the current value when the exact number matters.
 NumberField|A number with an optional unit that can be typed, stepped with keys or buttons, and dragged by its name.|Set min, max and step. Commit work such as an undo entry on value commit, which fires once for a whole drag.
 ColorField|A colour typed in any CSS form or picked from a saturation square with hue and opacity sliders.|Keep a few project colours in swatches. The value is a string, so it can go straight into a style.
+RangeSlider|Two thumbs on one line for a from-to range, by mouse, touch or keys.|Use it for filters such as price or time. Format the values with their unit and commit expensive searches on value commit.
+TagsInput|Several short words typed one by one and shown as removable chips.|Enter or a comma adds one and a paste adds many. Set a maximum and check each word when not every text is allowed.
+FileDrop|An area that takes dropped files or opens the file picker when pressed.|State what may be sent and how large. Show each accepted file with an Attachment and its progress.
+Stepper|The turns of a multi-step task, with the current one marked.|Keep labels short. Let people return to finished steps when nothing would be lost.
 Checkbox|A checkbox with an independent checked state.|Use it for an optional setting or an item in a multiple selection. A readable label should explain what checking means.
 Switch|An on/off setting that takes effect immediately.|Use a stable label for the setting itself and let the switch communicate its current state.
 RadioGroup|A single selection among labelled options.|Give the group a meaningful label and use stable option values rather than display strings as IDs.

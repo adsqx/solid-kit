@@ -1,0 +1,5 @@
+.kit-tags .kit-field-box {flex-wrap:wrap;gap:.3rem;padding-block:.25rem;cursor:text;} .kit-tags .kit-field-box:has(.kit-chip) {padding-inline-start:.4rem;}
+.kit-tags .kit-field-box > input {flex:1;min-width:6rem;}
+.kit-tags .kit-chip {display:inline-flex;align-items:center;gap:.25rem;}
+.kit-tags .kit-chip > button {display:grid;place-items:center;margin:0 -.3rem 0 0;padding:.2rem;border:0;border-radius:50%;background:none;color:inherit;font-size:.7rem;line-height:1;cursor:pointer;}
+.kit-tags .kit-chip > button:focus-visible {outline:2px solid var(--accent);} @media (pointer:coarse) {.kit-tags .kit-chip > button {min-width:1.8rem;min-height:1.8rem;margin-block:-.35rem;}}

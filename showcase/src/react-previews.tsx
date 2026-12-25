@@ -75,6 +75,22 @@ const demos = {
   TextField: () => <k.TextField label="Workspace" defaultValue="Studio"/>,
   TextAreaField: () => <k.TextAreaField label="Notes" rows={3} defaultValue="Review the next release."/>,
   SelectField: () => <k.SelectField label="Workspace" defaultValue="studio"><option value="studio">Studio</option><option value="labs">Labs</option><option value="archive">Archive</option></k.SelectField>,
+  RangeSlider: () => {
+    const [range, setRange] = useState<[number, number]>([20, 80]);
+    return <k.RangeSlider data-frame="wide" label="Price" value={range} onValueChange={setRange} format={value => value + ' €'}/>;
+  },
+  TagsInput: () => {
+    const [tags, setTags] = useState(['design', 'review']);
+    return <div data-frame="stack"><k.TagsInput label="Tags" placeholder="Add a tag" value={tags} onValueChange={setTags}/></div>;
+  },
+  FileDrop: () => {
+    const [names, setNames] = useState('');
+    return <div data-frame="stack"><k.FileDrop label="Upload" multiple accept="image/*,.pdf" hint={names || 'Images and PDF'} onFiles={files => setNames(files.map(file => file.name).join(', '))}/></div>;
+  },
+  Stepper: () => {
+    const [step, setStep] = useState('address');
+    return <k.Stepper data-frame="wide" label="Order" steps={[{ id: 'cart', label: 'Cart' }, { id: 'address', label: 'Address' }, { id: 'pay', label: 'Payment' }]} current={step} onCurrentChange={setStep}/>;
+  },
   NumberField: () => {
     const [value, setValue] = useState<number | null>(320), [unit, setUnit] = useState('px');
     return <div data-frame="stack"><k.NumberField label="Width" min={0} max={1200} steppers units={['px', '%', 'rem']} unit={unit} onUnitChange={setUnit} value={value} onValueChange={setValue}/></div>;
