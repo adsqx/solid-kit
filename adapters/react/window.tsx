@@ -6,9 +6,9 @@ import { Checkbox } from "./choice";
 import { Table, type TableProps } from "./data";
 import { Each } from "./each";
 import { ChevronIcon } from "./icons";
-import { Pagination } from "./navigation";
+import { Pagination } from "./pagination";
 import { cls, css, part, useElement, useCurrent, type Part, type Slot } from "./presentation";
-import { Empty, Wait } from "./values";
+import { Empty, Wait } from "./wait";
 import { useWindow } from "./view";
 import "../../src/window.css";
 

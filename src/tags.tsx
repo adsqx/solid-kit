@@ -3,7 +3,7 @@ import { For, createSignal, splitProps, type JSX } from "solid-js";
 import { FormField, fieldProps, type CommonField } from "./field";
 import { give, invoke } from "./presentation";
 import { addTags } from "./tags-model";
-import "./values.css";
+import "./badge.css";
 import "./tags.css";
 
 export type TagsInputProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "children"> & CommonField & {

@@ -1,7 +1,9 @@
 // Values and states: small, repeated hundreds of times on a page, so each is one element and no more.
-import { Show, mergeProps, splitProps } from "solid-js";
-import { cls, dress, root, slot, styleWith, type Part, type Slot } from "./presentation";
+import { dress, root, slot, styleWith, type Part, type Slot } from "./presentation";
 import "./values.css";
+
+export { Badge } from "./badge";
+export { Empty, Wait } from "./wait";
 
 /** up / down also show as a sign or a word next to the colour. */
 export type Tone = "up" | "down" | "flat";
@@ -15,10 +17,6 @@ export function Stat(props: Omit<Part<HTMLDivElement>, "children"> & { label: Sl
   </div>;
 }
 
-export function Badge(props: Part<HTMLSpanElement> & { tone?: Tone | "accent" | undefined }) {
-  const attrs = root(props, ["tone"], "kit-badge", { get "data-tone"() { return props.tone ?? "flat"; } });
-  return <span {...attrs}/>;
-}
 /** A key on the keyboard. */
 export function Kbd(props: Part<HTMLElement>) {
   const attrs = root(props, [], "kit-kbd");
@@ -71,11 +69,6 @@ export function Skeleton(props: Omit<Part<HTMLDivElement>, "children"> & { lines
   return <div {...attrs}/>;
 }
 
-export function Empty(props: Omit<Part<HTMLDivElement>, "title"> & { title: Slot; icon?: Slot }) {
-  const attrs = root(props, ["title", "icon", "children"], "kit-empty");
-  return <div {...attrs}>{props.icon}<strong>{props.title}</strong>{props.children}</div>;
-}
-
 /** What just happened or what is wrong. down is announced at once, the rest politely. */
 export function Message(props: Part<HTMLParagraphElement> & { tone?: Tone | undefined }) {
   const attrs = root(props, ["tone"], "kit-message");
@@ -89,13 +82,4 @@ export function Alert(props: Omit<Part<HTMLDivElement>, "title"> & { title: Slot
     {slot(props, "icon", icon => <span class="kit-alert-icon" aria-hidden="true">{icon()}</span>)}
     <div><strong>{props.title}</strong>{slot(props, "children", body => <div>{body()}</div>)}</div>{props.actions}
   </div>;
-}
-
-/** Dotted bar with a passing light while something is read. */
-export function Wait(props: Part<HTMLDivElement> & { label?: string | undefined }) {
-  const [own, rest] = splitProps(props, ["label", "children"]);
-  const attrs = mergeProps(rest, { get class() { return cls(own.label ? "kit-waiting" : "kit-wait", rest.class); } });
-  return <Show when={own.label} fallback={<div aria-hidden="true" {...attrs}/>}>
-    <div role="status" {...attrs}><div class="kit-wait" aria-hidden="true"/><span>{own.label}</span></div>
-  </Show>;
 }

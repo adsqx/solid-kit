@@ -7,7 +7,7 @@ import { left } from "./layer";
 import { Options, useOptions, normalized, type ListOption } from "./list";
 import { Panel } from "./popover";
 import { part, useElement, type Native, type Part, type Slot } from "./presentation";
-import { Badge } from "./values";
+import { Badge } from "./badge";
 
 export type ComboOption = ListOption;
 type Value = string | null | undefined | readonly string[];

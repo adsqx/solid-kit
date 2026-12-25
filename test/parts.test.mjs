@@ -18,7 +18,7 @@ test("an import of one part brings only the styles of that part", async () => {
   const graph = await styleGraph();
   for (const key of ["./components/*", "./react/*"]) {
     assert.deepEqual(await sheets(file(key, "button")), ["button.css"], key);
-    assert.deepEqual(await sheets(file(key, "values")), ["values.css"], key);
+    assert.deepEqual(await sheets(file(key, "values")), ["badge.css", "values.css", "wait.css"], key);
     for (const name of ["select", "chat", "window", "data"]) assert.deepEqual(await sheets(file(key, name)), [...graph.get(name)].sort(), key + " " + name);
   }
 });

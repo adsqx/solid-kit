@@ -2,10 +2,7 @@
 @import '../../../src/button.css';
 @import '../../../src/choice.css';
 @import '../../../src/data.css';
-@import '../../../src/card.css';
-@import '../../../src/dialog.css';
-@import '../../../src/list.css';
-@import '../../../src/navigation.css';
-@import '../../../src/values.css';
+@import '../../../src/pagination.css';
+@import '../../../src/wait.css';
 @import '../../../src/window.css';
 @import '../host.css';

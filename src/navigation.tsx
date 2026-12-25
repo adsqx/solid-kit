@@ -1,12 +1,13 @@
 // Ways through an app. Rows of a sidebar and of a menu are the same element with the same look.
-import { For, Show, createMemo, createSignal, onCleanup, onMount, type ValidComponent } from "solid-js";
+import { For, Show, createSignal, onCleanup, onMount, type ValidComponent } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { KitButton, KitLink } from "./button";
+import { KitLink } from "./button";
 import { Sheet } from "./dialog";
-import { BackIcon, NextIcon } from "./icons";
 import { dress, fixed, root, slot, type As, type Part, type Slot } from "./presentation";
 import "./list.css";
 import "./navigation.css";
+
+export { Pagination } from "./pagination";
 
 /** The way back up. The last one is the page itself. `as` takes a router's link. */
 export function Breadcrumb(props: Omit<Part<HTMLElement>, "children"> & { label?: string | undefined; items: readonly { label: Slot; href?: string | undefined }[]; as?: ValidComponent | undefined }) {
@@ -16,28 +17,6 @@ export function Breadcrumb(props: Omit<Part<HTMLElement>, "children"> & { label?
 }
 
 /** 1 … 4 5 6 … 20. With `href` the pages are links. */
-export function Pagination(props: Omit<Part<HTMLElement>, "children" | "onChange"> & { page: number; pages: number; onChange?: ((page: number) => void) | undefined; href?: ((page: number) => string) | undefined; label?: string | undefined; backLabel?: string | undefined; nextLabel?: string | undefined; around?: number | undefined; as?: ValidComponent | undefined }) {
-  const attrs = root(props, ["page", "pages", "onChange", "href", "label", "backLabel", "nextLabel", "around", "as"], "kit-pages");
-  const shown = createMemo(() => {
-    const last = props.pages, near = props.around ?? 1, from = Math.max(2, Math.min(props.page - near, last - 2 * near - 2)), to = Math.min(last - 1, Math.max(props.page + near, 2 * near + 3)), list: (number | string)[] = [1];
-    if (from > 2) list.push(from === 3 ? 2 : "<");
-    for (let page = from; page <= to; page++) list.push(page);
-    if (to < last - 1) list.push(to === last - 2 ? last - 1 : ">");
-    if (last > 1) list.push(last);
-    return list;
-  });
-  const go = (page: () => number, content: () => Slot, label?: () => string) => {
-    const there = () => page() >= 1 && page() <= props.pages;
-    const same = { get "aria-label"() { return label?.(); }, get "aria-current"() { return !label && props.page === page() ? "page" as const : undefined; }, onClick: () => { if (there()) props.onChange?.(page()); } };
-    // At the end an arrow is only said to be off: a button that is really off would drop the focus.
-    return <Show when={props.href && there()} fallback={<KitButton look="quiet" aria-disabled={!there() || undefined} {...same}>{content()}</KitButton>}><KitLink look="quiet" as={props.as as "a"} href={props.href!(page())} {...same}>{content()}</KitLink></Show>;
-  };
-  return <nav aria-label={props.label ?? "Pages"} {...attrs}>
-    {go(() => props.page - 1, () => <BackIcon/>, () => props.backLabel ?? "Previous page")}
-    <For each={shown()}>{page => typeof page === "number" ? go(() => page, () => page) : <span aria-hidden="true">…</span>}</For>
-    {go(() => props.page + 1, () => <NextIcon/>, () => props.nextLabel ?? "Next page")}</nav>;
-}
-
 /** Top navigation: links next to each other, and Popover for the ones that open a card. */
 export function NavMenu(props: Part<HTMLElement> & { label: string }) {
   const attrs = root(props, ["label"], "kit-nav");

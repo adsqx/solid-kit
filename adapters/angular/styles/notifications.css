@@ -3,6 +3,7 @@
 @import '../../../src/card.css';
 @import '../../../src/data.css';
 @import '../../../src/popover.css';
-@import '../../../src/values.css';
+@import '../../../src/badge.css';
+@import '../../../src/wait.css';
 @import '../../../src/notifications.css';
 @import '../host.css';

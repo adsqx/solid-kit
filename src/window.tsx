@@ -5,10 +5,10 @@ import { Checkbox } from "./choice";
 import { Table, type TableProps } from "./data";
 import { Each } from "./each";
 import { ChevronIcon } from "./icons";
-import { Pagination } from "./navigation";
+import { Pagination } from "./pagination";
 import { cls, give, root, styleWith, type Part, type Slot } from "./presentation";
 import { createWindow } from "./view";
-import { Empty, Wait } from "./values";
+import { Empty, Wait } from "./wait";
 import "./window.css";
 
 export { createWindow };

@@ -7,7 +7,6 @@ import { BackIcon, CalendarIcon, NextIcon } from "./icons";
 import { Popover } from "./popover";
 import { cls, part, useElement, type Native, type Part, type Slot } from "./presentation";
 import "../../src/calendar.css";
-import "../../src/list.css";
 
 export type Day = string;
 export type DayRange = { from?: Day | undefined; to?: Day | undefined };

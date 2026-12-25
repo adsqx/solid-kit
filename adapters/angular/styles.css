@@ -20,6 +20,7 @@
 @import '../../src/line.css';
 @import '../../src/list.css';
 @import '../../src/navigation.css';
+@import '../../src/pagination.css';
 @import '../../src/number.css';
 @import '../../src/popover.css';
 @import '../../src/questionnaire.css';
@@ -27,6 +28,8 @@
 @import '../../src/stickers.css';
 @import '../../src/tabs.css';
 @import '../../src/toast.css';
+@import '../../src/badge.css';
+@import '../../src/wait.css';
 @import '../../src/values.css';
 @import '../../src/notifications.css';
 @import '../../src/window.css';

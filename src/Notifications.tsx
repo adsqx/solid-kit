@@ -7,7 +7,8 @@ import { Each } from "./each";
 import { AlertIcon } from "./icons";
 import { Popover } from "./popover";
 import { bag, cls, invoke, type Data, type Part } from "./presentation";
-import { Badge, Empty } from "./values";
+import { Badge } from "./badge";
+import { Empty } from "./wait";
 import "./notifications.css";
 
 export type Notice = {

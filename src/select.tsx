@@ -8,7 +8,7 @@ import { Options, createOptions, normalized, type ListOption } from "./list";
 import { Clear, Must, type ClearProps } from "./native";
 import { Panel } from "./popover";
 import { bag, cls, give, invoke, root, type Part, type Slot } from "./presentation";
-import { Badge } from "./values";
+import { Badge } from "./badge";
 
 export type ComboOption = ListOption;
 type Value = string | null | undefined | readonly string[];

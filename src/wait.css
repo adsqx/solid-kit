@@ -1,0 +1,10 @@
+/* Nothing to show yet, or nothing at all. */
+.kit-empty {display:grid;justify-items:center;gap:.5rem;padding:1.6rem 1rem;color:var(--muted);font-size:.85rem;text-align:center;}
+.kit-empty > strong {color:var(--ink);font-weight:600;}
+.kit-wait {height:2.6rem;border-radius:.8rem;background:linear-gradient(90deg,transparent,var(--accent),transparent) -60% 0 / 50% 100% no-repeat,color-mix(in srgb,var(--ink) 16%,transparent);-webkit-mask:radial-gradient(circle,#000 1px,transparent 1.3px) 0 0 / 6px 6px;mask:radial-gradient(circle,#000 1px,transparent 1.3px) 0 0 / 6px 6px;opacity:0;animation:kit-wait 1.6s ease-in-out infinite,kit-late .3s .35s ease-out forwards;}
+/* A short wait shows nothing: a block that appears for 0.1 s reads as flicker. */
+@keyframes kit-late {to {opacity:1;}}
+@keyframes kit-wait {to {background-position:160% 0,0 0;}}
+.kit-waiting {display:grid;gap:.8rem;color:var(--muted);font-size:.84rem;}
+.kit-empty > svg {width:1.6rem;height:1.6rem;}
+@media (prefers-reduced-motion:reduce) {.kit-wait {animation:none!important;opacity:1;}}

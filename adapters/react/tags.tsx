@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { addTags } from "../../src/tags-model";
 import { FormField, splitField, type CommonField } from "./field";
 import { type Native } from "./presentation";
-import "../../src/values.css";
+import "../../src/badge.css";
 import "../../src/tags.css";
 
 export type TagsInputProps = Omit<Native<"input">, "type" | "value" | "children"> & CommonField & {

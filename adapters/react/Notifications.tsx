@@ -7,7 +7,8 @@ import { Row, Rows } from "./data";
 import { AlertIcon } from "./icons";
 import { Popover } from "./popover";
 import { cls, type Native, type Part, type Slot } from "./presentation";
-import { Badge, Empty } from "./values";
+import { Badge } from "./badge";
+import { Empty } from "./wait";
 import "../../src/notifications.css";
 
 export type Notice = {

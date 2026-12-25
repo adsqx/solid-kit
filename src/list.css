@@ -17,7 +17,7 @@
 @media (pointer:coarse) {.kit-choice-item {min-height:44px;}}
 .kit-select .kit-select-button::after {content:"";flex:none;width:.42rem;height:.42rem;margin:-.2rem .15rem 0 0;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);}
 .kit-combobox {--kit-field-radius:var(--kit-radius,var(--kit-control-radius,.8rem));} .kit-combobox .kit-field-box {flex-wrap:wrap;} .kit-combobox .kit-field-box:has(.kit-chip) {gap:.3rem;padding-inline-start:.4rem;} .kit-combobox .kit-field-box:has(.kit-chip) > input {width:4rem;}
-.kit-field-clear {flex:none;order:1;} .kit-chip > button {display:grid;margin:0 -.3rem 0 0;padding:.2rem;border:0;border-radius:50%;background:none;color:inherit;font-size:.6rem;cursor:pointer;}
+.kit-chip > button {display:grid;margin:0 -.3rem 0 0;padding:.2rem;border:0;border-radius:50%;background:none;color:inherit;font-size:.6rem;cursor:pointer;}
 .kit-command {display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;} .kit-command > .kit-field-box {border-width:0 0 1px;border-radius:0;background:none;box-shadow:none;} .kit-command > .kit-choice-list {max-height:var(--kit-command-height,20rem);overflow:auto;overscroll-behavior:contain;padding:.3rem;}
 .kit-command-dialog {--kit-dialog-width:34rem;} .kit-command-dialog > .kit-dialog-head {position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);} .kit-command-dialog > .kit-dialog-body {padding:0;grid-row:1 / -1;}
 @media (forced-colors:active) {.kit-choice-item:is(:focus,[data-active]):not(#kit) {outline:2px solid Highlight;}}

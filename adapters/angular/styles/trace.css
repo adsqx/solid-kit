@@ -3,5 +3,7 @@
 @import '../../../src/card.css';
 @import '../../../src/code.css';
 @import '../../../src/values.css';
+@import '../../../src/badge.css';
+@import '../../../src/wait.css';
 @import '../../../src/trace.css';
 @import '../host.css';

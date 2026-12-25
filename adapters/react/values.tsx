@@ -2,6 +2,9 @@
 /** @jsxImportSource react */
 import { cls, css, has, part, type Part, type Slot } from "./presentation";
 import "../../src/values.css";
+
+export { Badge } from "./badge";
+export { Empty, Wait } from "./wait";
 export type Tone = "up" | "down" | "flat";
 type Box = Part<HTMLDivElement>;
 type Plain = Omit<Box, "children">;
@@ -15,9 +18,6 @@ export function Stat({ label, value, unit, detail, tone, size = "m", className, 
     <strong {...part("kit-stat-value", parts?.value)} data-tone={tone}>{value}{has(unit) && <small>{unit}</small>}</strong>
     {has(detail) && <small {...part("kit-stat-detail", parts?.detail)}>{detail}</small>}
   </div>;
-}
-export function Badge({ className, tone = "flat", ...rest }: Part<HTMLSpanElement> & { tone?: Tone | "accent" | undefined }) {
-  return <span {...rest} className={cls("kit-badge", className)} data-tone={tone}/>;
 }
 export function Kbd(props: Part<HTMLElement>) { return <kbd {...part("kit-kbd", props)}/>; }
 export function StatusDot({ status, ...rest }: Part<HTMLSpanElement> & { status: "online" | "busy" | "offline" }) {
@@ -43,9 +43,6 @@ export function Spinner({ label, ...rest }: Omit<Part<HTMLSpanElement>, "childre
 export function Skeleton({ lines, style, ...rest }: Plain & { lines?: number | undefined }) {
   return <div aria-hidden="true" {...part("kit-skeleton", rest)} data-lines={lines} style={lines ? css(style, { "--lines": lines }) : style}/>;
 }
-export function Empty({ title, icon, children, ...rest }: Omit<Box, "title"> & { title: Slot; icon?: Slot }) {
-  return <div {...part("kit-empty", rest)}>{icon}<strong>{title}</strong>{children}</div>;
-}
 export function Message({ tone = "flat", ...rest }: Part<HTMLParagraphElement> & { tone?: Tone | undefined }) {
   return <p role={tone === "down" ? "alert" : "status"} {...part("kit-message", rest)} data-tone={tone}/>;
 }
@@ -54,8 +51,4 @@ export function Alert({ title, tone = "flat", icon, actions, children, ...rest }
     {has(icon) && <span className="kit-alert-icon" aria-hidden="true">{icon}</span>}
     <div><strong>{title}</strong>{has(children) && <div>{children}</div>}</div>{actions}
   </div>;
-}
-export function Wait({ label, ...rest }: Plain & { label?: string | undefined }) {
-  return label ? <div role="status" {...part("kit-waiting", rest)}><div className="kit-wait" aria-hidden="true"/><span>{label}</span></div>
-    : <div aria-hidden="true" {...part("kit-wait", rest)}/>;
 }

@@ -5,4 +5,6 @@
 @import '../../../src/field.css';
 @import '../../../src/list.css';
 @import '../../../src/values.css';
+@import '../../../src/badge.css';
+@import '../../../src/wait.css';
 @import '../host.css';
