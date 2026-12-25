@@ -9,6 +9,8 @@ const templates = [
   ['bank', 'elegant', 'light', 'Private bank', 'Balance, cards, transfers, payments'],
   ['landing', 'fintech', 'light', 'Front page', 'Headline, stickers, plans, questions'],
   ['chat', 'future', 'dark', 'Chat', 'Talks, tool steps, approval, code'],
+  ['console', 'hud', 'dark', 'Console', 'Cards to choose from, figures, loading'],
+  ['widgets', 'nitro', 'dark', 'Widgets', 'A board of small cards, each in its colour'],
   ['settings', 'vintage-cinema', 'light', 'Settings', 'Tabs, fields, errors, switches'],
   ['login', 'fintech', 'dark', 'Sign-in', 'One column, one code'],
 ];

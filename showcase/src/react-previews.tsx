@@ -34,6 +34,7 @@ const demos = {
   Spinner: () => <k.Spinner label="Loading"/>,
   Stat: () => <k.Stat label="Active projects" value="24"/>,
   StatusDot: () => <k.StatusDot status="online"/>,
+  Loader: () => <k.Loader data-frame="wide" label="Loading" note="reading the workspace" value={64}/>,
   Wait: () => <k.Wait data-frame="wide" label="Loading updates"/>,
   HoverCard: () => <k.HoverCard label="Workspace" card={<><strong>Workspace</strong><p>Review your changes.</p></>}>
     <k.KitButton>Open preview</k.KitButton>
@@ -87,6 +88,7 @@ const demos = {
     const [names, setNames] = useState('');
     return <div data-frame="stack"><k.FileDrop label="Upload" multiple accept="image/*,.pdf" hint={names || 'Images and PDF'} onFiles={files => setNames(files.map(file => file.name).join(', '))}/></div>;
   },
+  Tiles: () => { const [plan, setPlan] = useState('team'); return <k.Tiles label="Plan" data-frame="wide" value={plan} onChange={setPlan} options={[{ value: 'solo', eyebrow: 'One', label: 'Solo', hint: '€9 a month' }, { value: 'team', eyebrow: 'Up to ten', label: 'Team', hint: '€49 a month' }, { value: 'firm', eyebrow: 'No limit', label: 'Firm', hint: '€190 a month' }]}/>; },
   Stepper: () => {
     const [step, setStep] = useState('address');
     return <k.Stepper data-frame="wide" label="Order" steps={[{ id: 'cart', label: 'Cart' }, { id: 'address', label: 'Address' }, { id: 'pay', label: 'Payment' }]} current={step} onCurrentChange={setStep}/>;
@@ -298,6 +300,7 @@ const demos = {
   Stamp: () => <k.Stamp text="APPROVED · APPROVED · " center="OK" motion="stick" turn={-12}/>,
   Marker: () => <p style={{ fontSize: "1.4rem" }}>Open an account <k.Marker motion>in three minutes</k.Marker>.</p>,
   Marquee: () => <k.Marquee label="Exchange rates" data-frame="wide"><span>EUR 4.31</span><span>USD 3.94</span><span>GBP 5.02</span><span>CHF 4.58</span></k.Marquee>,
+  Track: () => <div data-frame="stack"><k.Track label="Map of the route" closed points={[[8, 2], [15, 20], [36, 38], [50, 60], [46, 82], [52, 90], [58, 82], [56, 58], [62, 28], [72, 22], [80, 32], [80, 78], [70, 96], [52, 98], [20, 44]]} style={{ height: '12rem' }}/></div>,
   Fan: () => <k.Fan data-frame="wide">{[["Atlas", "Ready"], ["Beacon", "In review"], ["Cedar", "Draft"]].map(([name, status]) => <k.Card key={name} title={name}>{status}</k.Card>)}</k.Fan>,
   Avatar: () => <k.Avatar name="Alex Morgan"/>,
   Coin: () => <k.Coin symbol="BTC"/>,

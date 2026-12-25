@@ -10,7 +10,7 @@ const server = createServer(async (ask, answer) => { const path = new URL(ask.ur
 await new Promise(done => server.listen(0, "127.0.0.1", done));
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
-  for (const [page, skin, theme] of [["bank", "elegant", "light"], ["landing", "fintech", "light"], ["chat", "future", "dark"], ["settings", "vintage-cinema", "light"], ["login", "fintech", "dark"]]) {
+  for (const [page, skin, theme] of [["bank", "elegant", "light"], ["landing", "fintech", "light"], ["chat", "future", "dark"], ["console", "hud", "dark"], ["widgets", "nitro", "dark"], ["settings", "vintage-cinema", "light"], ["login", "fintech", "dark"]]) {
     const tab = await browser.newPage({ viewport: { width: 1360, height: 900 }, reducedMotion: "reduce" });
     await tab.goto(`http://127.0.0.1:${server.address().port}/?page=${page}&skin=${skin}&theme=${theme}&bar=0`);
     await tab.evaluate(() => document.fonts.ready); await tab.waitForTimeout(500);

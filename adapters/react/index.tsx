@@ -37,6 +37,9 @@ export { Trace, TraceStep, type StepState, type TraceItem, type TraceKind, type 
 export { Questionnaire, type Answer, type Question } from "./questionnaire";
 export { Avatar, Coin } from "./Coin";
 export { Fan, Marker, Marquee, Stamp, Sticker } from "./stickers";
+export { Track, type TrackPoint } from "./track";
+export { Loader } from "./loader";
+export { Tiles, type Tile } from "./tiles";
 export { drawn as coinMarks } from "../../src/coins";
 export { LineChart, type ChartPoint } from "./LineChart";
 export { BarChart, Sparkline, type Bar } from "./bars";

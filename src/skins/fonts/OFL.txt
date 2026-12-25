@@ -19,6 +19,12 @@ Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrumen
 Instrument Serif
 Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 
+Archivo (and a static cut of it, wdth 125, wght 900)
+Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+
+Kode Mono
+Copyright 2023 The Kode Mono Project Authors (https://github.com/isaozler/kode-mono)
+
 Shrikhand
 Copyright (c) 2015 Jonny Pinhorn (jonpinhorn.typedesign@gmail.com)
 

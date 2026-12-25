@@ -17,7 +17,7 @@ const paths={mark:'M3 8l9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5', sun:'M12 3v2m
 const svg=p=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[p]+'"/></svg>';
 const url=c=>'/components/'+c.slug+'/';
 const n=components.length;
-if(n!==128||new Set(components.map(c=>c.name)).size!==n||new Set(components.map(c=>c.slug)).size!==n)throw Error('Unreviewed inventory change');
+if(n!==131||new Set(components.map(c=>c.name)).size!==n||new Set(components.map(c=>c.slug)).size!==n)throw Error('Unreviewed inventory change');
 const shellSkins=await readFile(path.join(here,'src/showcase-skins.css'),'utf8');
 const sharedCss=[await readFile(path.join(here,'src/catalog.css'),'utf8'),shellSkins].join('\n'), sharedJs=await readFile(path.join(here,'src/shell.js'));
 // A skin of the kit and what the pages around the examples add to it, in one sheet that only its visitors fetch.

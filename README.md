@@ -81,13 +81,13 @@ export const Balance = () => <Card eyebrow="Account" title="Balance" actions={<B
 | Surfaces | `Card`, `CardHeader`, `FoldCard`, `Fold`, `Accordion`, `Separator`, `AspectRatio`, `ScrollArea`, `Split`, `Carousel`, `Prose` |
 | Over the page | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `Toaster` with `toast()`, `Notifications` |
 | Actions | `KitButton`, `KitLink`, `ButtonGroup`, `Toggle`, `ToggleGroup`, `ActionMenu`, `SubMenu`, `ContextMenu`, `Menubar`, `Command`, `CommandDialog` |
-| Forms | `TextField`, `TextAreaField`, `NumberField`, `ColorField`, `TagsInput`, `FileDrop`, `SelectField`, `Select`, `Combobox`, `DatePicker`, `Calendar`, `Checkbox`, `Switch`, `RadioGroup`, `Segments`, `Slider`, `RangeSlider`, `CodeField`, `InputGroup`, `Field`, `FormField`, `Questionnaire` |
+| Forms | `TextField`, `TextAreaField`, `NumberField`, `ColorField`, `TagsInput`, `FileDrop`, `SelectField`, `Select`, `Combobox`, `DatePicker`, `Calendar`, `Checkbox`, `Switch`, `RadioGroup`, `Tiles` (cards to choose from), `Segments`, `Slider`, `RangeSlider`, `CodeField`, `InputGroup`, `Field`, `FormField`, `Questionnaire` |
 | Data | `RankedTable`, `DataTable`, `Tree`, `VirtualList`, `Table`, `Rows`, `Row`, `Facts`, `Fact`, `Stat`, `Each`, `Pagination` |
-| Charts | `LineChart`, `BarChart`, `Sparkline`, `RingDial`, `DotMeter`, `DotStrip` |
+| Charts | `LineChart`, `BarChart`, `Sparkline`, `RingDial`, `Track` (a route), `DotMeter`, `DotStrip` |
 | Chat | `ChatLog`, `Bubble`, `ChatInput`, `Trace`, `TraceStep`, `CodeBlock`, `Attachment` |
 | Ways around | `Sidebar`, `NavMenu`, `NavItem`, `NavGroup`, `Tabs`, `Breadcrumb`, `Stepper` |
 | Decoration | `Sticker` (it can be moved about), `Stamp`, `Marker`, `Marquee`, `Fan` |
-| Values and states | `Badge`, `StatusDot`, `Kbd`, `Avatar`, `Coin`, `Alert`, `Message`, `Empty`, `Progress`, `Spinner`, `Skeleton`, `Wait` |
+| Values and states | `Badge`, `StatusDot`, `Kbd`, `Avatar`, `Coin`, `Alert`, `Message`, `Empty`, `Progress`, `Spinner`, `Skeleton`, `Wait`, `Loader` |
 
 `npm run demo` shows every one of them. [CUSTOMIZATION.md](CUSTOMIZATION.md) has the table from shadcn/ui names to these, the
 variables, and recipes for Tailwind, a store and Chat Maker.
@@ -136,6 +136,8 @@ export const Page = () => <main data-theme="light" data-skin="elegant">
 | `vintage-cinema` | A pastel title card: slanted lettering, ink lines, ticket badges | 1.5 kB | Shrikhand, Jost, 43 kB |
 | `gazette` | The front page of a daily: condensed headlines, double rules, one overprinted blue | 1.4 kB | League Gothic, Source Serif 4, 61 kB |
 | `play` | A learning app: chunky keys that go down, sun, sky and coral | 1.4 kB | Baloo 2, 33 kB |
+| `nitro` | Heat on the dark: wide black lettering, magenta and acid yellow at night, coral, orange and indigo on lilac by day. `data-tint` works on the page or on one card: `acid`, `violet`, `teal`, `sun`, `mono` | 2.1 kB | Archivo, Kode Mono, 68 kB |
+| `hud` | The menu of a game: black, corner marks, lime for what is chosen, cyan for small labels, magenta for the one button that starts something | 1.8 kB | DejaVu Sans, Ubuntu Sans Mono, 46 kB |
 | `neutral` | Close to the default of shadcn/ui | 0.7 kB | |
 | `soft` | Round and warm | 0.7 kB | |
 | `terminal` | Green on black | 0.6 kB | |
@@ -156,7 +158,7 @@ A page with the same 23 elements, framework included, min + gzip ([method and ev
 
 SolidUI has the smallest stylesheet and daisyUI the smallest theme. daisyUI has no script, so a combobox, a command menu or a sorted table is yours to write.
 
-[`templates/`](templates) has five whole pages made of the kit: a bank, a front page, a chat, settings and a sign-in. Copy one and pick a skin. `npm run templates` shows them:
+[`templates/`](templates) has seven whole pages made of the kit: a bank, a front page, a chat, a console, a board of widgets, settings and a sign-in. Copy one and pick a skin. `npm run templates` shows them:
 `?page=landing&skin=fintech&theme=dark`.
 
 ## Development
@@ -171,4 +173,4 @@ npm run test:browser  # every block in Chromium, desktop and phone, and the serv
 `CHROMIUM_PATH` picks a browser that is already there. The [element bench](bench/elements/README.md) measures each block alone and next to
 shadcn/ui and SolidUI; the [dashboard lab](bench/dashboards/README.md) measures whole pages.
 
-MIT. Coin marks have their own licences, see `coins/LICENSE.txt`.
+MIT. Coin marks have their own licences, see `coins/LICENSE.txt`; so do the fonts of the skins, see `src/skins/fonts`.

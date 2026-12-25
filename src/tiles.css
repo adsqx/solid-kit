@@ -1,0 +1,11 @@
+/* Cards to choose one from. Each is a native radio button that fills its card. --kit-tile, --kit-tiles-gap. */
+.kit-tiles {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--kit-tile,10rem)),1fr));gap:var(--kit-tiles-gap,.8rem);min-width:0;}
+.kit-tile {position:relative;display:grid;align-content:end;gap:.2rem;min-width:0;box-sizing:border-box;padding:.95rem 1rem;border:var(--kit-stroke,1px) solid var(--card-line);border-radius:var(--kit-tile-radius,calc(var(--card-corner) * .7));corner-shape:var(--kit-corner,round);background:var(--card-fill);color:var(--ink);cursor:pointer;transition:border-color .15s,background-color .15s,transform .15s;}
+.kit-tile > input {appearance:none;position:absolute;inset:0;margin:0;border-radius:inherit;corner-shape:inherit;outline-offset:2px;cursor:inherit;} .kit-tile > input:focus-visible {outline:2px solid var(--accent);}
+.kit-tile > :not(input) {position:relative;pointer-events:none;} .kit-tile > .kit-eyebrow {margin:0;} .kit-tile > strong {font-size:.95rem;font-weight:var(--kit-tile-weight,650);line-height:1.25;} .kit-tile > small {color:var(--muted);font-size:.8rem;}
+.kit-tile-media {display:grid;place-items:center;align-self:start;height:var(--kit-tile-media,4.2rem);margin-bottom:.5rem;}
+.kit-tile:hover:not(:has(:disabled)) {border-color:color-mix(in srgb,var(--accent) 50%,var(--card-line));} .kit-tile:active:not(:has(:disabled)) {transform:scale(.985);}
+.kit-tile:has(:checked) > * {--muted:var(--kit-accent-muted,inherit);} .kit-tile:has(:checked) {border-color:var(--kit-tile-line,var(--accent));background:var(--kit-tile-fill,linear-gradient(color-mix(in srgb,var(--accent) 13%,transparent) 0 0)),var(--card-fill);}
+.kit-tile:has(:disabled) {opacity:.5;cursor:not-allowed;}
+@media (prefers-reduced-motion:reduce) {.kit-tile {transition:none;} .kit-tile:active {transform:none!important;}}
+@media (forced-colors:active) {.kit-tile:has(:checked) {outline:2px solid Highlight;}}

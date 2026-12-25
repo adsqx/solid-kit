@@ -51,6 +51,7 @@ Stepper|The turns of a multi-step task, with the current one marked.|Keep labels
 Checkbox|A checkbox with an independent checked state.|Use it for an optional setting or an item in a multiple selection. A readable label should explain what checking means.
 Switch|An on/off setting that takes effect immediately.|Use a stable label for the setting itself and let the switch communicate its current state.
 RadioGroup|A single selection among labelled options.|Give the group a meaningful label and use stable option values rather than display strings as IDs.
+Tiles|One choice out of a wall of cards.|Use it for plans, places or ways of delivery. A picture, a line above and a line below are optional; the cards are native radio buttons.
 Segments|Compact adjacent choices with one active segment.|Use it to switch between peer views. Keep labels short enough to remain readable on mobile.
 Questionnaire|A sequence of questions with structured answers.|Define questions and stable IDs in data. Handle completion in the host app rather than hard-coding submission into a field.
 Calendar|A calendar grid for choosing dates.|Keep calendar values as dates rather than formatted display strings; use full date labels where dates are announced.
@@ -98,6 +99,7 @@ BarChart|A chart for comparing values across categories.|Keep category labels le
 Sparkline|A compact trend line intended to sit next to a value.|Use it for direction and shape, not exact readings; expose the numeric value separately.
 RingDial|A ring chart for the shares of a whole.|Use non-negative shares and meaningful labels. Keep the number of segments small enough to distinguish them.
 DotMeter|A value shown as a row of filled and unfilled dots.|Give it a label that explains the quantity and keep the values within the range expected by the component.
+Track|A route drawn from a few points, with a light that runs along it.|Give a label to a map people should know about. Use the line look, without a label, for a small picture in a card.
 DotStrip|A strip of dots for a busy or decorative indicator.|Use a nearby textual status when the activity itself needs to be announced.
 `],
 ["states","Status & identity","Identify people and objects, and express system state.",`
@@ -112,6 +114,7 @@ Empty|An explanation for a view with no records.|Say what is missing and, when t
 Progress|A labelled indicator of task completion.|Provide a known percentage for determinate progress; do not invent a completion value for an unmeasured task.
 Spinner|An animated sign that work is in progress.|Give it an accessible label and remove it when the operation settles, including on failure.
 Skeleton|Placeholder lines shaped like the content that is loading.|Choose a line count that resembles the final content. Replace it with actual content or an error state.
+Loader|A wait that says what it is waiting for, over a line that fills.|Change the note as the work moves on. Leave the value out when nothing is measured.
 Wait|A compact waiting state with optional text.|Describe the operation when a generic loading message would not explain the delay.
 `],
 ["decoration","Stickers & stamps","Put a hand-made accent on a page: things that stick, turn, run and fan out.",`

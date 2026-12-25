@@ -1,5 +1,5 @@
 .kit-stat {display:grid;align-content:start;gap:.2rem;min-width:0;}
-.kit-stat-label {color:var(--muted);font-size:.76rem;}
+.kit-stat-label {color:var(--muted);font-family:var(--kit-label-font,inherit);text-transform:var(--kit-label-case,none);font-size:.76rem;}
 .kit-stat-value {font-family:var(--kit-display,inherit);font-size:calc(1.15rem * var(--kit-display-scale,1));font-weight:var(--kit-display-weight,600);letter-spacing:var(--kit-display-space,-.025em);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 .kit-stat-value > small {display:inline-block;margin-left:.35em;white-space:nowrap;color:var(--muted);font-size:max(.72rem,.42em);font-weight:500;letter-spacing:0;}
 .kit-stat[data-size=s] .kit-stat-value {font-size:calc(.95rem * var(--kit-display-scale,1));}
