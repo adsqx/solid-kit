@@ -1,5 +1,6 @@
 // node test/skins.browser.mjs: a skin looks the same alone and inside any other; stickers move; the strip rests.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { onEveryScreen } from "./browser.mjs";
 
 await onEveryScreen("skins.html", async (page, profile) => {
@@ -12,6 +13,16 @@ await onEveryScreen("skins.html", async (page, profile) => {
   assert.deepEqual(leaks, []);
   const looks = await page.evaluate(names => names.map(name => window.look(`[data-alone="${name}"]`).join("\n")), names);
   assert.equal(new Set(looks).size, names.length, "every skin has a look of its own");
+
+  // The colours of fintech: each is its own, dark ink reads on it, and it reads as text on the black button.
+  const tints = [...(await readFile(new URL("../src/skins/fintech.css", import.meta.url), "utf8")).matchAll(/\[data-tint=(\w+)\]/g)].map(match => match[1]);
+  const inks = await page.evaluate(tints => {
+    const host = document.querySelector('[data-alone="fintech"]'), read = name => getComputedStyle(host).getPropertyValue(name).trim(), light = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255).map(part => part <= .04045 ? part / 12.92 : ((part + .055) / 1.055) ** 2.4).reduce((sum, part, i) => sum + part * [.2126, .7152, .0722][i], 0);
+    const all = [undefined, ...tints].map(tint => { if (tint) host.dataset.tint = tint; const colour = read("--kit-tint"), ink = read("--kit-on-tint"); return [tint, colour, (light(colour) + .05) / (light(ink) + .05), (light(colour) + .05) / (light("#141414") + .05)]; });
+    delete host.dataset.tint; return all;
+  }, tints);
+  assert.ok(tints.length >= 6 && new Set(inks.map(([, colour]) => colour)).size === inks.length, "every tint has a colour of its own");
+  assert.deepEqual(inks.filter(([, , on, button]) => on < 4.5 || button < 4.5), []);
 
   const free = page.getByTestId("free"), drag = async (locator) => {
     await locator.scrollIntoViewIfNeeded();

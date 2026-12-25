@@ -1,4 +1,4 @@
-// ?page=bank&skin=elegant&theme=light. A page and a skin are fetched only when they are asked for. &bar=0 hides the choices below the page.
+// ?page=bank&skin=elegant&theme=light, and &tint=magenta for fintech. A page and a skin are fetched only when they are asked for. &bar=0 hides the choices below the page.
 import { For, lazy, type JSX } from "solid-js";
 import { render } from "solid-js/web";
 import "../src/tokens.css";
@@ -11,6 +11,7 @@ const names = (files: object) => Object.keys(files).map(path => path.split("/").
 const choices = { page: names(pages), skin: ["default", ...names(skins)], theme: ["light", "dark"] };
 for (const key of ["page", "skin", "theme"] as const) chosen[key] = pick(choices[key], chosen[key]);
 document.documentElement.dataset["theme"] = chosen.theme;
+if (ask.get("tint")) document.documentElement.dataset["tint"] = ask.get("tint")!;
 if (chosen.skin !== "default") { document.documentElement.dataset["skin"] = chosen.skin; await skins[`../src/skins/${chosen.skin}.css`]!(); }
 document.title = `${chosen.page} · ${chosen.skin} · Kit templates`;
 const Page = lazy(pages[`./${chosen.page}.tsx`]!), go = (key: string, value: string) => location.search = String(new URLSearchParams({ ...chosen, [key]: value }));
