@@ -1,5 +1,5 @@
 // Tabs: the parts stay separate, so the list can sit in a card's header and the panels anywhere under it.
-import { createContext, createSignal, createUniqueId, flag, useContext, watch, type Accessor, type JSX } from "#solid";
+import { createContext, createSignal, createUniqueId, flag, untrack, useContext, watch, type Accessor, type JSX } from "#solid";
 import { give, invoke, root } from "./presentation";
 import "./tabs.css";
 
@@ -37,7 +37,7 @@ export type TabsProps = Omit<NativeDiv, "onChange"> & {
 /** Accessible, composable tab set. Keep controlled value on an enabled tab. */
 export function Tabs(props: TabsProps) {
   const attrs = root(props, ["value", "defaultValue", "onValueChange", "orientation", "activationMode", "loop", "children"], "kit-tabs");
-  const [selected, setSelected] = createSignal(props.defaultValue);
+  const [selected, setSelected] = createSignal(untrack(() => props.defaultValue));
   const [focusValue, setFocusValue] = createSignal<string>(), [stop, setStop] = createSignal<string>();
   const base = "kit-tabs-" + createUniqueId();
   const value = () => props.value ?? selected();

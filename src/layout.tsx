@@ -1,5 +1,5 @@
 // Lines, frames and moving parts of a page.
-import { createSignal, onCleanup, onMount, splitProps } from "#solid";
+import { createSignal, onCleanup, onMount, splitProps, untrack } from "#solid";
 import { KitButton } from "./button";
 import { BackIcon, NextIcon } from "./icons";
 import { give, invoke, part, root, styleWith, type Part, type Slot } from "./presentation";
@@ -37,7 +37,7 @@ export function Split(props: Omit<Part<HTMLDivElement>, "children" | "onChange">
   first: Slot; second: Slot; label: string; vertical?: boolean | undefined; /** Percent of the first part. */ value?: number | undefined; min?: number | undefined; max?: number | undefined; onChange?: ((value: number) => void) | undefined;
 }) {
   const attrs = root(props, ["first", "second", "label", "vertical", "value", "min", "max", "onChange", "style", "ref"], "kit-split");
-  const [moved, move] = createSignal(props.value ?? 50), at = () => props.value !== undefined && props.onChange ? props.value : moved();
+  const [moved, move] = createSignal(untrack(() => props.value ?? 50)), at = () => props.value !== undefined && props.onChange ? props.value : moved();
   let host!: HTMLDivElement;
   const set = (value: number) => { const next = Math.round(Math.min(props.max ?? 90, Math.max(props.min ?? 10, value)) * 10) / 10; if (next !== at()) { move(next); props.onChange?.(next); } };
   const rtl = () => !props.vertical && getComputedStyle(host).direction === "rtl";
