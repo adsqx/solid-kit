@@ -119,6 +119,7 @@ Related toggle buttons with a shared selection model.
 - label*: string
 - name: string
 - columns: number
+- even: boolean // When they need more than one row, the rows are about the same length: no button is left alone in the last one.
 - look: "pills" | "track"
 - fill: boolean
 - disabled: boolean
@@ -128,6 +129,7 @@ Related toggle buttons with a shared selection model.
 ### ActionMenu <kit-action-menu,kit-sub-menu,kit-context-menu>
 A trigger that opens a menu of contextual actions.
 - label*: string
+- triggerLook: ButtonLook // "icon": the button shows only what is in `[kitTrigger]`, and `label` is its name for a reader.
 - items: MenuAction[]
 - (picked): MenuAction
 - slot [kitTarget]
@@ -136,6 +138,7 @@ A trigger that opens a menu of contextual actions.
 ### ContextMenu
 A menu attached to an interaction area.
 - label*: string
+- triggerLook: ButtonLook // "icon": the button shows only what is in `[kitTrigger]`, and `label` is its name for a reader.
 - items: MenuAction[]
 - (picked): MenuAction
 - slot [kitTarget]
@@ -166,6 +169,7 @@ A separator between sections of a menu.
 ### SubMenu
 A nested list of commands inside a parent menu.
 - label*: string
+- triggerLook: ButtonLook // "icon": the button shows only what is in `[kitTrigger]`, and `label` is its name for a reader.
 - items: MenuAction[]
 - (picked): MenuAction
 - slot [kitTarget]
@@ -468,6 +472,7 @@ An area that takes dropped files or opens the file picker when pressed.
 - hint: string
 - (files): File[]
 - (rejected): Rejected[]
+- (choose): { files: File[]; rejected: Rejected[]; } // Once for each drop and each choice, with what gets in and what does not.
 
 ### Stepper <kit-stepper>
 The turns of a multi-step task, with the current one marked.
@@ -527,6 +532,7 @@ Compact adjacent choices with one active segment.
 - label*: string
 - name: string
 - columns: number
+- even: boolean // When they need more than one row, the rows are about the same length: no button is left alone in the last one.
 - look: "pills" | "track"
 - fill: boolean
 - disabled: boolean
@@ -545,7 +551,8 @@ A sequence of questions with structured answers.
 ### Calendar <kit-calendar>
 A calendar grid for choosing dates.
 - label: string
-- lang: string
+- locale: string // The language of the names and dates. Without it the nearest `lang` of the page, and then the browser's.
+- lang: string // The older name of `locale`.
 - weekStart: number
 - min: Day
 - max: Day
@@ -558,14 +565,15 @@ A calendar grid for choosing dates.
 - jump: boolean // Lists of months and years in the title, for a day far away.
 - monthLabel: string
 - yearLabel: string
-- dayTemplate: TemplateRef<{ $implicit: Day; number: number; }> // Draws what is in a day instead of its number: `<ng-template let-day let-number="number">`.
+- dayTemplate: TemplateRef<{ $implicit: Day; number: number; }> // Draws what is in a day instead of its number: `<ng-template let-day let-number="number">`. A reader hears it after the date; put aria-hidden on what is only for the eyes, such as the number.
 - (valueChange): string
 - (rangeChange): DayRange
 
 ### DatePicker <kit-date-picker>
 A date field that reveals a calendar on demand.
 - label: string
-- lang: string
+- locale: string // The language of the names and dates. Without it the nearest `lang` of the page, and then the browser's.
+- lang: string // The older name of `locale`.
 - weekStart: number
 - min: Day
 - max: Day
@@ -596,7 +604,7 @@ A date field that reveals a calendar on demand.
 A vertical navigation surface for an application.
 - label*: string
 - header: string
-- narrow: string
+- narrow: string | number // Media query of a narrow screen, or a number: narrow is when the place it stands in is not wider than so many pixels.
 - slim: boolean
 - open: boolean
 - (openChange): boolean
@@ -876,6 +884,7 @@ A line plot for a sequence of time-value points.
 - beforeLabel: string
 - tone: Tone
 - height: number
+- locale: string // The language of the dates. Without it the nearest `lang` of the page.
 - empty: string
 
 ### BarChart <kit-bar-chart,[kitBarChart]>
@@ -889,6 +898,7 @@ A chart for comparing values across categories.
 ### Sparkline <kit-sparkline,[kitSparkline]>
 A compact trend line intended to sit next to a value.
 - tone: Tone
+- fill: boolean // As wide and as high as its box.
 - label: string
 - aria-label: string
 - values*: number[]
@@ -944,6 +954,8 @@ A typographic keycap for a keyboard shortcut.
 An inline message with a title and optional detail.
 - title*: Text
 - tone: Tone
+- closeLabel: string
+- (dismiss): void // Listen to it to get a button that takes the message away.
 - slot [kitLead]
 - slot [kitActions]
 
@@ -1065,6 +1077,7 @@ One operation within a Trace.
 - detail: string
 - startedAt: number
 - endedAt: number
+- waited: number // Milliseconds of that time spent in waiting for the reader.
 - state: StepState
 - labels: TraceLabels
 - open: boolean
@@ -1096,7 +1109,7 @@ ChevronIcon, CloseIcon, SendIcon, DownIcon, StarIcon, AlertIcon, PlusIcon, Check
 
 - anchorPanel: (panel: HTMLElement, anchor: Element | Box, placement?: Placement) => () => void
 - coinMarks: ReadonlySet<string> // Coins with a mark in the coins folder (its LICENSE.txt says from where).
-- createMedia: (query: string, changed: (matches: boolean) => void) => () => void
+- createMedia: (query: string | number, changed: (matches: boolean) => void, box?: Element | null) => () => void // Calls `changed` when the media query begins or ceases to hold. A number instead: when `box` becomes wider than that or not.
 - createWindow: (count: number, size: number, top?: number, height?: number, over?: number) => readonly [number, number] // Pure range calculation. Align the start to four rows to coalesce pixel scrolling.
 - normalized: (text: string) => string
 - optionalFlag: (value: boolean | string | null) => boolean
@@ -1140,7 +1153,7 @@ ChevronIcon, CloseIcon, SendIcon, DownIcon, StarIcon, AlertIcon, PlusIcon, Check
 - type Tile<T extends string = string> = { value: T; label: string; eyebrow?: string; hint?: string; disabled?: boolean; }
 - type ToastAction = { label: string; run: () => void; }
 - type Tone = "up" | "down" | "flat"
-- type TraceItem = { id: string; kind: TraceKind; title: string; status: TraceStatus; startedAt?: number; endedAt?: number; input?: unknown; output?: unknown; detail?: string; url?: string; children?: readonly TraceItem[]; }
+- type TraceItem = { id: string; kind: TraceKind; title: string; status: TraceStatus; startedAt?: number; endedAt?: number; waited?: number; input?: unknown; output?: unknown; detail?: string; url?: string; children?: readonly TraceItem[]; }
 - type TraceKind = "reasoning" | "tool" | "search" | "task" | "source"
 - type TraceLabels = Partial<typeof traceWords>
 - type TraceStatus = "pending" | "running" | "done" | "error" | "approval"

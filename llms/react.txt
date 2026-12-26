@@ -139,6 +139,7 @@ Related toggle buttons with a shared selection model.
 - fill: boolean
 - disabled: boolean
 - columns: number
+- even: boolean
 - name: string
 - optionProps: (option: Segment<T>) => Omit<Native<"button">, "children" | "onClick">
 - value*: T[]
@@ -480,6 +481,8 @@ Several short words typed one by one and shown as removable chips.
 - rootClass: string
 - value*: string[]
 - onValueChange*: (value: string[]) => void
+- max: number
+- accept: (tag: string) => boolean // Which words may be tags: `text => text.includes("@")`.
 - removeLabel: string
 - name: string
 - checked: boolean
@@ -492,8 +495,9 @@ Several short words typed one by one and shown as removable chips.
 ### FileDrop
 An area that takes dropped files or opens the file picker when pressed.
 - label*: string
-- onFiles*: (files: File[]) => void
+- onFiles: (files: File[]) => void
 - onReject: (files: Rejected[]) => void
+- onChoose: (all: { files: File[]; rejected: Rejected[] }) => void // Once for each drop and each choice, with what gets in and what does not.
 - accept: string // As on an input: ".pdf,image/*".
 - multiple: boolean
 - maxSize: number
@@ -568,6 +572,7 @@ Compact adjacent choices with one active segment.
 - fill: boolean
 - disabled: boolean
 - columns: number
+- even: boolean
 - name: string
 - optionProps: (option: Segment<T>) => Omit<Native<"button">, "children" | "onClick">
 - value*: T
@@ -595,6 +600,7 @@ A calendar grid for choosing dates.
 - min: Day
 - max: Day
 - off: (day: Day) => boolean
+- locale: string // The language of the names and dates. Without it the nearest `lang` of the page, and then the browser's.
 - weekStart: number
 - jump: boolean
 - monthLabel: string
@@ -621,6 +627,7 @@ A date field that reveals a calendar on demand.
 - min: Day
 - max: Day
 - off: (day: Day) => boolean
+- locale: string // The language of the names and dates. Without it the nearest `lang` of the page, and then the browser's.
 - lang: string
 - weekStart: number
 - jump: boolean
@@ -651,7 +658,7 @@ A vertical navigation surface for an application.
 - open: boolean
 - onClose: () => void
 - closeLabel: string
-- narrow: string
+- narrow: string | number
 - children: ReactNode
 
 ### NavMenu
@@ -944,6 +951,7 @@ A line plot for a sequence of time-value points.
 - compare: (value: number, base: number) => string
 - before: ChartPoint[] // The period before, or any other line to compare with: thin and dashed, stretched over the same width.
 - beforeLabel: string
+- locale: string // The language of the dates. Without it the nearest `lang` of the page.
 - tone: "up" | "down" | "flat"
 - height: number
 - empty: string
@@ -961,6 +969,7 @@ A compact trend line intended to sit next to a value.
 - values*: number[]
 - label: string
 - tone: "up" | "down" | "flat"
+- fill: boolean
 
 ### RingDial
 A ring chart for the shares of a whole.
@@ -1024,6 +1033,8 @@ An inline message with a title and optional detail.
 - tone: Tone
 - icon: Slot
 - actions: Slot
+- onClose: () => void
+- closeLabel: string
 - children: ReactNode
 
 ### Message
@@ -1160,6 +1171,7 @@ One operation within a Trace.
 - detail: Slot // Prose under the title: reasoning, the question of an approval, what went wrong.
 - startedAt: number
 - endedAt: number
+- waited: number
 - onDecide: (approved: boolean) => void // With the state "approval", buttons that answer.
 - open: boolean
 - autoOpen: boolean
@@ -1194,7 +1206,7 @@ ChevronIcon, CloseIcon, SendIcon, DownIcon, StarIcon, AlertIcon, PlusIcon, Check
 - sortRows: <T>(rows: readonly T[], read: (row: T) => SortKey, down?: boolean) => T[] // Stable sort shared by all hosts. Read each key once, even when it is a tracked property. Empty values stay at the end in both directions.
 - toast: (title: Slot, options?: Omit<Note, "id" | "title">): number // Says it from anywhere: toast("Saved"). One <Toaster/> on the page shows them. Call it in handlers, never while a server renders.
 - today: () => Day
-- useMedia: (query: string) => boolean
+- useMedia: (query: string | number, box?: () => Element | null) => boolean // True while the media query holds. A number instead: while `box` is not wider than that.
 - useWindow: (box: RefObject<HTMLElement | null>, count: number, size: number, over?: number, enabled?: boolean) => readonly [number, number] // Four-row buckets keep high-rate scroll events outside React until the range actually changes.
 
 ## Types
@@ -1216,7 +1228,7 @@ ChevronIcon, CloseIcon, SendIcon, DownIcon, StarIcon, AlertIcon, PlusIcon, Check
 - type ListOption = { value: string; label: string; group?: string; disabled?: boolean }
 - type Look = { className?: string; style?: Style }
 - type MenuAction = { id: string; label: string; onSelect?: (() => void); disabled?: boolean; content?: Slot; icon?: Slot; note?: Slot; tone?: "up" | "down"; items?: readonly MenuAction[]; line?: boolean; }
-- type Note = { id: number; title: Slot; text?: Slot; tone?: Tone; actions?: ((close: () => void) => Slot); time?: number }
+- type Note = { id: number; title: Slot; text?: Slot; tone?: Tone; actions?: readonly ToastAction[] | ((close: () => void) => Slot); time?: number }
 - type Notice = { id: string; title: Slot; note?: Slot; lead?: Slot; unread?: boolean; }
 - type Part<T extends HTMLElement> = HTMLAttributes<T> & Data & Look & { ref?: Ref<T> }
 - type Question = { id: string; title: Slot; hint?: Slot; options?: readonly { value: string; label: string; hint?: Slot }[]; many?: boolean; own?: string; optional?: boolean }
@@ -1231,8 +1243,9 @@ ChevronIcon, CloseIcon, SendIcon, DownIcon, StarIcon, AlertIcon, PlusIcon, Check
 - type StepState = "waiting" | "running" | "done" | "failed" | TraceStatus
 - type Style = CSSProperties & { [name: `--${string}`]: string | number }
 - type Tile<T extends string> = { value: T; label: Slot; eyebrow?: Slot; hint?: Slot; media?: Slot; disabled?: boolean }
+- type ToastAction = { label: string; run: () => void }
 - type Tone = "up" | "down" | "flat"
-- type TraceItem = { id: string; kind: TraceKind; title: string; status: TraceStatus; startedAt?: number; endedAt?: number; input?: unknown; output?: unknown; detail?: string; url?: string; children?: readonly TraceItem[]; }
+- type TraceItem = { id: string; kind: TraceKind; title: string; status: TraceStatus; startedAt?: number; endedAt?: number; waited?: number; input?: unknown; output?: unknown; detail?: string; url?: string; children?: readonly TraceItem[]; }
 - type TraceKind = "reasoning" | "tool" | "search" | "task" | "source"
 - type TraceLabels = Partial<typeof traceWords>
 - type TraceStatus = "pending" | "running" | "done" | "error" | "approval"

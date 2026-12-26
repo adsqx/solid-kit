@@ -96,7 +96,15 @@ export const Balance = () => <Card eyebrow="Account" title="Balance" actions={<B
 | Decoration | `Sticker` (it can be moved about), `Stamp`, `Marker`, `Marquee`, `Fan` |
 | Values and states | `Badge`, `StatusDot`, `Kbd`, `Avatar`, `Coin`, `Alert`, `Message`, `Empty`, `Progress`, `Spinner`, `Skeleton`, `Wait`, `Loader` |
 
-`npm run demo` shows every one of them. [CUSTOMIZATION.md](CUSTOMIZATION.md) has the table from shadcn/ui names to these, the
+`npm run demo` shows every one of them.
+
+- **Language of dates.** `Calendar`, `DatePicker` and `LineChart` take `locale`; without it the nearest `lang` of the page, then the browser's.
+- **What a day draws** with `renderDay` is read after its date. Put `aria-hidden` on what is only for the eyes, such as the number.
+- **A narrow place.** `Sidebar` takes a media query in `narrow`, or a number: the width in pixels of the place it stands in.
+- **Buttons in rows.** `even` on `Segments` and `ToggleGroup` makes the rows about the same length, so none is left alone in the last one.
+- **Time of a step.** Give a step of `Trace` that waited for a yes `waited`, in milliseconds: it is not counted as work.
+
+ [CUSTOMIZATION.md](CUSTOMIZATION.md) has the table from shadcn/ui names to these, the
 variables, and recipes for Tailwind, a store and Chat Maker.
 
 `Coin` reads its pictures from the page: serve the `coins` folder of this package under `/coins/`, or pass `path`.
