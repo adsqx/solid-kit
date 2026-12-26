@@ -6,6 +6,7 @@ import { ControlActions, FormField, splitField, type CommonField, type ClearProp
 import { BackIcon, CalendarIcon, NextIcon } from "./icons";
 import { Popover } from "./popover";
 import { cls, part, useElement, type Native, type Part, type Slot } from "./presentation";
+import { localeOf } from "../../src/time";
 import "../../src/calendar.css";
 
 export type Day = string;
@@ -15,27 +16,32 @@ export const today = (): Day => { const now = new Date(); return iso(Date.UTC(no
 const plus = (day: Day, days: number) => iso(ms(day) + days * DAY);
 /** The same day of another month, or its last one. */
 const plusMonths = (day: Day, months: number) => { const [year, month, date] = day.split("-").map(Number) as [number, number, number]; return iso(Date.UTC(year, month - 1 + months, Math.min(date, new Date(Date.UTC(year, month + months, 0)).getUTCDate()))); };
-const pageLang = () => typeof document === "undefined" ? "" : document.documentElement.lang;
-const format = (lang: string | undefined, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lang || pageLang() || undefined, { ...options, timeZone: "UTC" });
+const format = (lang: string | undefined, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lang, { ...options, timeZone: "UTC" });
+/** Where a control stands. The `lang` around it is known once it is in the page. */
+function usePlace(node: { current: Element | null }) {
+  const [near, stand] = useState<Element | null>(null);
+  useLayoutEffect(() => { stand(node.current); }, [node]);
+  return near;
+}
 /** 1 is Monday, 7 is Sunday. */
 function firstDay(lang: string | undefined) {
-  try { const locale = new Intl.Locale(lang || pageLang() || "en-GB") as Intl.Locale & { getWeekInfo?: (() => { firstDay: number }) | undefined; weekInfo?: { firstDay: number } | undefined }; return (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1; }
+  try { const locale = new Intl.Locale(lang!) as Intl.Locale & { getWeekInfo?: (() => { firstDay: number }) | undefined; weekInfo?: { firstDay: number } | undefined }; return (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1; }
   catch { return 1; }
 }
 
-type Common = { min?: Day | undefined; max?: Day | undefined; /** Days that cannot be chosen. */ off?: ((day: Day) => boolean) | undefined; lang?: string | undefined; weekStart?: number | undefined; /** Lists of months and years in the title, for a day far away. */ jump?: boolean | undefined; monthLabel?: string | undefined; yearLabel?: string | undefined; backLabel?: string | undefined; nextLabel?: string | undefined };
+type Common = { min?: Day | undefined; max?: Day | undefined; /** Days that cannot be chosen. */ off?: ((day: Day) => boolean) | undefined;
+  /** The language of the names and dates. Without it the nearest `lang` of the page, and then the browser's. */ locale?: string | undefined; /** The older name of `locale`. */ lang?: string | undefined; weekStart?: number | undefined; /** Lists of months and years in the title, for a day far away. */ jump?: boolean | undefined; monthLabel?: string | undefined; yearLabel?: string | undefined; backLabel?: string | undefined; nextLabel?: string | undefined };
 type OneDay = { value: Day | undefined; onValueChange: (value: Day) => void; range?: false | undefined };
 type ManyDays = { range: true; value: DayRange; onValueChange: (value: DayRange) => void };
-type CalendarBase = Omit<Part<HTMLDivElement>, "children"> & Common & { label?: string | undefined; months?: number | undefined; renderDay?: ((day: Day, number: number) => Slot) | undefined };
+type CalendarBase = Omit<Part<HTMLDivElement>, "children"> & Common & { label?: string | undefined; months?: number | undefined; /** Draws a day. A reader hears it after the date; put aria-hidden on what is only for the eyes. */ renderDay?: ((day: Day, number: number) => Slot) | undefined };
 export type CalendarProps = CalendarBase & (OneDay | ManyDays);
 export function Calendar(props: CalendarProps) {
-  const { min, max, off, lang, weekStart, jump, monthLabel, yearLabel, backLabel, nextLabel, value, onValueChange: _change, range, label, months = 1, renderDay, ref, onKeyDown, onPointerLeave, ...rest } = props;
+  const { min, max, off, locale, lang: asked, weekStart, jump, monthLabel, yearLabel, backLabel, nextLabel, value, onValueChange: _change, range, label, months = 1, renderDay, ref, onKeyDown, onPointerLeave, ...rest } = props;
   const [host, connect] = useElement(ref), id = useId();
   const { from, to } = range ? value : { from: value, to: value };
   const clamp = (day: Day) => min && day < min ? min : max && day > max ? max : day;
   const [cursor, setCursor] = useState(() => clamp(from ?? today())), [view, setView] = useState(cursor.slice(0, 7)), [over, hover] = useState<Day>();
-  const [here, setHere] = useState(false);
-  useLayoutEffect(() => { setHere(true); }, []);
+  const here = usePlace(host), lang = localeOf(locale ?? asked, here);
   useLayoutEffect(() => {
     const next = clamp(from ?? cursor);
     if (cursor !== next) { setCursor(next); setView(next.slice(0, 7)); }
@@ -94,11 +100,11 @@ export function Calendar(props: CalendarProps) {
           const index = row * 7 + col - blank;
           if (!here || index < 0 || index >= count) return <td key={col}/>;
           const day = plus(first, index), within = !!(lo && hi && day >= lo && day <= hi), edge = day === lo || day === hi;
-          const outside = day !== clamp(day), inactive = outside || off?.(day);
+          const outside = day !== clamp(day), inactive = outside || off?.(day), name = renderDay && titleId + "-" + (index + 1);
           return <td key={col} role="gridcell" aria-selected={within} data-within={within || undefined} data-edge={edge ? (day === lo ? "from " : "") + (day === hi ? "to" : "") : undefined}>
             <button type="button" className="kit-day" data-day={day} tabIndex={day === cursor ? 0 : -1} disabled={outside} aria-disabled={inactive || undefined}
-              aria-label={full.format(ms(day))} aria-current={day === now ? "date" : undefined} aria-pressed={edge}
-              onClick={() => { if (!inactive) choose(day); }} onPointerOver={() => { if (range && !to) hover(day); }}>{renderDay?.(day, index + 1) ?? index + 1}</button></td>;
+              aria-label={full.format(ms(day))} id={name} aria-labelledby={name && `${name} ${name}-own`} aria-current={day === now ? "date" : undefined} aria-pressed={edge}
+              onClick={() => { if (!inactive) choose(day); }} onPointerOver={() => { if (range && !to) hover(day); }}>{renderDay ? <span className="kit-day-own" id={name + "-own"}>{renderDay(day, index + 1) ?? index + 1}</span> : index + 1}</button></td>;
         })}</tr>)}</tbody>
       </table>
     </div>;
@@ -108,9 +114,10 @@ export function Calendar(props: CalendarProps) {
 }
 
 export function DatePicker(props: Omit<Native<"button">, keyof CommonField | keyof Common | "value" | "onClick" | "type" | "children"> & CommonField & Common & ClearProps & (OneDay | ManyDays) & { placeholder?: string | undefined; required?: boolean | undefined; months?: number | undefined; format?: Intl.DateTimeFormatOptions | undefined; label: string }) {
-  const [field, { min, max, off, lang, weekStart, jump, monthLabel, yearLabel, backLabel, nextLabel, months, value: _value, range, onValueChange: _change,
+  const [field, { min, max, off, locale, lang: asked, weekStart, jump, monthLabel, yearLabel, backLabel, nextLabel, months, value: _value, range, onValueChange: _change,
     placeholder, required, format: shape, name, onClear, clearLabel, ref, ...rest }] = splitField(props);
-  const [button, connect] = useElement(ref), calendar = { min, max, off, lang, weekStart, jump, monthLabel, yearLabel, backLabel, nextLabel, months, label: props.label };
+  const [button, connect] = useElement(ref), calendar = { min, max, off, locale: locale ?? asked, weekStart, jump, monthLabel, yearLabel, backLabel, nextLabel, months, label: props.label };
+  const lang = localeOf(locale ?? asked, usePlace(button));
   const { from, to } = props.range ? props.value : { from: props.value, to: undefined };
   const date = useMemo(() => format(lang, shape ?? { dateStyle: "medium" }), [lang, shape]);
   const words = from ? to ? date.formatRange(ms(from), ms(to)) : date.format(ms(from)) + (range ? " –" : "") : "";

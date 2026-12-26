@@ -15,9 +15,10 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children"> & {
   base?: number | undefined; baseLabel?: string | undefined; compare?: ((value: number, base: number) => string) | undefined;
   /** The period before, or any other line to compare with: thin and dashed, stretched over the same width. */
   before?: readonly ChartPoint[] | undefined; beforeLabel?: string | undefined;
+  /** The language of the dates. Without it the nearest `lang` of the page. */ locale?: string | undefined;
   tone?: "up" | "down" | "flat" | undefined; height?: number | undefined; empty?: string | undefined;
 }) {
-  const { points, label, format, base, baseLabel, compare, before, beforeLabel = "Before", tone = "flat", height = 230, empty, parts, style, ref, onPointerMove, onPointerLeave, onBlur, onKeyDown, ...rest } = props;
+  const { points, label, format, base, baseLabel, compare, before, beforeLabel = "Before", tone = "flat", height = 230, empty, locale, parts, style, ref, onPointerMove, onPointerLeave, onBlur, onKeyDown, ...rest } = props;
   const [host, connect] = useElement(ref), id = useId(), bottom = 24, top = 12;
   const [width, setWidth] = useState(0), [at, setAt] = useState(-1);
   useLayoutEffect(() => {
@@ -39,7 +40,7 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children"> & {
     const x = (time: number) => (time - from) / span * (w - right), y = (value: number) => top + (max - value) / (max - min) * (height - top - bottom);
     const line = pathOf(rows, w - right, x, y);
     const times = [0, .5, 1].map(f => from + span * f);
-    const last = rows.at(-1)!, stamp = span > 2 * 86_400_000 ? stamps().day : stamps().minute;
+    const last = rows.at(-1)!, dates = stamps(locale, host.current), stamp = span > 2 * 86_400_000 ? dates.day : dates.minute;
     const area = `${line}L${x(last.time).toFixed(1)} ${height - bottom}L0 ${height - bottom}Z`;
     const plot = <>
       <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="kit-line-top"/><stop offset="1" className="kit-line-end"/></linearGradient></defs>
@@ -52,8 +53,8 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children"> & {
       <path className="kit-line-path" d={line}/>
       <circle className="kit-line-last" r="4.5" cx={x(last.time)} cy={y(last.value)}/>
     </>;
-    return { rows, w, x, y, plot, part: (time: number) => (time - from) / span };
-  }, [points, width, height, format, base, baseLabel, before, id]);
+    return { rows, w, x, y, plot, moment: dates.moment, part: (time: number) => (time - from) / span };
+  }, [points, width, height, format, base, baseLabel, before, id, locale, host]);
   const hit = view?.rows[at], was = view && hit && pointAt(before ?? [], view.part(hit.time));
   function move(clientX: number) {
     const v = view;
@@ -80,7 +81,7 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children"> & {
           <circle className="kit-line-last" r="4.5" cx={view.x(hit.time)} cy={view.y(hit.value)}/></>}
       </svg>
       {hit && <div role="status" {...part("kit-tip", parts?.tooltip)} style={css(parts?.tooltip?.style, { left: Math.min(Math.max(view.x(hit.time), 74), view.w - 84) })}>
-        <strong>{format(hit.value)}</strong><span>{stamps().moment.format(hit.time)}</span>
+        <strong>{format(hit.value)}</strong><span>{view.moment.format(hit.time)}</span>
         {base !== undefined && compare && <span>{compare(hit.value, base)}</span>}
         {was && <span>{beforeLabel} {format(was.value)}</span>}</div>}
     </> : points.length < 2 && <p className="kit-line-empty">{empty ?? "No data yet"}</p>}

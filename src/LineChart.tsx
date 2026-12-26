@@ -15,12 +15,13 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children" | "onPoin
   base?: number | undefined; baseLabel?: string | undefined; compare?: ((value: number, base: number) => string) | undefined;
   /** The period before, or any other line to compare with: thin and dashed, stretched over the same width. */
   before?: readonly ChartPoint[] | undefined; beforeLabel?: string | undefined;
+  /** The language of the dates. Without it the nearest `lang` of the page. */ locale?: string | undefined;
   tone?: "up" | "down" | "flat" | undefined; height?: number | undefined; empty?: string | undefined;
 }) {
   const id = createUniqueId(), height = () => props.height ?? 230, bottom = 24, top = 12;
   const [width, setWidth] = createSignal(0), [at, setAt] = createSignal(-1);
   let host!: HTMLDivElement;
-  const attrs = root(props, ["points", "label", "format", "base", "baseLabel", "compare", "before", "beforeLabel", "tone", "height", "empty", "parts", "style", "ref"], "kit-line"), svg = part("", props, "svg"), tip = part("kit-tip", props, "tooltip");
+  const attrs = root(props, ["points", "label", "format", "base", "baseLabel", "compare", "before", "beforeLabel", "tone", "height", "empty", "locale", "parts", "style", "ref"], "kit-line"), svg = part("", props, "svg"), tip = part("kit-tip", props, "tooltip");
   onMount(() => { const size = new ResizeObserver(([entry]) => { if (entry) setWidth(Math.round(entry.contentRect.width)); }); size.observe(host); onCleanup(() => size.disconnect()); });
   const view = createMemo(() => {
     const rows = props.points, w = width();
@@ -31,8 +32,8 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children" | "onPoin
     const right = Math.min(w * .3, Math.max(...ticks.map(v => props.format(v).length)) * 7 + 12), from = rows[0]!.time, span = Math.max(1, rows.at(-1)!.time - from);
     const x = (time: number) => (time - from) / span * (w - right), y = (value: number) => top + (max - value) / (max - min) * (height() - top - bottom);
     const line = pathOf(rows, w - right, x, y);
-    const times = [0, .5, 1].map(f => from + span * f);
-    return { rows, w, right, x, y, ticks, line, past: past.length > 1 && pathOf(past, w - right, over(past, w - right), y), part: (time: number) => (time - from) / span, area: `${line}L${x(rows.at(-1)!.time).toFixed(1)} ${height() - bottom}L0 ${height() - bottom}Z`, times, stamp: span > 2 * 86_400_000 ? stamps().day : stamps().minute };
+    const times = [0, .5, 1].map(f => from + span * f), dates = stamps(props.locale, host);
+    return { rows, w, right, x, y, ticks, line, past: past.length > 1 && pathOf(past, w - right, over(past, w - right), y), part: (time: number) => (time - from) / span, area: `${line}L${x(rows.at(-1)!.time).toFixed(1)} ${height() - bottom}L0 ${height() - bottom}Z`, times, stamp: span > 2 * 86_400_000 ? dates.day : dates.minute, moment: dates.moment };
   });
   const hit = () => { const v = view(), i = at(); return v && i >= 0 ? v.rows[Math.min(i, v.rows.length - 1)] : undefined; };
   function move(clientX: number) {
@@ -62,7 +63,7 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children" | "onPoin
           <circle class="kit-line-last" r="4.5" cx={v().x(p().time)} cy={v().y(p().value)}/></>}</Show>
       </svg>
       <Show when={hit()}>{p => <div {...tip} style={styleWith(props.parts?.tooltip?.style, "left", Math.min(Math.max(v().x(p().time), 74), v().w - 84) + "px")}>
-        <strong>{props.format(p().value)}</strong><span>{stamps().moment.format(p().time)}</span>
+        <strong>{props.format(p().value)}</strong><span>{v().moment.format(p().time)}</span>
         <Show when={props.base !== undefined && props.compare}><span>{props.compare!(p().value, props.base!)}</span></Show>
         <Show when={pointAt(props.before ?? [], v().part(p().time))}>{was => <span>{props.beforeLabel ?? "Before"} {props.format(was().value)}</span>}</Show></div>}</Show>
     </>}</Show>

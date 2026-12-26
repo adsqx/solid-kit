@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, TemplateRef, ViewChild, booleanAttribute, numberAttribute } from "@angular/core";
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Directive, ElementRef, EventEmitter, Input, Output, TemplateRef, ViewChild, afterNextRender, booleanAttribute, inject, numberAttribute } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { BackIcon, CalendarIcon, Icon, NextIcon } from "./icons.js";
 import { Field } from "./field.js";
 import { Popup } from "./popup.js";
 import { KitButton } from "./primitives.js";
 import { hostElement, rtl, uid, renderNow } from "./shared.js";
+import { localeOf } from "../../src/time.js";
 
 export type Day = string;
 export type DayRange = { from?: Day | undefined; to?: Day | undefined };
@@ -13,18 +14,29 @@ export const today = (): Day => { const now = new Date(); return iso(Date.UTC(no
 const plus = (day: Day, days: number) => iso(ms(day) + days * DAY);
 /** The same day of another month, or its last one. */
 const plusMonths = (day: Day, months: number) => { const [year, month, date] = day.split("-").map(Number) as [number, number, number]; return iso(Date.UTC(year, month - 1 + months, Math.min(date, new Date(Date.UTC(year, month + months, 0)).getUTCDate()))); };
-const pageLang = () => typeof document === "undefined" ? "" : document.documentElement.lang;
-const format = (lang: string | undefined, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lang || pageLang() || undefined, { ...options, timeZone: "UTC" });
+const format = (lang: string | undefined, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lang, { ...options, timeZone: "UTC" });
 /** 1 is Monday, 7 is Sunday. */
 function firstDay(lang: string | undefined) {
-  try { const locale = new Intl.Locale(lang || pageLang() || "en-GB") as Intl.Locale & { getWeekInfo?: (() => { firstDay: number }) | undefined; weekInfo?: { firstDay: number } | undefined }; return (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1; }
+  try { const locale = new Intl.Locale(lang!) as Intl.Locale & { getWeekInfo?: (() => { firstDay: number }) | undefined; weekInfo?: { firstDay: number } | undefined }; return (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1; }
   catch { return 1; }
 }
 
 @Directive()
 abstract class CalendarState {
   @Input() label="Calendar";
+  /** The language of the names and dates. Without it the nearest `lang` of the page, and then the browser's. */
+  @Input() locale?:string;
+  /** The older name of `locale`. */
   @Input() lang?:string;
+  protected readonly host=hostElement();
+  /** The `lang` around it is known only once it is in the page, and then it may be another one. */
+  protected language?:string;
+  constructor() {
+    const changes=inject(ChangeDetectorRef);
+    afterNextRender(()=>{ const was=this.language; if (localeOf(this.locale ?? this.lang,this.host)!==was) { this.ngOnChanges(); changes.markForCheck(); } });
+  }
+  abstract ngOnChanges():void;
+  protected read() { return this.language=localeOf(this.locale ?? this.lang,this.host.isConnected ? this.host : null); }
   @Input() weekStart?:number;
   @Input() min?:Day;
   @Input() max?:Day;
@@ -63,9 +75,9 @@ interface Cell {day:Day; number:number; disabled:boolean; blocked:boolean; label
           @if (c) {
             <td role="gridcell" [attr.data-within]="within(c.day) || null" [attr.aria-selected]="within(c.day)" [attr.data-edge]="edge(c.day)">
               <button type="button" class="kit-day" [attr.data-day]="c.day" [tabIndex]="cursor===c.day ? 0 : -1"
-                [disabled]="c.disabled" [attr.aria-disabled]="c.blocked || null" [attr.aria-label]="c.label"
+                [disabled]="c.disabled" [attr.aria-disabled]="c.blocked || null" [attr.aria-label]="c.label" [attr.id]="dayTemplate ? id+c.day : null" [attr.aria-labelledby]="dayTemplate ? id+c.day+' '+id+c.day+'-own' : null"
                 [attr.aria-pressed]="!!edge(c.day)" [attr.aria-current]="c.day===now ? 'date' : null"
-                (click)="!c.blocked && choose(c.day)" (pointerover)="range && span(c.day)">@if (dayTemplate) {<ng-container *ngTemplateOutlet="dayTemplate; context: {$implicit: c.day, number: c.number}"/>} @else {{{c.number}}}</button>
+                (click)="!c.blocked && choose(c.day)" (pointerover)="range && span(c.day)">@if (dayTemplate) {<span class="kit-day-own" [id]="id+c.day+'-own'"><ng-container *ngTemplateOutlet="dayTemplate; context: {$implicit: c.day, number: c.number}"/></span>} @else {{{c.number}}}</button>
             </td>
           } @else {<td></td>}
         }
@@ -74,11 +86,11 @@ interface Cell {day:Day; number:number; disabled:boolean; blocked:boolean; label
   </div>}`})
 export class Calendar extends CalendarState {
   private readonly fresh=renderNow();
-  /** Draws what is in a day instead of its number: `<ng-template let-day let-number="number">`. */
+  /** Draws what is in a day instead of its number: `<ng-template let-day let-number="number">`. A reader hears it after the
+   *  date; put aria-hidden on what is only for the eyes, such as the number. */
   @Input() dayTemplate?:TemplateRef<{$implicit:Day;number:number}>;
   readonly backGlyph=BackIcon;
   readonly nextGlyph=NextIcon;
-  private readonly host=hostElement();
   readonly now=today();
   shown:{first:Day;title:string;rows:(Cell|null)[][]}[]=[];
   week:{short:string;long:string}[]=[];
@@ -94,13 +106,14 @@ export class Calendar extends CalendarState {
   next=true;
   ngOnChanges() {
     this.cursor=this.clamp(this.range?.from ?? this.value ?? this.cursor);
-    this.first=this.weekStart ?? firstDay(this.lang);
-    const short=format(this.lang,{weekday:"short"}),long=format(this.lang,{weekday:"long"});
+    const lang=this.read();
+    this.first=this.weekStart ?? firstDay(lang);
+    const short=format(lang,{weekday:"short"}),long=format(lang,{weekday:"long"});
     this.week=Array.from({length:7},(_,i)=>{
       const date=Date.UTC(2024,0,this.first+i);
       return {short:short.format(date),long:long.format(date)};
     });
-    const month=format(this.lang,{month:"long"});
+    const month=format(lang,{month:"long"});
     this.monthNames=Array.from({length:12},(_,i)=>({value:String(i+1).padStart(2,"0"),name:month.format(Date.UTC(2024,i,1))}));
     const from=Number((this.min ?? this.now).slice(0,4))-(this.min ? 0 : 100), to=Number((this.max ?? this.now).slice(0,4))+(this.max ? 0 : 10);
     this.years=Array.from({length:to-from+1},(_,i)=>String(from+i));
@@ -119,7 +132,7 @@ export class Calendar extends CalendarState {
   private clamp(day:Day) { return this.min && day<this.min ? this.min : this.max && day>this.max ? this.max : day; }
   private column(day:Day) { return (new Date(ms(day)).getUTCDay()-this.first+7)%7; }
   private render() {
-    const start=this.view+"-01", title=format(this.lang,{month:"long",year:"numeric"}), full=format(this.lang,{dateStyle:"full"});
+    const start=this.view+"-01", title=format(this.language,{month:"long",year:"numeric"}), full=format(this.language,{dateStyle:"full"});
     this.back=!this.min || start>this.min;
     this.next=!this.max || plusMonths(start,this.months)<=this.max;
     this.shown=Array.from({length:this.months},(_,offset)=>{
@@ -188,7 +201,7 @@ export class Calendar extends CalendarState {
   </kit-field>
   <div #panel [id]="id+'-panel'" [kitPopup]="button" class="kit-date-panel kit-popover-panel kit-card" data-tone="raised"
     role="dialog" [attr.aria-label]="label" (visibleChange)="sync($event)">
-    @if (shown) {<kit-calendar [label]="label" [lang]="lang" [value]="value" [range]="range" [weekStart]="weekStart" [min]="min" [months]="months" [jump]="jump" [monthLabel]="monthLabel" [yearLabel]="yearLabel"
+    @if (shown) {<kit-calendar [label]="label" [locale]="locale ?? lang" [value]="value" [range]="range" [weekStart]="weekStart" [min]="min" [months]="months" [jump]="jump" [monthLabel]="monthLabel" [yearLabel]="yearLabel"
       [max]="max" [off]="off" [nextLabel]="nextLabel" [backLabel]="backLabel" (valueChange)="valueChange.emit($event); close()"
       (rangeChange)="rangeChange.emit($event); $event.to && close()"/>}
   </div>`})
@@ -212,7 +225,7 @@ export class DatePicker extends CalendarState {
   sent="";
   shown=false;
   ngOnChanges() {
-    const dates=this.range ? [this.range.from,this.range.to] : [this.value], fmt=format(this.lang,this.format ?? {dateStyle:"medium"});
+    const dates=this.range ? [this.range.from,this.range.to] : [this.value], fmt=format(this.read(),this.format ?? {dateStyle:"medium"});
     const [from,to]=dates;
     this.words=!this.range ? from ? fmt.format(ms(from)) : "" : from ? to ? fmt.formatRange(ms(from),ms(to)) : fmt.format(ms(from))+" –" : "";
     this.sent=dates.filter(Boolean).join("/");
