@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common";
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, afterNextRender, booleanAttribute, inject } from "@angular/core";
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, afterNextRender, booleanAttribute, inject, type SimpleChanges } from "@angular/core";
 import { BackIcon, Icon, NextIcon } from "./icons.js";
 import { Sheet } from "./dialog.js";
 import { KitButton } from "./primitives.js";
@@ -122,7 +122,13 @@ export class NavItem {
   template:`@if (title) {<div class="kit-choice-label">{{title}}</div>}<ng-content/>`})
 export class NavGroup { @Input() title?:string; }
 
-export function createMedia(query:string,changed:(matches:boolean)=>void) {
+/** Calls `changed` when the media query begins or ceases to hold. A number instead: when `box` becomes wider than that or not. */
+export function createMedia(query:string|number,changed:(matches:boolean)=>void,box?:Element|null) {
+  if (typeof query==="number") {
+    const look=()=>changed(box!.clientWidth<=query), size=new ResizeObserver(look);
+    if (box) { look(); size.observe(box); }
+    return ()=>size.disconnect();
+  }
   const match=matchMedia(query), read=()=>changed(match.matches);
   match.addEventListener("change",read); read();
   return ()=>match.removeEventListener("change",read);
@@ -140,13 +146,21 @@ export function createMedia(query:string,changed:(matches:boolean)=>void) {
 export class Sidebar {
   @Input({required:true}) label!:string;
   @Input() header?:string;
-  @Input() narrow="(max-width:760px)";
+  /** Media query of a narrow screen, or a number: narrow is when the place it stands in is not wider than so many pixels. */
+  @Input({transform:(value:string|number)=>Number(value) || value}) narrow:string|number="(max-width:760px)";
   @Input({transform:booleanAttribute}) slim=false;
   @Input({transform:booleanAttribute}) open=false;
   @Output() readonly openChange=new EventEmitter<boolean>();
   small=false;
-  constructor() {
-    const ref=inject(ChangeDetectorRef), destroy=inject(DestroyRef);
-    afterNextRender(()=>destroy.onDestroy(createMedia(this.narrow,small=>{this.small=small;ref.markForCheck();})));
+  private readonly host=hostElement();
+  private readonly ref=inject(ChangeDetectorRef);
+  private ready=false;
+  private stop?:()=>void;
+  constructor() { afterNextRender(()=>{ this.ready=true; this.follow(); }); }
+  ngOnChanges(changes:SimpleChanges) { if (this.ready && changes["narrow"]) this.follow(); }
+  ngOnDestroy() { this.stop?.(); }
+  private follow() {
+    this.stop?.();
+    this.stop=createMedia(this.narrow,small=>{ if (small!==this.small) { this.small=small; this.ref.markForCheck(); } },this.host.parentElement);
   }
 }

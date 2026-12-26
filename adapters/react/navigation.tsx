@@ -1,9 +1,9 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource react */
-import { useState, useEffect, type ElementType } from "react";
+import { useState, useEffect, useRef, type ElementType } from "react";
 import { KitLink } from "./button";
 import { Sheet } from "./dialog";
-import { part, has, type As, type Part, type Slot } from "./presentation";
+import { part, has, useElement, type As, type Part, type Slot } from "./presentation";
 import "../../src/list.css";
 import "../../src/navigation.css";
 
@@ -30,23 +30,26 @@ export function NavItem<C extends ElementType = "a">({ as, active, icon, note, c
 export function NavGroup({ title, children }: { title?: Slot; children: Slot }) {
   return <div className="kit-nav-group" role="group">{has(title) && <div className="kit-choice-label">{title}</div>}{children}</div>;
 }
-export function useMedia(query: string) {
+/** True while the media query holds. A number instead: while `box` is not wider than that. */
+export function useMedia(query: string | number, box?: () => Element | null | undefined) {
   const [holds, set] = useState(false);
   useEffect(() => {
-    const media = window.matchMedia?.(query);
-    if (!media) return;
-    const look = () => set(media.matches);
-    look(); media.addEventListener("change", look);
-    return () => media.removeEventListener("change", look);
+    const media = typeof query === "string" ? window.matchMedia?.(query) : undefined, node = box?.(), look = () => set(media ? media.matches : node!.clientWidth <= (query as number));
+    if (media) { look(); media.addEventListener("change", look); return () => media.removeEventListener("change", look); }
+    if (!node || typeof query === "string") return;
+    const size = new ResizeObserver(look);
+    look(); size.observe(node);
+    return () => size.disconnect();
   }, [query]);
   return holds;
 }
-export function Sidebar({ label, header, footer, slim, open, onClose, closeLabel = "Close", narrow = "(max-width:760px)", children, parts, ...rest }: Part<HTMLElement> & {
+export function Sidebar({ label, header, footer, slim, open, onClose, closeLabel = "Close", narrow = "(max-width:760px)", children, parts, ref, ...rest }: Part<HTMLElement> & {
   label: string; header?: Slot; footer?: Slot; slim?: boolean | undefined; open?: boolean | undefined; onClose?: (() => void) | undefined;
-  closeLabel?: string | undefined; narrow?: string | undefined; parts?: { body?: Part<HTMLDivElement> | undefined } | undefined;
+  closeLabel?: string | undefined; /** Media query of a narrow screen, or a number: narrow is when the place it stands in is not wider than so many pixels. */ narrow?: string | number | undefined; parts?: { body?: Part<HTMLDivElement> | undefined } | undefined;
 }) {
-  const small = useMedia(narrow);
-  const body = <nav aria-label={label} {...part("kit-sidebar", rest)} data-slim={!small && slim || undefined} data-sheet={small ? "" : undefined}>
+  // In a sheet it stands somewhere else, so the place is kept from the first time.
+  const [side, connect] = useElement(ref), place = useRef<Element>(undefined), small = useMedia(narrow, () => place.current ??= side.current!.parentElement!);
+  const body = <nav aria-label={label} {...part("kit-sidebar", rest)} ref={connect} data-slim={!small && slim || undefined} data-sheet={small ? "" : undefined}>
     {!small && has(header) && <div className="kit-sidebar-head">{header}</div>}
     <div {...part("kit-sidebar-body", parts?.body)}>{children}</div>
     {has(footer) && <div className="kit-sidebar-foot">{footer}</div>}
