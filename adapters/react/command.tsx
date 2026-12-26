@@ -37,7 +37,7 @@ export function Command({ label, items, placeholder, empty, footer, onSelect, re
   const list = useOptions(choices, true);
   function pick(item: CommandItem) { onSelect?.(item); item.onSelect?.(); }
   return <div {...part("kit-command", rest)}>
-    <InputGroup icon={<SearchIcon/>}><input type="text" role="combobox" aria-label={label} aria-expanded="true" aria-controls={list.listId}
+    <InputGroup role="presentation" icon={<SearchIcon/>}><input type="text" role="combobox" aria-label={label} aria-expanded="true" aria-controls={list.listId}
       aria-autocomplete="list" autoComplete="off" spellCheck={false} autoFocus={autoFocus} data-autofocus={autoFocus || undefined}
       aria-activedescendant={list.activeId} placeholder={placeholder ?? label} value={query}
       onChange={event => { setQuery(event.currentTarget.value); list.setActive(undefined); onQuery?.(event.currentTarget.value); }}

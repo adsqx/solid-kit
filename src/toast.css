@@ -15,5 +15,11 @@
 .kit-toaster[data-position$=start] {left:var(--gap);right:auto;} .kit-toaster:is([data-position=top],[data-position=bottom]) {left:0;right:0;margin-inline:auto;}
 /* On a phone a window stands on the lower edge, with its buttons there: the news goes to the upper one. */
 @media (max-width:620px) {.kit-dialog > .kit-toaster {--from:-14px;top:var(--gap);bottom:auto;}}
+/* A sheet's buttons are in the corner where the news comes: it stands above them. */
+@media (min-width:621px) {
+  .kit-dialog[data-side]:not([data-side=top]) > .kit-dialog-foot:not(:empty) {anchor-name:--kit-foot;}
+  .kit-dialog[data-side]:not([data-side=top]):has(> .kit-dialog-foot:not(:empty)) > .kit-toaster:not([data-position^=top]) {bottom:calc(4rem + var(--gap));}
+  @supports (bottom:anchor(--kit-foot top,0px)) {.kit-dialog[data-side]:not([data-side=top]):has(> .kit-dialog-foot:not(:empty)) > .kit-toaster:not([data-position^=top]) {bottom:calc(anchor(--kit-foot top,var(--gap)) + .5rem);}}
+}
 .kit-toaster-list {display:grid;gap:.5rem;} .kit-toaster .kit-toast {position:relative;inset:auto;width:100%;max-width:none;margin:0;} .kit-toaster .kit-toast > div {flex:1;min-width:0;overflow-wrap:anywhere;}
 @media (prefers-reduced-motion:reduce) {.kit-toast {animation:none;}}

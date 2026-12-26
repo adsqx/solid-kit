@@ -23,7 +23,7 @@
 .kit-rows {display:grid;margin:0;padding:0;list-style:none;container:kit-rows / inline-size;}
 .kit-row {display:flex;align-items:center;gap:.4rem .9rem;padding:.75rem 0;border-top:1px solid var(--border);font-variant-numeric:tabular-nums;}
 .kit-row:first-child {border-top:0;padding-top:.1rem;} .kit-row:last-child {padding-bottom:.1rem;} .kit-row[aria-busy] {opacity:.55;}
-.kit-row-lead {--kit-coin:2rem;display:grid;flex:none;justify-items:start;width:var(--kit-lead,auto);} .kit-row-lead:empty {display:none;} .kit-row-main {flex:1;}
+.kit-row-lead {--kit-coin:2rem;display:grid;flex:none;justify-items:start;width:var(--kit-lead,auto);} .kit-row-lead:empty {display:none;} .kit-row-main {flex:1;overflow-wrap:anywhere;}
 /* Two plain lines, not a grid: in a list of a thousand rows this alone halves the time of the layout. */
 .kit-row :is(.kit-row-main,.kit-row-value) {min-width:0;} .kit-row-value {text-align:right;} .kit-row :is(.kit-row-main,.kit-row-value) > * {display:block;} .kit-row :is(.kit-row-main,.kit-row-value) > * + * {margin-top:.15rem;}
 .kit-row strong {color:var(--ink);font-size:.92rem;font-weight:640;letter-spacing:-.01em;} .kit-row b {font-weight:inherit;} .kit-row-value strong {white-space:nowrap;}
@@ -31,7 +31,12 @@
 /* A long list: rows out of view keep their height and cost nothing until they come near. */
 .kit-rows > .kit-row:nth-child(n+31) {content-visibility:auto;contain-intrinsic-size:auto var(--kit-row-about,3.8rem);overflow-clip-margin:1rem;} @media print {.kit-rows > .kit-row:nth-child(n+31) {content-visibility:visible;}}
 .kit-row-actions {display:flex;justify-content:flex-end;gap:.35rem;}
-@container kit-rows (max-width:470px) {.kit-row:not([data-slim]) {flex-wrap:wrap;} .kit-row:not([data-slim]) > .kit-row-actions {flex:1 0 100%;} .kit-row-actions > .kit-button {flex:1;}}
+@container kit-rows (max-width:470px) {.kit-row:not([data-slim]) {flex-wrap:wrap;} .kit-row:not([data-slim]) > .kit-row-actions {flex:1 0 100%;} .kit-row-actions > .kit-button {flex:1;}
+  /* One quiet button is no bar of actions: it stays on the line when there is room, and at its end when not. */
+  .kit-row:not([data-slim]) > .kit-row-main {flex-basis:8rem;}
+  .kit-row:not([data-slim]) > .kit-row-actions:has(> :is([data-look=quiet],[data-look=icon]):only-child) {flex:0 0 auto;margin-inline-start:auto;}
+  .kit-row-actions > .kit-button:is([data-look=quiet],[data-look=icon]):only-child {flex:none;}
+}
 
 .kit-facts {display:grid;margin:0;font-size:.82rem;font-variant-numeric:tabular-nums;}
 .kit-facts > div {display:flex;justify-content:space-between;gap:.8rem;padding:.42rem 0;border-top:1px solid var(--border);}

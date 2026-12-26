@@ -39,7 +39,7 @@ export function Command(props: CommandProps) {
   const current = () => list.option() ?? choices().find(item => !item.disabled);
   const view = { ...list, option: current };
   return <div {...attrs}>
-    <InputGroup icon={<SearchIcon/>}><input type="text" role="combobox" aria-label={props.label} aria-expanded="true" aria-controls={list.listId} aria-autocomplete="list" autocomplete="off" spellcheck={false} autofocus={props.autofocus}
+    <InputGroup role="presentation" icon={<SearchIcon/>}><input type="text" role="combobox" aria-label={props.label} aria-expanded="true" aria-controls={list.listId} aria-autocomplete="list" autocomplete="off" spellcheck={false} autofocus={props.autofocus}
       aria-activedescendant={current() && list.id(current()!.value)} placeholder={props.placeholder ?? props.label} value={query()}
       onInput={event => { setQuery(event.currentTarget.value); list.setActive(undefined); props.onQuery?.(event.currentTarget.value); }}
       onKeyDown={event => {
