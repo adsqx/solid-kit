@@ -6,17 +6,19 @@ import { Empty, KitButton, Wait, type Text } from "./primitives.js";
 import { Table } from "./data.js";
 import { type ItemContext, type Key } from "./each.js";
 import { viewport } from "./view.js";
+import { renderNow } from "./shared.js";
 
 @Component({selector:"kit-pagination,nav[kitPagination]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitButton,Icon],
   host:{class:"kit-pages",role:"navigation","[attr.aria-label]":"label"},
-  template:`<button kitButton look="quiet" [attr.aria-label]="backLabel" [attr.aria-disabled]="page <= 1 || null" (click)="go(page-1)"><svg [kitIcon]="backGlyph"/></button>
+  template:`<button kitButton look="quiet" [attr.aria-label]="backLabel" [attr.aria-disabled]="page <= 1 || null" (click)="step(-1)"><svg [kitIcon]="backGlyph"/></button>
     @for (n of numbers; track n) {
       @if (n < 1) {<span aria-hidden="true">…</span>}
       @else if (href) {<a class="kit-button" data-look="quiet" [attr.aria-current]="n===page ? 'page' : null" [href]="href(n)" (click)="go(n)">{{n}}</a>}
       @else {<button kitButton look="quiet" [attr.aria-current]="n===page ? 'page' : null" (click)="go(n)">{{n}}</button>}
     }
-    <button kitButton look="quiet" [attr.aria-label]="nextLabel" [attr.aria-disabled]="page >= pages || null" (click)="go(page+1)"><svg [kitIcon]="nextGlyph"/></button>`})
+    <button kitButton look="quiet" [attr.aria-label]="nextLabel" [attr.aria-disabled]="page >= pages || null" (click)="step(1)"><svg [kitIcon]="nextGlyph"/></button>`})
 export class Pagination {
+  private readonly fresh=renderNow();
   readonly backGlyph=BackIcon;
   readonly nextGlyph=NextIcon;
   @Input() page = 1;
@@ -28,6 +30,7 @@ export class Pagination {
   @Input() href?: (n:number)=>string;
   @Output() readonly pageChange = new EventEmitter<number>();
   numbers: number[] = [];
+  protected step(by:number) { this.fresh(); this.go(this.page+by); }
   go(page:number) { if (page>=1 && page<=this.pages) this.pageChange.emit(page); }
   ngOnChanges() {
     const last=this.pages, near=this.around, start=Math.max(2,Math.min(this.page-near,last-2*near-2));
@@ -95,6 +98,7 @@ export function sortRows<T>(rows:readonly T[],columns:readonly Column<T>[],sort?
   </div>
   @if (pages>1) {<kit-pagination [page]="page" [pages]="pages" (pageChange)="setPage($event)"/>}`})
 export class DataTable<T> {
+  private readonly fresh=renderNow();
   @Input({required:true}) rows:readonly T[]=[];
   @Input({required:true}) columns:readonly Column<T>[]=[];
   @Input({required:true}) by!:(row:T)=>Key;
@@ -141,6 +145,7 @@ export class DataTable<T> {
   left(col:Column<T>,i:number) { return (col.align ?? (i ? "end" : "start"))==="start" ? "" : null; }
   setPage(page:number) { this.page=page; this.update(true); }
   turn(col:Column<T>) {
+    this.fresh();
     const next=this.sort?.id!==col.id ? {id:col.id} : this.sort.down ? undefined : {id:col.id,down:true};
     if (!this.sortChange.observed) {
       this.sort=next;
@@ -150,8 +155,10 @@ export class DataTable<T> {
     this.sortChange.emit(next);
   }
   choose(event:Event,key?:Key) {
-    const input=event.target as HTMLInputElement, next=new Set(this.selected);
-    const toggle=(id:Key)=>input.checked ? next.add(id) : next.delete(id);
+    const input=event.target as HTMLInputElement, on=input.checked; // read before the render, which may write the box
+    this.fresh();
+    const next=new Set(this.selected);
+    const toggle=(id:Key)=>on ? next.add(id) : next.delete(id);
     if (key===undefined) for (const row of this.rows) toggle(this.by(row)); else toggle(key);
     this.selectedChange.emit(next);
     afterNextRender(()=>{

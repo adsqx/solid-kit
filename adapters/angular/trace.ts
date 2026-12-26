@@ -5,6 +5,7 @@ import { CodeBlock } from "./chat.js";
 import { CheckIcon, CloseIcon, Icon } from "./icons.js";
 import { Fold } from "./fold.js";
 import { KitButton, Spinner } from "./primitives.js";
+import { renderNow } from "./shared.js";
 
 export type { StepState, TraceItem, TraceKind, TraceLabels, TraceStatus } from "../../src/trace-model.js";
 
@@ -75,6 +76,7 @@ const traceMark=`<span class="kit-trace-mark" [attr.data-state]="state" role="im
     @if (href) {<a [href]="href">{{title}}</a>} @else { {{title}} }
   </span>@if (note || time) {<small aria-live="off">{{note || time}}</small>}</div>}`})
 export class TraceStep extends Timed {
+  private readonly fresh=renderNow();
   readonly check=CheckIcon;
   readonly cross=CloseIcon;
   readonly link=safeLink;
@@ -105,6 +107,8 @@ export class TraceStep extends Timed {
   get folds() { return this.input!=null || this.output!=null || !!this.detail || this.expandable || this.asks || !!this.item?.children?.length; }
   word(key:keyof typeof traceWords) { return word(this.labels ?? this.owner?.labels,key); }
   answer(approved:boolean) {
+    this.fresh();
+    if (this.state!=="approval") return;
     this.decide.emit(approved);
     if (this.item) this.owner?.approve.emit({id:this.item.id,approved});
   }

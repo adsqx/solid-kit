@@ -1,7 +1,7 @@
 import { initials } from "../../src/initials.js";
 import { Component, ChangeDetectionStrategy, Directive, EventEmitter, Input, Output, booleanAttribute } from "@angular/core";
 import { drawn } from "../../src/coins.js";
-import { clamp, uid } from "./shared.js";
+import { clamp, uid, renderNow } from "./shared.js";
 
 export type Tone = "up" | "down" | "flat";
 export type ButtonLook = "solid" | "soft" | "quiet" | "icon" | "chip" | "tile" | "text";
@@ -28,9 +28,10 @@ export class KitLink {
 @Directive({selector:"button[kitToggle]",host:{"[attr.aria-pressed]":"pressed","(click)":"toggle($event)"},
   hostDirectives:[{directive:KitButton,inputs:["look","tone","busy"]}]})
 export class Toggle {
+  private readonly fresh=renderNow();
   @Input({transform:booleanAttribute}) pressed = false;
   @Output() readonly pressedChange = new EventEmitter<boolean>();
-  toggle(event: MouseEvent) { if (!event.defaultPrevented) this.pressedChange.emit(!this.pressed); }
+  toggle(event: MouseEvent) { this.fresh(); if (!event.defaultPrevented) this.pressedChange.emit(!this.pressed); }
 }
 
 @Component({selector:"header[kitCardHeader],kit-card-header",changeDetection:ChangeDetectionStrategy.OnPush,

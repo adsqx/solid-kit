@@ -4,7 +4,7 @@ import { BackIcon, CalendarIcon, Icon, NextIcon } from "./icons.js";
 import { Field } from "./field.js";
 import { Popup } from "./popup.js";
 import { KitButton } from "./primitives.js";
-import { hostElement, rtl, uid } from "./shared.js";
+import { hostElement, rtl, uid, renderNow } from "./shared.js";
 
 export type Day = string;
 export type DayRange = { from?: Day | undefined; to?: Day | undefined };
@@ -73,6 +73,7 @@ interface Cell {day:Day; number:number; disabled:boolean; blocked:boolean; label
     </table>
   </div>}`})
 export class Calendar extends CalendarState {
+  private readonly fresh=renderNow();
   /** Draws what is in a day instead of its number: `<ng-template let-day let-number="number">`. */
   @Input() dayTemplate?:TemplateRef<{$implicit:Day;number:number}>;
   readonly backGlyph=BackIcon;
@@ -141,6 +142,7 @@ export class Calendar extends CalendarState {
   edge(day:Day) { return day===this.from ? day===this.to ? "from to" : "from" : day===this.to ? "to" : null; }
   within(day:Day) { return !!(this.from && this.to && day>=this.from && day<=this.to); }
   choose(day:Day) {
+    this.fresh();
     this.cursor=day;
     if (!this.range) { this.valueChange.emit(day); return; }
     const {from,to}=this.range;
@@ -166,9 +168,12 @@ export class Calendar extends CalendarState {
     const page=event.key==="PageUp" ? -1 : event.key==="PageDown" ? 1 : 0;
     if (delta===undefined && !page) return;
     event.preventDefault();
+    this.fresh();
     this.cursor=this.clamp(page ? plusMonths(day,page*(event.shiftKey ? 12 : 1)) : plus(day,delta!));
     if (this.follow()) this.render();
-    requestAnimationFrame(()=>this.host.querySelector<HTMLElement>(".kit-day[tabindex='0']")?.focus());
+    // At once: the next key has to come to the day this one went to.
+    this.fresh();
+    this.host.querySelector<HTMLElement>(".kit-day[tabindex='0']")?.focus();
   }
 }
 @Component({selector:"kit-date-picker",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Field,Calendar,Popup,Icon],

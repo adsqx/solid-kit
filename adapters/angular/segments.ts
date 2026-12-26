@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Directive, EventEmitter, Input, Output, booleanAttribute } from "@angular/core";
-import { hostElement, navigate } from "./shared.js";
+import { hostElement, navigate, renderNow } from "./shared.js";
 
 export type Segment<T extends string=string> = {value:T; label:string; tone?:"up"|"down"; disabled?:boolean};
 @Directive({host:{class:"kit-segments",role:"group","[attr.aria-label]":"label","[attr.data-fill]":"fill || null",
@@ -32,5 +32,6 @@ export class ToggleGroup<T extends string> extends Buttons<T> {
   @Input() value:readonly T[]=[];
   @Output() readonly valueChange=new EventEmitter<T[]>();
   on(value:T) { return this.value.includes(value); }
-  choose(value:T) { this.valueChange.emit(this.on(value) ? this.value.filter(v=>v!==value) : [...this.value,value]); }
+  private readonly fresh=renderNow();
+  choose(value:T) { this.fresh(); this.valueChange.emit(this.on(value) ? this.value.filter(v=>v!==value) : [...this.value,value]); }
 }

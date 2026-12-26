@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, booleanAttribute, inject } from "@angular/core";
 import { Popup } from "./popup.js";
 import { Icon, NextIcon } from "./icons.js";
-import { hostElement, navigate, rtl, uid } from "./shared.js";
+import { hostElement, navigate, rtl, uid, renderNow } from "./shared.js";
 
 @Directive({selector:"[kitMenuLabel]",host:{class:"kit-choice-label"}})
 export class MenuLabel {}
@@ -172,8 +172,10 @@ export class MenuItem {
   select(event:MouseEvent) { if (!this.keepOpen && !event.defaultPrevented) this.menu.close(); }
 }
 @Directive({selector:"button[kitMenuCheck]",host:{class:"kit-choice-item",role:"menuitemcheckbox",type:"button",tabindex:"-1",
-  "[attr.aria-checked]":"checked","(click)":"checkedChange.emit(!checked)"}})
+  "[attr.aria-checked]":"checked","(click)":"toggle()"}})
 export class MenuCheck {
+  private readonly fresh=renderNow();
   @Input({transform:booleanAttribute}) checked=false;
   @Output() readonly checkedChange=new EventEmitter<boolean>();
+  protected toggle() { this.fresh(); this.checkedChange.emit(!this.checked); }
 }

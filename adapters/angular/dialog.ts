@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, Ou
 import { CloseIcon, Icon } from "./icons.js";
 import { type Side } from "./popup.js";
 import { KitButton } from "./primitives.js";
-import { uid, windows, windowsChanged } from "./shared.js";
+import { uid, windows, windowsChanged, renderNow } from "./shared.js";
 
 const locks = new WeakMap<Document,{count:number;overflow:string;gutter:string}>();
 function lock(doc:Document) {
@@ -35,13 +35,14 @@ const modal=`<dialog #panel class="kit-dialog" [attr.data-side]="side" [attr.rol
   <footer class="kit-dialog-foot"><ng-content select="[kitFooter]"/>
     @if (alert) {
       <button kitButton autofocus (click)="dismiss()">{{cancelLabel}}</button>
-      <button kitButton look="solid" [tone]="tone" [busy]="busy" [disabled]="busy" (click)="confirm.emit()">{{confirmLabel}}</button>
+      <button kitButton look="solid" [tone]="tone" [busy]="busy" [disabled]="busy" (click)="agree()">{{confirmLabel}}</button>
     }
   </footer>
 </dialog>`;
 
 @Component({selector:"kit-dialog",changeDetection:ChangeDetectionStrategy.OnPush,host:{"[attr.title]":"null"},imports:[Icon,KitButton],template:modal})
 export class Dialog {
+  private readonly fresh=renderNow();
   readonly cross=CloseIcon;
   readonly id=uid();
   readonly alert:boolean=false;
@@ -68,6 +69,7 @@ export class Dialog {
   ngOnChanges() { if (this.ready) queueMicrotask(()=>this.sync()); }
   ngOnDestroy() { this.ready=false; this.release(); }
   dismiss() { this.openChange.emit(false); this.dismissRequest.emit(); }
+  protected agree() { this.fresh(); if (!this.busy) this.confirm.emit(); }
   key(event:KeyboardEvent) {
     if (event.key!=="Escape" || event.defaultPrevented || event.isComposing || this.panel.nativeElement.querySelector(":popover-open")) return;
     event.preventDefault();

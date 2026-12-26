@@ -4,7 +4,7 @@ import { Icon, SearchIcon } from "./icons.js";
 import { Field, FieldState } from "./field.js";
 import { Dialog } from "./dialog.js";
 import { Popup } from "./popup.js";
-import { uid } from "./shared.js";
+import { uid, renderNow } from "./shared.js";
 
 export type ListOption = {value:string; label:string; group?:string; disabled?:boolean};
 export type ComboOption=ListOption;
@@ -109,6 +109,7 @@ type Selection=string | null | undefined | readonly string[];
 @Component({selector:"kit-select",imports:[Field,Popup,NgTemplateOutlet],changeDetection:ChangeDetectionStrategy.OnPush,
   host:{class:"kit-choice-root kit-select"},template:picker})
 export class Select<T extends CommandItem,V extends Selection=string> extends Options<T> {
+  private readonly fresh=renderNow();
   readonly typing:boolean=false;
   @Input() options:readonly T[]=[];
   @Input() filter?:(option:T,query:string)=>boolean;
@@ -176,6 +177,7 @@ export class Select<T extends CommandItem,V extends Selection=string> extends Op
     if (this.active>=0) this.move(this.active);
   }
   choose(option:T) {
+    this.fresh();
     if (this.disabled) return;
     const value=option.value;
     const next=this.many ? (this.has(value) ? this.values.filter(v=>v!==value) : [...this.values,value]) : value;
@@ -189,6 +191,7 @@ export class Select<T extends CommandItem,V extends Selection=string> extends Op
   }
   key(event:KeyboardEvent) {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+    this.fresh();
     const key=event.key, current=this.choices[this.active];
     if (key==="Tab") { if (this.open) this.close(); return; }
     if (key==="ArrowDown" || key==="ArrowUp") {
@@ -225,6 +228,7 @@ export class Combobox<T extends CommandItem,V extends Selection=string> extends 
     [attr.aria-activedescendant]="active>=0 ? listId+'-'+active : null" autocomplete="off" spellcheck="false" aria-autocomplete="list"
     (input)="edit(control.value)" (keydown)="key($event)"></div>`+list+`<ng-content/>`})
 export class Command extends Options<CommandItem> {
+  private readonly fresh=renderNow();
   readonly searchIcon=SearchIcon;
   @Input() items:readonly CommandItem[]=[];
   @Input({transform:booleanAttribute}) autofocus=false;
@@ -245,6 +249,7 @@ export class Command extends Options<CommandItem> {
   }
   key(event:KeyboardEvent) {
     if (event.isComposing || event.defaultPrevented) return;
+    this.fresh();
     if (event.key==="ArrowUp" || event.key==="ArrowDown") this.activate(event.key==="ArrowUp" ? -1 : 1);
     else if (event.key==="Enter" && this.active>=0) this.choose(this.choices[this.active]!);
     else return;

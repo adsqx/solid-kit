@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Dire
 import { BackIcon, Icon, NextIcon } from "./icons.js";
 import { Sheet } from "./dialog.js";
 import { KitButton } from "./primitives.js";
-import { clamp, hostElement, rtl } from "./shared.js";
+import { clamp, hostElement, rtl, renderNow } from "./shared.js";
 
 @Directive({selector:"[kitSeparator],kit-separator",host:{class:"kit-separator",role:"separator","[attr.aria-orientation]":"vertical ? 'vertical' : null"}})
 export class Separator { @Input({transform:booleanAttribute}) vertical=false; }
@@ -24,6 +24,7 @@ export class Prose {}
       (pointerdown)="drag($event)" (pointermove)="drag($event)" (keydown)="key($event)"></div>
     <div><ng-content/></div>`})
 export class Split {
+  private readonly fresh=renderNow();
   private readonly host=hostElement();
   @Input({required:true}) label!:string;
   @Input() value=50;
@@ -45,12 +46,13 @@ export class Split {
     if (!bar.hasPointerCapture(event.pointerId)) return;
     const rect=this.host.getBoundingClientRect();
     const p=this.vertical ? (event.clientY-rect.top)/rect.height : (event.clientX-rect.left)/rect.width;
+    this.fresh();
     this.set((!this.vertical && rtl(this.host) ? 1-p : p)*100);
   }
   key(event:KeyboardEvent) {
     const dir=rtl(this.host) ? -5 : 5;
     const n={ArrowLeft:-dir,ArrowRight:dir,ArrowUp:-5,ArrowDown:5,Home:-100,End:100}[event.key];
-    if (n) { event.preventDefault(); this.set(this.value+n); }
+    if (n) { event.preventDefault(); this.fresh(); this.set(this.value+n); }
   }
 }
 

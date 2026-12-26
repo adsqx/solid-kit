@@ -1,8 +1,9 @@
 import { Directive, EventEmitter, Input, Output, booleanAttribute, inject } from "@angular/core";
-import { hostElement, navigate, uid } from "./shared.js";
+import { hostElement, navigate, uid, renderNow } from "./shared.js";
 
 @Directive({selector:"kit-tabs,[kitTabs]",host:{class:"kit-tabs","[attr.data-orientation]":"orientation"}})
 export class Tabs {
+  private readonly fresh=renderNow();
   readonly id=uid();
   @Input() value?:string;
   @Input() defaultValue?:string;
@@ -13,6 +14,7 @@ export class Tabs {
   focused?:string;
   get current() { return this.value ?? this.defaultValue; }
   choose(value:string) {
+    this.fresh();
     if (this.current===value) return;
     if (this.value===undefined) this.defaultValue=value;
     this.valueChange.emit(value);
