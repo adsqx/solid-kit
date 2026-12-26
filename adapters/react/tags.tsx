@@ -7,7 +7,7 @@ import { type Native } from "./presentation";
 import "../../src/badge.css";
 import "../../src/tags.css";
 
-export type TagsInputProps = Omit<Native<"input">, "type" | "value" | "children"> & CommonField & {
+export type TagsInputProps = Omit<Native<"input">, "type" | "value" | "children" | "accept" | "max"> & CommonField & {
   value: readonly string[]; onValueChange: (value: string[]) => void; /** Most tags it takes. */ max?: number | undefined;
   /** Which words may be tags: `text => text.includes("@")`. */ accept?: ((tag: string) => boolean) | undefined; removeLabel?: string | undefined;
 };

@@ -20,11 +20,14 @@ export class FileDrop {
   @Input() hint?:string;
   @Output() readonly files=new EventEmitter<File[]>();
   @Output() readonly rejected=new EventEmitter<Rejected[]>();
+  /** Once for each drop and each choice, with what gets in and what does not. */
+  @Output() readonly choose=new EventEmitter<{files:File[];rejected:Rejected[]}>();
   over=false;
   private take(files:Iterable<File>) {
     const sorted=sortFiles(files,{accept:this.accept,multiple:this.multiple,maxSize:this.maxSize});
     if (sorted.rejected.length) this.rejected.emit(sorted.rejected);
     if (sorted.taken.length) this.files.emit(sorted.taken);
+    if (sorted.rejected.length+sorted.taken.length) this.choose.emit({files:sorted.taken,rejected:sorted.rejected});
   }
   chosen(input:HTMLInputElement) { this.take(input.files ?? []); if (!this.name) input.value=""; }
   drag(event:DragEvent) {

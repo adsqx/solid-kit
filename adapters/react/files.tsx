@@ -7,16 +7,18 @@ import "../../src/files.css";
 
 export type { Rejected } from "../../src/files-model";
 export type FileDropProps = Omit<Part<HTMLLabelElement>, "children"> & {
-  label: string; onFiles: (files: File[]) => void; onReject?: ((files: Rejected[]) => void) | undefined;
+  label: string; onFiles?: ((files: File[]) => void) | undefined; onReject?: ((files: Rejected[]) => void) | undefined;
+  /** Once for each drop and each choice, with what gets in and what does not. */ onChoose?: ((all: { files: File[]; rejected: Rejected[] }) => void) | undefined;
   /** As on an input: ".pdf,image/*". */ accept?: string | undefined; multiple?: boolean | undefined; /** Bytes. */ maxSize?: number | undefined;
   disabled?: boolean | undefined; name?: string | undefined; /** Under the name: what may be sent. */ hint?: Slot; children?: Slot;
 };
-export function FileDrop({ label, onFiles, onReject, accept, multiple, maxSize, disabled, name, hint, children, onDragOver, onDragLeave, onDrop, ...rest }: FileDropProps) {
+export function FileDrop({ label, onFiles, onReject, onChoose, accept, multiple, maxSize, disabled, name, hint, children, onDragOver, onDragLeave, onDrop, ...rest }: FileDropProps) {
   const [over, setOver] = useState(false);
   const take = (files: Iterable<File>) => {
     const sorted = sortFiles(files, { accept, multiple, maxSize });
     if (sorted.rejected.length) onReject?.(sorted.rejected);
-    if (sorted.taken.length) onFiles(sorted.taken);
+    if (sorted.taken.length) onFiles?.(sorted.taken);
+    if (sorted.rejected.length + sorted.taken.length) onChoose?.({ files: sorted.taken, rejected: sorted.rejected });
   };
   return <label {...part("kit-file-drop", rest)} data-over={over || undefined}
     onDragOver={event => { onDragOver?.(event); if (disabled || !event.dataTransfer.types.includes("Files")) return; event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setOver(true); }}

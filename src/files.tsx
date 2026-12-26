@@ -6,18 +6,20 @@ import "./files.css";
 
 export type { Rejected } from "./files-model";
 export type FileDropProps = Omit<Part<HTMLLabelElement>, "children"> & {
-  label: string; onFiles: (files: File[]) => void; onReject?: ((files: Rejected[]) => void) | undefined;
+  label: string; onFiles?: ((files: File[]) => void) | undefined; onReject?: ((files: Rejected[]) => void) | undefined;
+  /** Once for each drop and each choice, with what gets in and what does not. */ onChoose?: ((all: { files: File[]; rejected: Rejected[] }) => void) | undefined;
   /** As on an input: ".pdf,image/*". */ accept?: string | undefined; multiple?: boolean | undefined; /** Bytes. */ maxSize?: number | undefined;
   disabled?: boolean | undefined; name?: string | undefined; /** Under the name: what may be sent. */ hint?: Slot; children?: Slot;
 };
 export function FileDrop(props: FileDropProps) {
-  const [own] = splitProps(props, ["label", "onFiles", "onReject", "accept", "multiple", "maxSize", "disabled", "name", "hint", "children", "onDragOver", "onDragLeave", "onDrop"]);
-  const attrs = root(props, ["label", "onFiles", "onReject", "accept", "multiple", "maxSize", "disabled", "name", "hint", "children", "onDragOver", "onDragLeave", "onDrop"], "kit-file-drop");
+  const [own] = splitProps(props, ["label", "onFiles", "onReject", "onChoose", "accept", "multiple", "maxSize", "disabled", "name", "hint", "children", "onDragOver", "onDragLeave", "onDrop"]);
+  const attrs = root(props, ["label", "onFiles", "onReject", "onChoose", "accept", "multiple", "maxSize", "disabled", "name", "hint", "children", "onDragOver", "onDragLeave", "onDrop"], "kit-file-drop");
   const [over, setOver] = createSignal(false);
   const take = (files: Iterable<File>) => {
     const sorted = sortFiles(files, own);
     if (sorted.rejected.length) own.onReject?.(sorted.rejected);
-    if (sorted.taken.length) own.onFiles(sorted.taken);
+    if (sorted.taken.length) own.onFiles?.(sorted.taken);
+    if (sorted.rejected.length + sorted.taken.length) own.onChoose?.({ files: sorted.taken, rejected: sorted.rejected });
   };
   return <label {...attrs} data-over={over() || undefined}
     onDragOver={(event: DragEvent & { currentTarget: HTMLLabelElement; target: Element }) => { invoke(own.onDragOver as JSX.EventHandlerUnion<HTMLLabelElement, DragEvent>, event); if (own.disabled || !event.dataTransfer?.types.includes("Files")) return; event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setOver(true); }}

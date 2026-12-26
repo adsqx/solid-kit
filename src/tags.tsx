@@ -6,7 +6,7 @@ import { addTags } from "./tags-model";
 import "./badge.css";
 import "./tags.css";
 
-export type TagsInputProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "children"> & CommonField & {
+export type TagsInputProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "children" | "accept" | "max"> & CommonField & {
   value: readonly string[]; onValueChange: (value: string[]) => void; /** Most tags it takes. */ max?: number | undefined;
   /** Which words may be tags: `text => text.includes("@")`. */ accept?: ((tag: string) => boolean) | undefined; removeLabel?: string | undefined;
 };
