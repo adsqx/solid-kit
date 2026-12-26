@@ -37,7 +37,7 @@ for (const folder of ["test", "demo", "templates"]) for (const name of readdirSy
 writeFileSync(join(work, "tsconfig.json"), readFileSync(join(root, "tsconfig.json"), "utf8").replace('"jsxImportSource": "solid-js"', '"jsxImportSource": "@solidjs/web", "customConditions": ["solid-2"]').replace("solid-2.ts", "solid-1.ts"));
 
 const { scripts } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-const commands = [["node", "--conditions=solid-2", /* as Vite picks Solid */ "--conditions=development", "--experimental-strip-types", "--test", ...readdirSync(join(work, "test")).filter(name => name.endsWith(".test.mjs")).map(name => "test/" + name)], ["npx", "vite", "build", "demo"],
+const commands = [["node", "--conditions=solid-2", "--experimental-strip-types", "--test", ...readdirSync(join(work, "test")).filter(name => name.endsWith(".test.mjs")).map(name => "test/" + name)], ["npx", "vite", "build", "demo"],
   ...[...scripts["test:browser"].matchAll(/test\/\S+\.mjs/g)].map(([file]) => ["node", "--conditions=solid-2", file])].filter(line => !wanted.length || wanted.some(part => line.join(" ").includes(part)));
 const failed = [];
 for (const [command, ...args] of commands) { const code = run(command, args, work); console.log(`[solid 2] exit ${code}: ${[command, ...args].join(" ")}`); if (code) failed.push(args.join(" ")); }
