@@ -1,5 +1,5 @@
 // Days as text, "2026-05-04": no time zone can move them, they sort and compare as they are, and a form sends them unchanged.
-import { For, Show, createMemo, createSignal, createUniqueId, flag, hydrating, isServer, onMount, splitProps, watchDom, type JSX } from "#solid";
+import { For, Show, createMemo, createSignal, createUniqueId, flag, hydrating, isServer, onMount, splitProps, untrack, watchDom, type JSX } from "#solid";
 import { KitButton } from "./button";
 import { FormField, fieldProps, type CommonField } from "./field";
 import { BackIcon, CalendarIcon, NextIcon } from "./icons";
@@ -35,7 +35,7 @@ export function Calendar(props: CalendarProps) {
   const chosen = (): DayRange => own.range ? own.value as DayRange : { from: own.value as Day | undefined, to: own.value as Day | undefined };
   const inside = (day: Day) => (!own.min || day >= own.min) && (!own.max || day <= own.max), free = (day: Day) => inside(day) && !own.off?.(day);
   const clamp = (day: Day) => own.min && day < own.min ? own.min : own.max && day > own.max ? own.max : day;
-  const [cursor, setCursor] = createSignal(clamp(chosen().from ?? today())), [view, setView] = createSignal(cursor().slice(0, 7)), [over, hover] = createSignal<Day>();
+  const [cursor, setCursor] = createSignal(untrack(() => clamp(chosen().from ?? today()))), [view, setView] = createSignal(untrack(cursor).slice(0, 7)), [over, hover] = createSignal<Day>();
   // A server has its own day and its own language: the days come when the page is alive.
   const [here, arrive] = createSignal(!isServer && !hydrating());
   onMount(() => arrive(true));
