@@ -1,5 +1,5 @@
 // A block of code with a button that copies it.
-import { Show, createSignal, onCleanup } from "solid-js";
+import { Show, createSignal, onCleanup } from "#solid";
 import { KitButton } from "./button";
 import { CheckIcon, CopyIcon } from "./icons";
 import { dress, once, root, type Part, type Slot } from "./presentation";

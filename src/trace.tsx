@@ -1,6 +1,6 @@
 // What a model or an agent did on the way to an answer: reasoning, calls of tools, searches, tasks and sources.
 // Write the steps by hand, or give `Trace` plain objects (see trace-model.ts) that follow a stream.
-import { For, Show, createContext, createEffect, createMemo, createSignal, onCleanup, splitProps, untrack, useContext, type Accessor } from "solid-js";
+import { For, Show, createContext, createMemo, createSignal, flag, onCleanup, splitProps, untrack, useContext, watch, type Accessor } from "#solid";
 import { KitButton } from "./button";
 import { Fold } from "./card";
 import { CodeBlock } from "./code";
@@ -31,8 +31,8 @@ function folding(open: () => boolean | undefined, wanted: () => boolean | undefi
 function elapsed(start: () => number | undefined, end: () => number | undefined, running: () => boolean) {
   const [now, setNow] = createSignal<number>();
   const counting = createMemo(() => running() && start() !== undefined && end() === undefined);
-  createEffect(() => {
-    if (!counting()) return;
+  watch(counting, on => {
+    if (!on) return;
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     onCleanup(() => clearInterval(timer));
@@ -62,7 +62,7 @@ export function Trace(props: TraceProps) {
   const [own, rest] = splitProps(props, ["state", "note", "title", "class", "children", "labels", "steps", "onApprove", "renderDetail", "open", "onToggle", "ref"]);
   const data = createMemo(() => own.steps && summary(own.steps));
   const state = () => own.state ?? data()?.state, title = once(own, "title"), note = once(own, "note");
-  const fold = folding(() => own.open, () => { const now = data()?.state; return now === undefined ? undefined : now === "running" || now === "approval"; });
+  const fold = folding(() => own.open as boolean | undefined, () => { const now = data()?.state; return now === undefined ? undefined : now === "running" || now === "approval"; });
   const time = elapsed(() => data()?.reasoning && !data()?.current ? undefined : data()?.start, () => data()?.end, () => data()?.state === "running");
   const words = () => title() ?? (data() && traceTitle(data()!, own.steps!.length, own.labels));
   return <Around.Provider value={{ get labels() { return own.labels; }, get onApprove() { return own.onApprove; }, get renderDetail() { return own.renderDetail; } }}>
@@ -102,7 +102,7 @@ export type TraceStepProps = Omit<Part<HTMLLIElement>, "title"> & {
 /** One step. With `input`, `output`, `detail` or children it opens; without them it is a line, and with `href` a link. */
 export function TraceStep(props: TraceStepProps) {
   const attrs = root(props, ["title", "href", "state", "note", "icon", "input", "output", "inputLabel", "outputLabel", "detail", "startedAt", "endedAt", "onDecide", "open", "autoOpen", "labels", "children"], "kit-step",
-    { get "aria-busy"() { return props.state === "running" || undefined; }, get "data-state"() { return props.state ?? "done"; } }), around = useContext(Around);
+    { get "aria-busy"() { return flag(props.state === "running" || undefined); }, get "data-state"() { return props.state ?? "done"; } }), around = useContext(Around);
   const input = once(props, "input"), output = once(props, "output"), more = once(props, "children"), detail = once(props, "detail"), note = once(props, "note");
   const labels = () => props.labels ?? around.labels, asks = createMemo(() => props.state === "approval" && !!props.onDecide);
   const folds = createMemo(() => has(input()) || has(output()) || has(detail()) || has(more()) || asks());

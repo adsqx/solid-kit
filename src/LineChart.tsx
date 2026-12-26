@@ -1,6 +1,6 @@
 // One line over time with an area, an optional base line, a crosshair and a readout. SVG: a few
 // hundred points, redrawn only when data or width change; the crosshair moves two elements.
-import { For, Show, createMemo, createSignal, createUniqueId, onCleanup, onMount, type JSX } from "solid-js";
+import { For, Show, createMemo, createSignal, createUniqueId, onCleanup, onMount, type JSX } from "#solid";
 import { give, part, root, styleWith, type Part } from "./presentation";
 import "./line.css";
 import { bounds, over, pathOf, pointAt, type ChartPoint } from "./line-model";
@@ -44,7 +44,7 @@ export function LineChart(props: Omit<Part<HTMLDivElement>, "children" | "onPoin
     setAt(x - v.x(v.rows[lo]!.time) < v.x(v.rows[hi]!.time) - x ? lo : hi);
   }
   const step = (by: number) => { const n = props.points.length; setAt(Math.min(n - 1, Math.max(0, (at() < 0 ? n - 1 : at()) + by))); };
-  return <div {...attrs} ref={element => { host = element; give(props.ref, element); }} style={styleWith(props.style, "height", height() + "px")} data-tone={props.tone ?? "flat"} tabIndex={0} role="img" aria-label={props.label}
+  return <div {...attrs} ref={element => { host = element; give(props.ref, element); }} style={styleWith(props.style, "height", height() + "px")} data-tone={props.tone ?? "flat"} tabindex={0} role="img" aria-label={props.label}
     onPointerMove={event => move(event.clientX)} onPointerLeave={() => setAt(-1)} onBlur={() => setAt(-1)}
     onKeyDown={event => { const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key]; if (by) { event.preventDefault(); step(by); } }}>
     <Show when={view()} fallback={<Show when={props.points.length < 2}><p class="kit-line-empty">{props.empty ?? "No data yet"}</p></Show>}>{v => <>

@@ -1,5 +1,5 @@
 // Windows over the page, all on the native <dialog>: what is behind cannot be used, focus stays inside and returns after.
-import { Show, createMemo, createUniqueId, onCleanup, onMount, splitProps, type JSX } from "solid-js";
+import { Show, createMemo, createUniqueId, onCleanup, onMount, splitProps, type JSX } from "#solid";
 import { KitButton } from "./button";
 import { CloseIcon } from "./icons";
 import { layer, leave, lockScroll, type Side } from "./layer";

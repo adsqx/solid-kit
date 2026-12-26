@@ -1,5 +1,4 @@
-import { createMemo, createRenderEffect, mapArray, mergeProps, onMount, splitProps, untrack } from "solid-js";
-import { isServer } from "solid-js/web";
+import { createMemo, isServer, mapArray, mergeProps, splitProps, untrack, watchDom } from "#solid";
 import { Table, type TableProps } from "./data";
 import { keyed, type EachProps } from "./each";
 import { reconcileRows } from "./order";
@@ -37,14 +36,11 @@ export function RankedTable<T>(props: RankedTableProps<T>) {
   // Solid constructs and hydrates the initial markup and owns row lifetimes.
   // After mount only this effect places nodes, so two reconcilers never compete.
   const initial = untrack(rows);
-  onMount(() => {
-    let before = initial;
-    createRenderEffect(() => {
-      const after = rows();
-      if (before === after) return;
-      reconcileRows(body, before as Element[], after as Element[]);
-      before = after;
-    });
-  });
+  let before = initial;
+  watchDom(rows, after => {
+    if (before === after) return;
+    reconcileRows(body, before as Element[], after as Element[]);
+    before = after;
+  }, true);
   return <Table {...rest} parts={parts} data-ranked={rest.stack ? undefined : ""}>{initial}</Table>;
 }

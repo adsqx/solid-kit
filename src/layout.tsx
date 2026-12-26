@@ -1,5 +1,5 @@
 // Lines, frames and moving parts of a page.
-import { createSignal, onCleanup, onMount, splitProps } from "solid-js";
+import { createSignal, onCleanup, onMount, splitProps } from "#solid";
 import { KitButton } from "./button";
 import { BackIcon, NextIcon } from "./icons";
 import { give, invoke, part, root, styleWith, type Part, type Slot } from "./presentation";
@@ -23,7 +23,7 @@ export function AspectRatio(props: Part<HTMLDivElement> & { ratio: number }) {
 /** A box that scrolls, with a thin bar and the keyboard. */
 export function ScrollArea(props: Part<HTMLDivElement> & { label: string }) {
   const attrs = root(props, ["label"], "kit-scroll");
-  return <div tabIndex={0} role="region" aria-label={props.label} {...attrs}/>;
+  return <div tabindex={0} role="region" aria-label={props.label} {...attrs}/>;
 }
 /** Text written by a person or a model: headings, lists, quotes and code get the look of the kit. */
 export function Prose(props: Part<HTMLDivElement>) {
@@ -85,7 +85,7 @@ export function Carousel(props: Omit<Part<HTMLDivElement>, "onChange"> & { label
     onCleanup(() => { size.disconnect(); slides.disconnect(); });
   });
   return <div role="region" aria-roledescription="carousel" aria-label={props.label} {...attrs}>
-    <div tabIndex={0} role="group" aria-label={props.label} {...more} ref={element => { track = element; give(strip.ref, element); }} onScroll={event => { invoke(strip.onScroll, event); look(); }}>{props.children}</div>
+    <div tabindex={0} role="group" aria-label={props.label} {...more} ref={element => { track = element; give(strip.ref, element); }} onScroll={event => { invoke(strip.onScroll, event); look(); }}>{props.children}</div>
     <KitButton look="icon" class="kit-carousel-back" aria-label={props.backLabel ?? "Previous"} disabled={ends()[0]} onClick={() => go(-1)}><BackIcon/></KitButton>
     <KitButton look="icon" class="kit-carousel-next" aria-label={props.nextLabel ?? "Next"} disabled={ends()[1]} onClick={() => go(1)}><NextIcon/></KitButton></div>;
 }

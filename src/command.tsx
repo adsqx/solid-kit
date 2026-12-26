@@ -1,4 +1,4 @@
-import { Show, createMemo, createSignal, createUniqueId, splitProps } from "solid-js";
+import { Show, createMemo, createSignal, createUniqueId, splitProps } from "#solid";
 import { Dialog, type DialogProps } from "./dialog";
 import { InputGroup } from "./field";
 import { SearchIcon } from "./icons";

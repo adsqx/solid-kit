@@ -1,5 +1,4 @@
-import { type JSX, type ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Dynamic, flag, type JSX, type ValidComponent } from "#solid";
 import { fixed, root, type As } from "./presentation";
 import "./button.css";
 
@@ -10,7 +9,7 @@ export type ButtonLook = {
 export type KitButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & ButtonLook & { busy?: boolean | undefined };
 export function KitButton(props: KitButtonProps) {
   const attrs = root(props, ["look", "tone", "busy"], "kit-button", {
-    get type() { return props.type ?? "button"; }, get "data-look"() { return props.look ?? "soft"; }, get "data-tone"() { return props.tone; }, get "aria-busy"() { return props.busy || props["aria-busy"]; },
+    get type() { return props.type ?? "button"; }, get "data-look"() { return props.look ?? "soft"; }, get "data-tone"() { return props.tone; }, get "aria-busy"() { return flag(props.busy || props["aria-busy"]); },
   });
   return <button {...attrs}/>;
 }

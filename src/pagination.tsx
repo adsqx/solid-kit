@@ -1,6 +1,6 @@
 // Page numbers with the far ones left out: buttons, or links when there is an href. Its own file, so that a table with pages
 // does not bring the sidebar and its dialog with it.
-import { For, Show, createMemo, type ValidComponent } from "solid-js";
+import { For, Show, createMemo, flag, type ValidComponent } from "#solid";
 import { KitButton, KitLink } from "./button";
 import { BackIcon, NextIcon } from "./icons";
 import { root, type Part, type Slot } from "./presentation";
@@ -20,7 +20,7 @@ export function Pagination(props: Omit<Part<HTMLElement>, "children" | "onChange
     const there = () => page() >= 1 && page() <= props.pages;
     const same = { get "aria-label"() { return label?.(); }, get "aria-current"() { return !label && props.page === page() ? "page" as const : undefined; }, onClick: () => { if (there()) props.onChange?.(page()); } };
     // At the end an arrow is only said to be off: a button that is really off would drop the focus.
-    return <Show when={props.href && there()} fallback={<KitButton look="quiet" aria-disabled={!there() || undefined} {...same}>{content()}</KitButton>}><KitLink look="quiet" as={props.as as "a"} href={props.href!(page())} {...same}>{content()}</KitLink></Show>;
+    return <Show when={props.href && there()} fallback={<KitButton look="quiet" aria-disabled={flag(!there() || undefined)} {...same}>{content()}</KitButton>}><KitLink look="quiet" as={props.as as "a"} href={props.href!(page())} {...same}>{content()}</KitLink></Show>;
   };
   return <nav aria-label={props.label ?? "Pages"} {...attrs}>
     {go(() => props.page - 1, () => <BackIcon/>, () => props.backLabel ?? "Previous page")}

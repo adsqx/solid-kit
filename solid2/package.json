@@ -1,0 +1,12 @@
+{
+  "name": "kit-on-solid-2",
+  "private": true,
+  "type": "module",
+  "description": "The tools that test the kit for Solid 2, beside the ones for 1.9 in the repository root.",
+  "dependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "@solidjs/web": "2.0.6",
+    "solid-js": "2.0.6",
+    "vite": "8.4.6"
+  }
+}

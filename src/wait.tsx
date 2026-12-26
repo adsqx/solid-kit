@@ -1,5 +1,5 @@
 // Being read, and nothing to show. Their own file: a table shows both without the rest of values.
-import { Show, mergeProps, splitProps } from "solid-js";
+import { Show, mergeProps, splitProps } from "#solid";
 import { cls, root, type Part, type Slot } from "./presentation";
 import "./wait.css";
 

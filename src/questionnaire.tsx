@@ -1,5 +1,5 @@
 // Questions one after another, from a Card, choices and a field.
-import { For, Show, createMemo, createSignal, splitProps } from "solid-js";
+import { For, Show, createMemo, createSignal, splitProps } from "#solid";
 import { KitButton } from "./button";
 import { Card, type CardProps } from "./card";
 import { Checkbox, RadioGroup } from "./choice";
@@ -19,7 +19,7 @@ export function Questionnaire(props: Omit<CardProps, "children" | "title" | "foo
   // The card is a new one at every step: focus goes to it, and a reader says its question.
   const step = (to: number) => { go(to); queueMicrotask(() => box?.focus({ preventScroll: true })); };
   const next = () => { if (last()) asked.onDone(answers()); else step(at() + 1); };
-  return <Show when={question()} keyed>{now => <Card tabIndex={-1} {...card} ref={element => { box = element; give(card.ref, element); }} title={now.title} hint={now.hint} actions={<small class="kit-hint">{at() + 1} / {asked.questions.length}</small>} footer={<div class="kit-question-foot">
+  return <Show when={question()} keyed>{now => <Card tabindex={-1} {...card} ref={element => { box = element; give(card.ref, element); }} title={now.title} hint={now.hint} actions={<small class="kit-hint">{at() + 1} / {asked.questions.length}</small>} footer={<div class="kit-question-foot">
       <KitButton look="quiet" disabled={at() === 0} onClick={() => step(at() - 1)}>{asked.backLabel ?? "Back"}</KitButton>
       <KitButton look="solid" disabled={!answered() && !now.optional} onClick={next}>{!answered() && now.optional ? asked.skipLabel ?? "Skip" : last() ? asked.doneLabel ?? "Done" : asked.nextLabel ?? "Next"}</KitButton></div>}>
     <div class="kit-questions">{now.options && (now.many

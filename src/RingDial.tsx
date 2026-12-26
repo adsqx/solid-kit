@@ -1,6 +1,6 @@
 // Thin instrument ring, as a static SVG: a hairline, 72 ticks, a dashed
 // inner circle and one arc per share. Nothing runs per frame; arcs move only when the data changes.
-import { For, createMemo, type JSX } from "solid-js";
+import { For, createMemo, type JSX } from "#solid";
 
 import { part, root, type Part } from "./presentation";
 import "./ring.css";

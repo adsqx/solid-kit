@@ -1,5 +1,5 @@
 // A conversation, for people or a model. Nothing here knows a protocol: give it text, signals or store fields, from any source.
-import { Show, createSignal, onCleanup, onMount, splitProps, type JSX } from "solid-js";
+import { Show, createSignal, flag, onCleanup, onMount, splitProps, type JSX } from "#solid";
 import { KitButton } from "./button";
 import { Card, type CardProps } from "./card";
 import { InputGroup } from "./field";
@@ -33,7 +33,7 @@ export function ChatLog(props: Part<HTMLDivElement> & { label: string; endLabel?
     size.observe(list); size.observe(box);
     onCleanup(() => size.disconnect());
   });
-  return <div class="kit-chat-frame"><div tabIndex={0} role="log" aria-label={props.label} {...attrs} ref={element => { box = element; give(props.ref, element); }}
+  return <div class="kit-chat-frame"><div tabindex={0} role="log" aria-label={props.label} {...attrs} ref={element => { box = element; give(props.ref, element); }}
     onScroll={event => { invoke(props.onScroll, event); look(); }}><div class="kit-chat-list" ref={list}>{props.children}</div></div>
     <Show when={!end()}><KitButton look="icon" class="kit-chat-end" aria-label={props.endLabel ?? "To the newest message"} onClick={() => { setEnd(true); down(); }}><DownIcon/></KitButton></Show></div>;
 }
@@ -45,7 +45,7 @@ export type BubbleProps = Omit<CardProps, "as" | "title" | "eyebrow" | "hint"> &
 /** One message: a Card with a side. Tools, pictures and a Trace go inside like in any card. */
 export function Bubble(props: BubbleProps) {
   const author = once(props, "author"), time = once(props, "time"), constant = fixed(props, "author") && fixed(props, "time");
-  const attrs = root(bag(props, "rootProps"), [], "kit-bubble", { get "data-from"() { return props.from ?? "them"; }, get "aria-busy"() { return props.busy || undefined; } });
+  const attrs = root(bag(props, "rootProps"), [], "kit-bubble", { get "data-from"() { return props.from ?? "them"; }, get "aria-busy"() { return flag(props.busy || undefined); } });
   const card = root(props, ["from", "author", "time", "lead", "busy", "rootProps"], "kit-bubble-card", { as: "div", get tone() { return props.tone ?? (props.from === "me" ? "accent" : props.from === "plain" ? "ghost" : "plain"); } });
   return <article {...attrs}>
     {slot(props, "lead", lead => <span class="kit-bubble-lead">{lead()}</span>)}

@@ -1,4 +1,4 @@
-import { For, Show, createEffect, createMemo, createSignal, on, onCleanup, onMount, splitProps, untrack, type JSX } from "solid-js";
+import { For, Show, createMemo, createSignal, onCleanup, onMount, splitProps, watch, type JSX } from "#solid";
 import { KitButton } from "./button";
 import { CloseIcon } from "./icons";
 import { leave, windows } from "./layer";
@@ -61,10 +61,10 @@ export function Toaster(props: Part<HTMLElement> & { label?: string | undefined;
     const look = () => setAway(document.hidden);
     region.popover = "manual"; region.showPopover();  // before the first toast: a reader follows only a place that it knows
     look(); document.addEventListener("visibilitychange", look);
-    createEffect(on(windows, () => untrack(raise), { defer: true }));
     onCleanup(() => { region.remove(); document.removeEventListener("visibilitychange", look); });
   });
-  const ids = createMemo<readonly number[]>(before => { const now = notes().map(note => note.id); return now.length === before.length && now.every((id, at) => id === before[at]) ? before : now; }, []);
+  watch(windows, raise, true);
+  const ids = createMemo<readonly number[]>((before = []) => { const now = notes().map(note => note.id); return now.length === before.length && now.every((id, at) => id === before[at]) ? before : now; });
   return <div class="kit-toaster-home" ref={home}><section {...attrs} ref={element => { region = element; give(props.ref, element); }} aria-label={props.label ?? "Notifications"} data-position={props.position ?? "bottom-end"}
     onPointerEnter={event => { invoke(props.onPointerEnter, event); setOver(true); }} onPointerLeave={event => { invoke(props.onPointerLeave, event); setOver(false); }}
     onFocusIn={event => { invoke(props.onFocusIn, event); if (!inside()) from = event.relatedTarget as Element | null; setInside(true); }}

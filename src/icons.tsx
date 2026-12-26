@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "#solid";
 import { adorn } from "./presentation";
 
 const icon = (d: string) => (attrs: JSX.SvgSVGAttributes<SVGSVGElement>) => {

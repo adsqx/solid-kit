@@ -1,5 +1,5 @@
 // Choices. A box, a switch and a round button are one native input each: forms, labels, keys and readers work as they always do.
-import { Show, createEffect, createUniqueId, splitProps, type JSX } from "solid-js";
+import { Show, createUniqueId, flag, splitProps, watch, type JSX } from "#solid";
 import { KitButton, type KitButtonProps } from "./button";
 import { Each } from "./each";
 import { cls, fixed, give, has, invoke, once, root, slot, styleWith, when, type Part, type Slot } from "./presentation";
@@ -18,7 +18,7 @@ function choice(type: "checkbox" | "radio", role: "switch" | undefined, props: C
     },
   });
   let input!: HTMLInputElement;
-  if ("indeterminate" in props) createEffect(() => { input.indeterminate = Boolean(props.indeterminate); });
+  if ("indeterminate" in props) watch(() => Boolean(props.indeterminate), some => { input.indeterminate = some; });
   return <label class={cls("kit-option", props.rootClass)}>
     <input {...attrs}/>
     {/*@once*/ slot(props, "children", label => <span>{label()}{/*@once*/ when(fixed(props, "hint"), () => has(hint()), () => <small id={id}>{hint()}</small>)}</span>)}
@@ -37,7 +37,7 @@ export function RadioGroup<T extends string>(props: Omit<Part<HTMLDivElement>, "
   let host!: HTMLDivElement;
   // The browser has already moved the mark: when the page keeps the old value, it goes back.
   const change = (value: T) => { props.onChange(value); for (const input of host.querySelectorAll("input")) input.checked = input.value === props.value; };
-  return <div role="radiogroup" aria-label={props.label} aria-required={props.required} {...attrs} ref={element => { host = element; give(props.ref, element); }}><Each of={props.options} by={option => option.value}>{option => choice("radio", undefined, {
+  return <div role="radiogroup" aria-label={props.label} aria-required={flag(props.required)} {...attrs} ref={element => { host = element; give(props.ref, element); }}><Each of={props.options} by={option => option.value}>{option => choice("radio", undefined, {
     get name() { return props.name ?? generated; }, value: option().value, get checked() { return props.value === option().value; }, get disabled() { return props.disabled || option().disabled; }, get required() { return props.required; },
     onChange: () => change(option().value), get children() { return option().label; }, get hint() { return option().hint; } })}</Each></div>;
 }
@@ -69,12 +69,12 @@ function buttons<T extends string>(props: ButtonsProps<T>, on: (value: T) => boo
       const way = event.key.endsWith("t") && getComputedStyle(event.currentTarget).direction === "rtl" ? -step : step;
       all[(at + way + all.length) % all.length]!.focus();
     }}>
-    <Each of={props.options} by={option => option.value}>{option => { const extra = props.optionProps?.(option()) ?? {}; return <><button type="button" {...extra} data-tone={option().tone} aria-pressed={on(option().value)}
+    <Each of={props.options} by={option => option.value}>{option => { const extra = props.optionProps?.(option()) ?? {}; return <><button type="button" {...extra} data-tone={option().tone} aria-pressed={flag(on(option().value))}
       disabled={props.disabled || option().disabled} onClick={() => press(option().value)}>{option().label}</button><Show when={props.name && on(option().value)}><input type="hidden" name={props.name} value={option().value} disabled={props.disabled}/></Show></>; }}</Each>
   </div>;
 }
 /** One button that stays pressed. */
 export function Toggle(props: Omit<KitButtonProps, "onChange"> & { pressed: boolean; onChange: (pressed: boolean) => void }) {
   const [own, rest] = splitProps(props, ["pressed", "onChange", "onClick"]);
-  return <KitButton look="quiet" {...rest} aria-pressed={own.pressed} onClick={event => { invoke(own.onClick, event); if (!event.defaultPrevented) own.onChange(!own.pressed); }}/>;
+  return <KitButton look="quiet" {...rest} aria-pressed={flag(own.pressed)} onClick={event => { invoke(own.onClick, event); if (!event.defaultPrevented) own.onChange(!own.pressed); }}/>;
 }

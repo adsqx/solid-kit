@@ -1,12 +1,12 @@
 // A card that opens next to something. One element and one set of rules for a bell, a filter, a date picker, a hover card.
-import { Show, createMemo, createSignal, createUniqueId, onCleanup, onMount, splitProps, untrack, type JSX } from "solid-js";
+import { Show, createMemo, createSignal, createUniqueId, flag, onCleanup, onMount, splitProps, untrack, type JSX, type Flag } from "#solid";
 import { float, layer, leave, left, type Align, type Placement, type Side } from "./layer";
-import { bag, cls, give, invoke, once, root, type Look, type Part, type Slot } from "./presentation";
+import { bag, cls, give, invoke, named, once, root, type Look, type Part, type Slot } from "./presentation";
 import "./card.css";
 import "./popover.css";
 
 /** What a trigger needs to open a panel and to say so: spread it on any button. */
-export type TriggerProps = { onClick: (event: MouseEvent) => void; "aria-expanded": boolean; "aria-controls": string | undefined; "aria-haspopup": "dialog" | "menu" };
+export type TriggerProps = { onClick: (event: MouseEvent) => void; "aria-expanded": Flag; "aria-controls": string | undefined; "aria-haspopup": "dialog" | "menu" };
 export type PopoverProps = Look & {
   /** Leave `open` out and the panel opens itself: `trigger={t => <KitButton {...t}>Filter</KitButton>}`. */
   open?: boolean | undefined; onClose?: (() => void) | undefined; onOpenChange?: ((open: boolean) => void) | undefined;
@@ -27,7 +27,7 @@ export function Popover(props: PopoverProps) {
   const own = bag(props, "rootProps"), attrs = root(own, ["ref", "onFocusOut"], "kit-popover");
   const trigger: TriggerProps = {
     onClick: event => { if (!event.defaultPrevented) set(!open()); }, "aria-haspopup": "dialog",
-    get "aria-expanded"() { return open(); }, get "aria-controls"() { return open() ? props.panelId ?? id : undefined; },
+    get "aria-expanded"() { return flag(open()); }, get "aria-controls"() { return open() ? props.panelId ?? id : undefined; },
   };
   return <div {...attrs} ref={element => { host = element; give(own.ref, element); }}
     onFocusOut={event => {
@@ -52,7 +52,7 @@ export function Panel(props: Look & {
   /** The focus goes in when it opens. */ enter?: boolean | undefined; /** Where the focus goes when it was inside at the end. */ back?: (() => void) | undefined;
 }) {
   let panel!: HTMLDivElement, pressed = false;
-  const [own, rest] = splitProps(bag(props, "attrs"), ["class", "classList", "style", "ref"]);
+  const [own, rest] = splitProps(bag(props, "attrs") as Part<HTMLDivElement> & Look, ["class", "classList", "style", "ref"]);
   onMount(() => {
     layer({ inside: node => panel.contains(node) || Boolean(props.inside?.(node)), close: why => { pressed = why === "outside"; props.onClose(why); } });
     float(panel, props.anchor, props.placement);
@@ -63,8 +63,8 @@ export function Panel(props: Look & {
       leave(panel);
     });
   });
-  return <div data-tone="raised" tabindex="-1" {...rest} ref={element => { panel = element; give(own.ref, element); }} id={props.id ?? rest.id} class={cls(cls("kit-popover-panel kit-card", own.class), props.class)}
-    classList={props.classList ?? own.classList} style={props.style ?? own.style ?? {}} role={props.role ?? "dialog"} aria-label={props.label}>{props.children}</div>;
+  return <div data-tone="raised" tabindex="-1" {...rest} ref={element => { panel = element; give(own.ref, element); }} id={props.id ?? rest.id} class={cls(cls(cls("kit-popover-panel kit-card", own.class), props.class), named(props.classList ?? own.classList))}
+    style={props.style ?? own.style ?? {}} role={props.role ?? "dialog"} aria-label={props.label}>{props.children}</div>;
 }
 
 let last = 0;
@@ -101,7 +101,7 @@ export function Tooltip(props: HoverProps & Look & { text: Slot }) {
       float(tip, open.anchor, () => ({ side: props.side ?? "top", align: props.align ?? "center" }));
       onCleanup(() => leave(tip));
     });
-    return <span role="tooltip" id={id} ref={tip} class={cls("kit-tooltip", props.class)} classList={props.classList} style={props.style ?? {}}>{props.text}</span>;
+    return <span role="tooltip" id={id} ref={tip} class={cls(cls("kit-tooltip", props.class), named(props.classList))} style={props.style ?? {}}>{props.text}</span>;
   });
 }
 /** A card with more about a link or a name; the pointer may move onto it. Never the only way to what it says. */

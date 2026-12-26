@@ -11,6 +11,12 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "imports": {
+    "#solid": {
+      "solid-2": "./src/solid-2.ts",
+      "default": "./src/solid-1.ts"
+    }
+  },
   "exports": {
     ".": {
       "types": "./src/index.tsx",

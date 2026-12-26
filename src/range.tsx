@@ -1,5 +1,5 @@
 // Two ends of a range on one line: a price from-to, hours, sizes. Two native ranges, so keys and readers work as with one.
-import { splitProps } from "solid-js";
+import { splitProps } from "#solid";
 import { moveEnd, nearest, percent, valueAt, type Range } from "./range-model";
 import { root, styleWith, type Part } from "./presentation";
 import "./range.css";

@@ -1,6 +1,5 @@
 // Ways through an app. Rows of a sidebar and of a menu are the same element with the same look.
-import { For, Show, createSignal, onCleanup, onMount, type ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { For, Show, createSignal, onCleanup, onMount, Dynamic, type ValidComponent } from "#solid";
 import { KitLink } from "./button";
 import { Sheet } from "./dialog";
 import { dress, fixed, root, slot, type As, type Part, type Slot } from "./presentation";

@@ -1,5 +1,5 @@
 // Where one is in something done in turns: a checkout, a setup. Done steps can be gone back to.
-import { Show, splitProps } from "solid-js";
+import { Show, splitProps } from "#solid";
 import { Each } from "./each";
 import { root, type Part } from "./presentation";
 import "./steps.css";

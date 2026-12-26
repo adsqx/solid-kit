@@ -1,5 +1,5 @@
 // Several short words typed one by one: tags, e-mail addresses, keywords. Enter or a comma adds, a paste adds all.
-import { For, createSignal, splitProps, type JSX } from "solid-js";
+import { For, createSignal, splitProps, type JSX } from "#solid";
 import { FormField, fieldProps, type CommonField } from "./field";
 import { give, invoke } from "./presentation";
 import { addTags } from "./tags-model";
@@ -14,7 +14,7 @@ export function TagsInput(props: TagsInputProps) {
   const [field, own, rest] = splitProps(props, fieldProps, ["value", "onValueChange", "max", "accept", "removeLabel", "name", "onKeyDown", "onPaste", "onBlur", "ref"]);
   const [draft, setDraft] = createSignal("");
   let input!: HTMLInputElement;
-  const locked = () => !!(rest.disabled || rest.readonly || rest.readOnly);
+  const locked = () => !!(rest.disabled || rest.readonly || (rest as { readOnly?: boolean }).readOnly);
   const add = (text: string) => {
     const made = addTags(own.value, text, own);
     setDraft(made.left);

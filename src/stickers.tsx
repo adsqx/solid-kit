@@ -1,6 +1,6 @@
 // Decoration with a hand in it: stickers, stamps, a highlighter, a running strip and a hand of cards. All of it is CSS over
 // one or two elements; only a sticker that can be moved brings a few lines of script.
-import { createEffect, createUniqueId, onCleanup } from "solid-js";
+import { createUniqueId, onCleanup, watch } from "#solid";
 import { drag } from "./drag";
 import { give, root, styleWith, type Part, type Slot } from "./presentation";
 import "./stickers.css";
@@ -16,7 +16,7 @@ export function Sticker(props: Part<HTMLSpanElement> & Turned & { shape?: "label
     get "data-shape"() { return props.shape ?? "label"; }, get "data-tone"() { return props.tone ?? "accent"; }, get "data-motion"() { return props.motion; }, get "data-movable"() { return props.movable || undefined; },
     get style() { return turned(props); }, ref: (node: HTMLSpanElement) => { element = node; give(props.ref, node); },
   });
-  if (props.movable !== undefined) createEffect(() => { if (props.movable) onCleanup(drag(element)); });
+  if (props.movable !== undefined) watch(() => props.movable, on => { if (on) onCleanup(drag(element)); });
   return <span {...attrs}/>;
 }
 
@@ -38,7 +38,7 @@ export function Marker(props: Part<HTMLElement> & { motion?: boolean | undefined
 /** A strip that runs round and round; it stops under the pointer and in focus, and stands still for people who want less motion. */
 export function Marquee(props: Part<HTMLDivElement> & { label: string }) {
   const attrs = root(props, ["label", "children"], "kit-marquee");
-  return <div role="group" tabIndex={0} aria-label={props.label} {...attrs}><div>{props.children}</div><div aria-hidden="true" inert>{props.children}</div></div>;
+  return <div role="group" tabindex={0} aria-label={props.label} {...attrs}><div>{props.children}</div><div aria-hidden="true" inert>{props.children}</div></div>;
 }
 
 /** Up to seven things held like cards; the one that is pointed at comes out. */

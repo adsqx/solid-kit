@@ -1,5 +1,5 @@
 // Tabs: the parts stay separate, so the list can sit in a card's header and the panels anywhere under it.
-import { createContext, createEffect, createSignal, createUniqueId, untrack, useContext, type Accessor, type JSX } from "solid-js";
+import { createContext, createSignal, createUniqueId, flag, useContext, watch, type Accessor, type JSX } from "#solid";
 import { give, invoke, root } from "./presentation";
 import "./tabs.css";
 
@@ -69,9 +69,9 @@ export function TabsList(props: TabsListProps) {
   let list!: HTMLDivElement;
   const enabledTabs = () => Array.from(list.querySelectorAll<HTMLButtonElement>("button[data-kit-tab]"))
     .filter(tab => !tab.disabled && tab.closest("[data-kit-tablist]") === list);
-  createEffect(() => {
-    const now = state.value(), tabs = enabledTabs().map(tab => tab.dataset["kitTab"]!);
-    if (now === undefined && tabs[0] !== undefined) untrack(() => state.select(tabs[0]!));
+  watch(state.value, now => {
+    const tabs = enabledTabs().map(tab => tab.dataset["kitTab"]!);
+    if (now === undefined && tabs[0] !== undefined) state.select(tabs[0]);
     else state.setStop(tabs.includes(now!) ? now : tabs[0]);
   });
   const navigate: JSX.EventHandler<HTMLDivElement, KeyboardEvent> = event => {
@@ -105,8 +105,8 @@ export function TabsTrigger(props: TabsTriggerProps) {
   const attrs = root(props, ["value", "onClick", "onFocus"], "kit-tabs-trigger");
   const selected = () => state.value() === props.value;
   return <button {...attrs} data-kit-tab={props.value} type="button" role="tab"
-    id={state.triggerId(props.value)} aria-selected={selected()} aria-controls={state.panelId(props.value)}
-    tabIndex={(state.focusValue() ?? state.stop()) === props.value && !props.disabled ? 0 : -1}
+    id={state.triggerId(props.value)} aria-selected={flag(selected())} aria-controls={state.panelId(props.value)}
+    tabindex={(state.focusValue() ?? state.stop()) === props.value && !props.disabled ? 0 : -1}
     onFocus={event => {
       invoke(props.onFocus, event);
       if (!event.defaultPrevented && !props.disabled) {
@@ -124,6 +124,6 @@ export type TabsPanelProps = Omit<NativeDiv, "role" | "aria-labelledby" | "id" |
 export function TabsPanel(props: TabsPanelProps) {
   const state = useTabs();
   const attrs = root(props, ["value"], "kit-tabs-panel");
-  return <div tabIndex={0} {...attrs} role="tabpanel"
+  return <div tabindex={0} {...attrs} role="tabpanel"
     id={state.panelId(props.value)} aria-labelledby={state.triggerId(props.value)} hidden={state.value() !== props.value}/>;
 }
