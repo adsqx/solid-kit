@@ -17,7 +17,9 @@ export function Toast({ title, tone = "flat", actions, closeLabel, onClose, chil
       parts?.close?.onClick?.(event); if (!event.defaultPrevented) onClose();
     }}><CloseIcon/></KitButton></div>;
 }
-export type Note = { id: number; title: Slot; text?: Slot; tone?: Tone | undefined; actions?: ((close: () => void) => Slot) | undefined; /** ms on the screen; 0 stays until closed */ time?: number | undefined };
+/** A button in a toast, such as Undo. A press also closes the toast. */
+export type ToastAction = { label: string; run: () => void };
+export type Note = { id: number; title: Slot; text?: Slot; tone?: Tone | undefined; /** The same list as in Solid and Angular. A function draws something else. */ actions?: readonly ToastAction[] | ((close: () => void) => Slot) | undefined; /** ms on the screen; 0 stays until closed */ time?: number | undefined };
 const empty: readonly Note[] = [];
 let notes = empty;
 const listeners = new Set<() => void>();
@@ -78,7 +80,8 @@ export function Toaster(props: Part<HTMLElement> & { label?: string | undefined;
       const close = () => toast.close(note.id);
       return <Fragment key={note.id}><Timer id={note.id} time={note.time ?? time} held={over || inside || away}/>
         {i >= all.length - limit && <Toast role={note.tone === "down" ? "alert" : "none"} title={note.title} tone={note.tone} closeLabel={closeLabel}
-          onClose={close} actions={note.actions?.(close)}>{note.text}</Toast>}</Fragment>;
+          onClose={close} actions={typeof note.actions === "function" ? note.actions(close) : note.actions?.map(action =>
+            <KitButton key={action.label} look="quiet" onClick={() => { action.run(); close(); }}>{action.label}</KitButton>)}>{note.text}</Toast>}</Fragment>;
     })}</div>
   </section>;
   return <div className="kit-toaster-home">{place ? createPortal(content, place) : content}</div>;

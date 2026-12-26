@@ -2,6 +2,7 @@
 // Nothing inside the adapter imports this file, and no module here re-exports another component's.
 export * from "./icons.js";
 export * from "./primitives.js";
+export * from "./alert.js";
 export * from "./fold.js";
 export * from "./charts.js";
 export * from "./bar-chart.js";
@@ -20,6 +21,7 @@ export * from "./tags.js";
 export * from "./files.js";
 export * from "./steps.js";
 export * from "./popup.js";
+export * from "./popup-content.js";
 export * from "./dialog.js";
 export * from "./notifications.js";
 export * from "./picker.js";

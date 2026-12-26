@@ -76,7 +76,7 @@ export function Slider({ label, value, min, max, step = 1, text, onInput, inputP
   labelProps?: Part<HTMLSpanElement> | undefined; outputProps?: Native<"output"> | undefined;
 }) {
   const at = (max > min ? (value - min) / (max - min) * 100 : 0) + "%";
-  return <label {...part("kit-slider", rest)}><span {...labelProps}>{label}</span><output {...outputProps}>{text ?? value}</output>
+  return <label {...part("kit-slider", rest)}><span {...labelProps}>{label}</span><output aria-hidden="true" {...outputProps}>{text ?? value}</output>
     <input {...inputProps} type="range" aria-label={inputProps?.["aria-label"] ?? label} min={min} max={max} step={step} value={value}
       aria-valuetext={text} style={css(inputProps?.style, { "--at": at })} onChange={event => {
         inputProps?.onChange?.(event);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, NgZone, afterNextRender, inject } from "@angular/core";
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, NgZone, afterNextRender, booleanAttribute, inject } from "@angular/core";
 import { bounds, over, pathOf, pointAt, type ChartPoint } from "../../src/line-model.js";
 import { stamps } from "../../src/time.js";
 import { clamp, hostElement, uid } from "./shared.js";
@@ -6,10 +6,12 @@ import type { Tone } from "./primitives.js";
 
 @Component({selector:"kit-sparkline,[kitSparkline]", changeDetection: ChangeDetectionStrategy.OnPush,
   host:{class:"kit-spark","[attr.role]":"said ? 'img' : null","[attr.aria-label]":"said",
-    "[attr.aria-hidden]":"said ? null : true","[attr.data-tone]":"tone"},
+    "[attr.aria-hidden]":"said ? null : true","[attr.data-tone]":"tone","[attr.data-fill]":"fill || null"},
   template:`<svg viewBox="0 0 100 24" preserveAspectRatio="none"><path [attr.d]="path"/></svg>`})
 export class Sparkline {
   @Input() tone: Tone = "flat";
+  /** As wide and as high as its box. */
+  @Input({transform:booleanAttribute}) fill = false;
   @Input() label?: string;
   @Input("aria-label") ariaLabel?: string;
   get said() { return this.label ?? this.ariaLabel; }
@@ -64,7 +66,7 @@ export class RingDial {
 
 export { thin } from "../../src/line-model.js";
 export type { ChartPoint } from "../../src/line-model.js";
-function layout(rows: readonly ChartPoint[], width:number, height:number, format:(n:number)=>string, base?:number, past: readonly ChartPoint[]=[]) {
+function layout(rows: readonly ChartPoint[], width:number, height:number, format:(n:number)=>string, base:number|undefined, past: readonly ChartPoint[]=[], dates:ReturnType<typeof stamps>) {
   if (rows.length<2 || width<40) return;
   const [lo,hi]=bounds([rows,past],base);
   const pad=(hi-lo || Math.abs(hi)*.002 || 1)*.1, max=hi+pad;
@@ -72,7 +74,7 @@ function layout(rows: readonly ChartPoint[], width:number, height:number, format
   const edge=width-Math.min(width*.3,Math.max(...ticks.map(t=>t.label.length))*7+12);
   const from=rows[0]!.time, last=rows.at(-1)!, span=Math.max(1,last.time-from);
   const x=(t:number)=>(t-from)/span*edge, y=(v:number)=>12+(max-v)/(hi-lo+2*pad)*(height-36);
-  const stamp=span>2*86_400_000 ? stamps().day : stamps().minute;
+  const stamp=span>2*86_400_000 ? dates.day : dates.minute;
   const times=[0,.5,1].map((f,i)=>({x:f*edge,label:stamp.format(from+span*f),anchor:["start","middle","end"][i]}));
   const line=pathOf(rows,edge,x,y);
   return {past:past.length>1 ? pathOf(past,edge,over(past,edge),y) : "",part:(t:number)=>(t-from)/span,x,y,edge,ticks,times,line,rows,last,area:line+"L"+x(last.time).toFixed(1)+" "+(height-24)+"L0 "+(height-24)+"Z"};
@@ -122,6 +124,8 @@ export class LineChart {
   @Input() beforeLabel = "Before";
   @Input() tone: Tone = "flat";
   @Input() height = 230;
+  /** The language of the dates. Without it the nearest `lang` of the page. */
+  @Input() locale?: string;
   @Input() empty = "No data yet";
   readonly id = uid();
   private readonly ref = inject(ChangeDetectorRef);
@@ -149,14 +153,14 @@ export class LineChart {
     }));
   }
   ngOnChanges() {
-    this.view = layout(this.points,this.width,this.height,this.format,this.base,this.before);
+    this.view = layout(this.points,this.width,this.height,this.format,this.base,this.before,stamps(this.locale,this.host));
     this.select(Math.min(this.at,this.points.length-1));
   }
   select(i:number) {
     const v=this.view, p=v?.rows[i], was=v && p && pointAt(this.before ?? [],v.part(p.time));
     this.at=i;
     this.hit = v && p ? {x:v.x(p.time),y:v.y(p.value),left:clamp(v.x(p.time),74,this.width-84),
-      text:this.format(p.value),time:stamps().moment.format(p.time),delta:this.base != null ? this.compare?.(p.value,this.base) : undefined,was:was && this.format(was.value)} : undefined;
+      text:this.format(p.value),time:stamps(this.locale,this.host).moment.format(p.time),delta:this.base != null ? this.compare?.(p.value,this.base) : undefined,was:was && this.format(was.value)} : undefined;
   }
   private readonly move = (event:PointerEvent) => {
     const v=this.view;

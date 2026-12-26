@@ -63,7 +63,7 @@ export function sortRows<T>(rows:readonly T[],columns:readonly Column<T>[],sort?
     <table [attr.data-stack]="stack && !height || null" [attr.aria-rowcount]="height || pageSize ? rows.length+1 : null" [attr.aria-busy]="loading || null">
       <thead><tr [attr.aria-rowindex]="height || pageSize ? 1 : null">
         @if (selected) {
-          <th class="kit-data-pick"><input class="kit-check" type="checkbox" [attr.aria-label]="allLabel" [checked]="all" [indeterminate]="partial" (change)="choose($event)"></th>
+          <th class="kit-data-pick"><label class="kit-option"><input class="kit-check" type="checkbox" [attr.aria-label]="allLabel" [checked]="all" [indeterminate]="partial" (change)="choose($event)"></label></th>
         }
         @for (col of visibleColumns; track col.id; let i = $index) {
           <th scope="col" [attr.data-left]="left(col,i)" [style.width]="col.width" [attr.aria-label]="col.label"
@@ -77,8 +77,8 @@ export function sortRows<T>(rows:readonly T[],columns:readonly Column<T>[],sort?
         @if (height && start) {<tr class="kit-table-gap" aria-hidden="true" [style.height.px]="start*rowHeight"></tr>}
         @for (row of shown; track by(row); let index = $index) {
           <tr [attr.aria-rowindex]="height || pageSize ? start+index+2 : null" [attr.aria-selected]="selected?.has(by(row))">
-            @if (selected) {<td class="kit-data-pick"><input class="kit-check" type="checkbox"
-              [attr.aria-label]="selectLabel ? selectLabel(row) : 'Row ' + by(row)" [checked]="selected.has(by(row))" (change)="choose($event,by(row))"></td>}
+            @if (selected) {<td class="kit-data-pick"><label class="kit-option"><input class="kit-check" type="checkbox"
+              [attr.aria-label]="selectLabel ? selectLabel(row) : 'Row ' + by(row)" [checked]="selected.has(by(row))" (change)="choose($event,by(row))"></label></td>}
             @for (col of visibleColumns; track col.id; let i = $index) {
               <td [attr.data-label]="stack ? col.label ?? col.head : null" [attr.data-left]="left(col,i)" [attr.data-tone]="col.tone?.(row)">
                 @if (col.template) {

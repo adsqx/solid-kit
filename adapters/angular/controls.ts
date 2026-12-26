@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Injector, Input, Outp
 import { clamp, hostElement, uid } from "./shared.js";
 
 @Component({selector:"kit-slider,label[kitSlider]",changeDetection:ChangeDetectionStrategy.OnPush,host:{class:"kit-slider"},
-  template:`<span>{{label}}</span><output>{{text ?? value}}</output>
+  template:`<span>{{label}}</span><output aria-hidden="true">{{text ?? value}}</output>
     <input #control type="range" [attr.aria-label]="label" [attr.name]="name" [attr.aria-valuetext]="text"
       [min]="min" [max]="max" [step]="step" [value]="value" [disabled]="disabled" [style.--at]="at"
       (input)="valueChange.emit(control.valueAsNumber)">`})

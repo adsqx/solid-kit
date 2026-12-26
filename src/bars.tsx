@@ -20,9 +20,10 @@ export function BarChart(props: Omit<Part<HTMLDivElement>, "children"> & { bars:
     <Show when={at() >= 0 && props.bars[at()]}>{bar => <div role="status" {...tip} style={{ left: `clamp(3.5rem, ${(at() + .5) / props.bars.length * 100}%, 100% - 3.5rem)` }}><strong>{say(bar().value)}</strong><span>{bar().label}</span></div>}</Show></div>;
 }
 
-/** The shape of a series in a line of text or a table cell. The numbers belong next to it. */
-export function Sparkline(props: Omit<Part<HTMLSpanElement>, "children"> & { values: readonly number[]; label?: string | undefined; tone?: "up" | "down" | "flat" | undefined }) {
-  const said = () => props.label ?? props["aria-label"], attrs = root(props, ["values", "label", "tone"], "kit-spark", {
+/** The shape of a series in a line of text or a table cell. The numbers belong next to it. `fill`: as wide and as high as its box. */
+export function Sparkline(props: Omit<Part<HTMLSpanElement>, "children"> & { values: readonly number[]; label?: string | undefined; tone?: "up" | "down" | "flat" | undefined; fill?: boolean | undefined }) {
+  const said = () => props.label ?? props["aria-label"], attrs = root(props, ["values", "label", "tone", "fill"], "kit-spark", {
+    get "data-fill"() { return props.fill || undefined; },
     get role() { return said() ? "img" : undefined; }, get "aria-label"() { return said(); }, get "aria-hidden"() { return said() ? undefined : "true"; }, get "data-tone"() { return props.tone ?? "flat"; },
   });
   const path = createMemo(() => { const values = props.values; let low = Infinity, high = -Infinity; for (const value of values) { if (value < low) low = value; if (value > high) high = value; }

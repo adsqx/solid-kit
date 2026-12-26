@@ -10,7 +10,7 @@ export { Alert, Badge, DotMeter, DotStrip, Empty, Kbd, Message, Progress, Skelet
 export { HoverCard, Popover, Tooltip, type PopoverProps, type TriggerProps } from "./popover";
 export type { Align, Side } from "./layer";
 export { AlertDialog, Dialog, Sheet, type DialogProps } from "./dialog";
-export { Toast, Toaster, toast, type Note, type ToastProps } from "./toast";
+export { Toast, Toaster, toast, type Note, type ToastAction, type ToastProps } from "./toast";
 export { CodeField, Field, FormField, InputGroup, SelectField, Slider, TextAreaField, TextField, type ControlState, type FieldParts, type SelectFieldProps, type TextAreaFieldProps, type TextFieldProps } from "./field";
 export { NumberField, type NumberFieldProps } from "./number";
 export { ColorField, type ColorFieldProps, type ColorLabels } from "./color";

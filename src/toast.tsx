@@ -16,7 +16,9 @@ export function Toast(props: ToastProps) {
     {props.actions}<KitButton look="icon" {...given} aria-label={props.closeLabel} onClick={event => { invoke(button.onClick, event); if (!event.defaultPrevented) props.onClose(); }}><CloseIcon/></KitButton></div>;
 }
 
-export type Note = { id: number; title: Slot; text?: Slot; tone?: Tone | undefined; actions?: ((close: () => void) => Slot) | undefined; /** ms on the screen; 0 stays until closed */ time?: number | undefined };
+/** A button in a toast, such as Undo. A press also closes the toast. */
+export type ToastAction = { label: string; run: () => void };
+export type Note = { id: number; title: Slot; text?: Slot; tone?: Tone | undefined; /** The same list as in React and Angular. A function draws something else. */ actions?: readonly ToastAction[] | ((close: () => void) => Slot) | undefined; /** ms on the screen; 0 stays until closed */ time?: number | undefined };
 const [notes, writeNotes] = createSignal<readonly Note[]>([]), setNotes = (change: (all: readonly Note[]) => readonly Note[]) => apart(() => { writeNotes(change); });
 let next = 0;
 /** Says it from anywhere: toast("Saved"). One <Toaster/> on the page shows them. Call it in handlers, never while a server renders. */
@@ -75,10 +77,12 @@ export function Toaster(props: Part<HTMLElement> & { label?: string | undefined;
       const note = () => shown = find() ?? shown, close = () => toast.close(id);
       return <><Timer time={note().time ?? props.time ?? 5000} held={held()} end={close}/>
         <Show when={index() >= ids().length - (props.limit ?? 4)}><Shown onEnter={raise} onLeave={pass}
-          role={note().tone === "down" ? "alert" : "none"} title={note().title} tone={note().tone} closeLabel={props.closeLabel ?? "Close"} onClose={close} actions={note().actions?.(close)}>{note().text}</Shown></Show></>;
+          role={note().tone === "down" ? "alert" : "none"} title={note().title} tone={note().tone} closeLabel={props.closeLabel ?? "Close"} onClose={close} actions={drawActions(note().actions, close)}>{note().text}</Shown></Show></>;
     }}</For></div>
   </section></div>;
 }
+const drawActions = (actions: Note["actions"], close: () => void): Slot => typeof actions === "function" ? actions(close) :
+  actions?.map(action => <KitButton look="quiet" onClick={() => { action.run(); close(); }}>{action.label}</KitButton>);
 function Shown(props: ToastProps & { onEnter: () => void; onLeave: () => void }) {
   let card!: HTMLDivElement;
   const [own, rest] = splitProps(props, ["onEnter", "onLeave"]);

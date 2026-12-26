@@ -46,9 +46,10 @@ export function Skeleton({ lines, style, ...rest }: Plain & { lines?: number | u
 export function Message({ tone = "flat", ...rest }: Part<HTMLParagraphElement> & { tone?: Tone | undefined }) {
   return <p role={tone === "down" ? "alert" : "status"} {...part("kit-message", rest)} data-tone={tone}/>;
 }
-export function Alert({ title, tone = "flat", icon, actions, children, ...rest }: Omit<Box, "title"> & { title: Slot; tone?: Tone | undefined; icon?: Slot; actions?: Slot }) {
+export function Alert({ title, tone = "flat", icon, actions, onClose, closeLabel = "Close", children, ...rest }: Omit<Box, "title" | "onClose"> & { title: Slot; tone?: Tone | undefined; icon?: Slot; actions?: Slot; onClose?: (() => void) | undefined; closeLabel?: string | undefined }) {
   return <div role="note" {...part("kit-message kit-alert", rest)} data-tone={tone}>
     {has(icon) && <span className="kit-alert-icon" aria-hidden="true">{icon}</span>}
     <div><strong>{title}</strong>{has(children) && <div>{children}</div>}</div>{actions}
+    {onClose && <button type="button" className="kit-alert-close" aria-label={closeLabel} onClick={() => onClose()}>×</button>}
   </div>;
 }

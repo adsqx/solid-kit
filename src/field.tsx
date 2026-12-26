@@ -76,7 +76,8 @@ export function SelectField(props: SelectFieldProps) {
   return frame(props, "kit-field", state => { const attrs = root(props, fieldProps, "", state); return <select {...attrs}/>; });
 }
 
-/** A number picked by dragging. `text` says the value in words when a bare number is not enough. */
+/** A number picked by dragging. `text` says the value in words when a bare number is not enough. A reader hears the value from
+ * the control, so the number next to the label is for the eyes only. */
 export function Slider(props: Omit<Part<HTMLLabelElement>, "onInput" | "children"> & {
   label: string; value: number; min: number; max: number; step?: number | undefined; text?: string | undefined; onInput: (value: number) => void;
   inputProps?: Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "min" | "max" | "step" | "onInput"> | undefined;
@@ -84,7 +85,7 @@ export function Slider(props: Omit<Part<HTMLLabelElement>, "onInput" | "children
 }) {
   const attrs = root(props, ["label", "value", "min", "max", "step", "text", "onInput", "inputProps", "labelProps", "outputProps"], "kit-slider");
   const at = () => (props.max > props.min ? (props.value - props.min) / (props.max - props.min) * 100 : 0) + "%";
-  return <label {...attrs}><span {...props.labelProps}>{props.label}</span><output {...props.outputProps}>{props.text ?? props.value}</output>
+  return <label {...attrs}><span {...props.labelProps}>{props.label}</span><output aria-hidden="true" {...props.outputProps}>{props.text ?? props.value}</output>
     <input {...props.inputProps} type="range" aria-label={props.inputProps?.["aria-label"] ?? props.label} min={props.min} max={props.max} step={props.step ?? 1}
       value={props.value} aria-valuetext={props.text} style={styleWith(props.inputProps?.style, "--at", at())}
       onInput={event => props.onInput(event.currentTarget.valueAsNumber)}/></label>;

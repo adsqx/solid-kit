@@ -14,7 +14,8 @@
 .kit-table tr.chosen > * {background:color-mix(in srgb,var(--accent) 9%,transparent);}
 @container kit-table (max-width:470px) {
   table[data-stack],table[data-stack] tbody {display:block;}
-  table[data-stack] thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  /* Each cell says its own name here. A heading that nobody sees must not hold the focus either. */
+  table[data-stack] thead {display:none;}
   table[data-stack] tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem .8rem;padding:.8rem 0;border-top:1px solid var(--border);} table[data-stack] tr:first-child {border-top:0;padding-top:.2rem;}
   table[data-stack] :is(th,td) {min-width:0;padding:0;border:0;overflow:hidden;text-align:left;text-overflow:ellipsis;}
   table[data-stack] [data-label]::before {content:attr(data-label);display:block;color:var(--muted);font-size:.7rem;}

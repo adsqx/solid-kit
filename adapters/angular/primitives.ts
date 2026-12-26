@@ -132,10 +132,6 @@ export class Message { @Input() tone: Tone = "flat"; }
   template:`<ng-content select="[kitLead]"/><strong>{{title}}</strong><ng-content/>`})
 export class Empty { @Input({required:true}) title!: Text; }
 
-@Component({selector:"kit-alert,[kitAlert]",changeDetection:ChangeDetectionStrategy.OnPush,
-  host:{"[attr.title]":"null",class:"kit-message kit-alert",role:"note","[attr.data-tone]":"tone"},
-  template:`<ng-content select="[kitLead]"/><div><strong>{{title}}</strong><div><ng-content/></div></div><ng-content select="[kitActions]"/>`})
-export class Alert { @Input({required:true}) title!: Text; @Input() tone: Tone = "flat"; }
 
 @Component({selector:"kit-wait,[kitWait]",changeDetection:ChangeDetectionStrategy.OnPush,
   host:{"[class.kit-waiting]":"!!label","[class.kit-wait]":"!label","[attr.role]":"label ? 'status' : null","[attr.aria-hidden]":"label ? null : true"},

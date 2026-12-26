@@ -35,15 +35,15 @@ export function BarChart({ bars, label, format = String, signed, height = "12rem
       <strong>{format(hit.value)}</strong><span>{hit.label}</span></div>}
   </div>;
 }
-export const Sparkline = /* @__PURE__ */ memo(function Sparkline({ values, "aria-label": said, label = said, tone = "flat", ...rest }: Omit<Part<HTMLSpanElement>, "children"> & {
-  values: readonly number[]; label?: string | undefined; tone?: "up" | "down" | "flat" | undefined;
+export const Sparkline = /* @__PURE__ */ memo(function Sparkline({ values, "aria-label": said, label = said, tone = "flat", fill, ...rest }: Omit<Part<HTMLSpanElement>, "children"> & {
+  values: readonly number[]; label?: string | undefined; tone?: "up" | "down" | "flat" | undefined; /** As wide and as high as its box. */ fill?: boolean | undefined;
 }) {
   const path = useMemo(() => {
     let low = Infinity, high = -Infinity;
     for (const value of values) { if (value < low) low = value; if (value > high) high = value; }
     return values.map((value, i) => `${i ? "L" : "M"}${(i / Math.max(1, values.length - 1) * 100).toFixed(1)} ${(22 - (value - low) / (high - low || 1) * 20).toFixed(1)}`).join("");
   }, [values]);
-  return <span {...part("kit-spark", rest)} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-tone={tone}>
+  return <span {...part("kit-spark", rest)} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-tone={tone} data-fill={fill || undefined}>
     <svg viewBox="0 0 100 24" preserveAspectRatio="none"><path d={path}/></svg>
   </span>;
 });

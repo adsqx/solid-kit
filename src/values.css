@@ -30,6 +30,7 @@
 .kit-dot[data-tone=up] {background:var(--positive);} .kit-dot[data-tone=down] {background:var(--negative);}
 .kit-kbd {display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;box-sizing:border-box;padding:0 .35rem;border:var(--kit-stroke,1px) solid var(--kit-edge,var(--border));border-bottom-width:2px;border-radius:.4rem;background:var(--control);color:var(--muted);font:600 .68rem/1 inherit;font-family:inherit;} [data-look=solid] > .kit-kbd {border-color:color-mix(in srgb,currentColor 40%,transparent);background:none;color:inherit;}
 .kit-alert {display:flex;align-items:flex-start;gap:.7rem;} .kit-alert > div {flex:1;min-width:0;} .kit-alert > div > strong:first-child {display:block;font-weight:620;} .kit-alert > div > strong + div {margin-top:.15rem;color:var(--muted);} .kit-alert-icon {display:grid;padding-top:.1rem;color:var(--tone);} .kit-alert-icon > svg {width:1.1rem;height:1.1rem;}
+.kit-alert-close {flex:none;width:44px;height:44px;margin:-.7rem;border:0;background:none;color:inherit;font-size:1.2rem;cursor:pointer;}
 /* The bar is scaled, not resized: no layout while it moves. */
 .kit-progress {position:relative;height:var(--kit-progress,.4rem);overflow:hidden;border-radius:1rem;background:color-mix(in srgb,var(--ink) 14%,transparent);}
 .kit-progress::after {content:"";position:absolute;inset:0;border-radius:inherit;background:var(--kit-progress-fill,var(--accent));transform:scaleX(var(--at));transform-origin:0 50%;transition:transform .3s;} [dir=rtl] .kit-progress::after {transform-origin:100% 50%;}

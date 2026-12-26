@@ -76,11 +76,12 @@ export function Message(props: Part<HTMLParagraphElement> & { tone?: Tone | unde
   return <p role={props.tone === "down" ? "alert" : "status"} {...attrs} data-tone={props.tone ?? "flat"}/>;
 }
 /** A message with a picture, a title and actions. It is part of the page, so a reader meets it in its place;
- * give it role="alert" when it appears later. */
-export function Alert(props: Omit<Part<HTMLDivElement>, "title"> & { title: Slot; tone?: Tone | undefined; icon?: Slot; actions?: Slot }) {
-  const attrs = root(props, ["title", "tone", "icon", "actions", "children"], "kit-message kit-alert");
+ * give it role="alert" when it appears later. With `onClose` it has a button that takes it away. */
+export function Alert(props: Omit<Part<HTMLDivElement>, "title" | "onClose"> & { title: Slot; tone?: Tone | undefined; icon?: Slot; actions?: Slot; onClose?: (() => void) | undefined; closeLabel?: string | undefined }) {
+  const attrs = root(props, ["title", "tone", "icon", "actions", "children", "onClose", "closeLabel"], "kit-message kit-alert");
   return <div role="note" {...attrs} data-tone={props.tone ?? "flat"}>
     {slot(props, "icon", icon => <span class="kit-alert-icon" aria-hidden="true">{icon()}</span>)}
     <div><strong>{props.title}</strong>{slot(props, "children", body => <div>{body()}</div>)}</div>{props.actions}
+    {props.onClose && <button type="button" class="kit-alert-close" aria-label={props.closeLabel ?? "Close"} onClick={() => props.onClose?.()}>×</button>}
   </div>;
 }

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, booleanAttribute, inject } from "@angular/core";
 import { Popup } from "./popup.js";
 import { Icon, NextIcon } from "./icons.js";
+import type { ButtonLook } from "./primitives.js";
 import { hostElement, navigate, rtl, uid, renderNow } from "./shared.js";
 
 @Directive({selector:"[kitMenuLabel]",host:{class:"kit-choice-label"}})
@@ -40,8 +41,8 @@ const menu=`@if (context) {
       (pointerup)="lift()" (pointercancel)="lift()"><ng-content select="[kitTarget]"/></span>
   } @else {
     <button #button type="button" class="kit-menu-trigger" [class.kit-choice-item]="sub" [class.kit-button]="!sub"
-      [attr.data-look]="bar ? 'quiet' : 'soft'" [attr.role]="sub || bar ? 'menuitem' : null" [attr.tabindex]="sub ? -1 : null" [attr.popovertarget]="id"
-      aria-haspopup="menu" [attr.aria-expanded]="shown" [attr.aria-controls]="id" (keydown)="triggerKey($event)">@if (sub) {<span>{{label}}</span><small><svg [kitIcon]="nextGlyph"/></small>} @else {{{label}}}<ng-content select="[kitTrigger]"/></button>
+      [attr.data-look]="triggerLook ?? (bar ? 'quiet' : 'soft')" [attr.aria-label]="triggerLook==='icon' ? label : null" [attr.role]="sub || bar ? 'menuitem' : null" [attr.tabindex]="sub ? -1 : null" [attr.popovertarget]="id"
+      aria-haspopup="menu" [attr.aria-expanded]="shown" [attr.aria-controls]="id" (keydown)="triggerKey($event)">@if (sub) {<span>{{label}}</span><small><svg [kitIcon]="nextGlyph"/></small>} @else if (triggerLook!=='icon') {{{label}}}<ng-content select="[kitTrigger]"/></button>
   }
   <div #panel [id]="id" [kitPopup]="anchor" [anchorAt]="point" [side]="sub ? 'right' : 'bottom'" [gap]="context || sub ? 2 : 6" [attr.popover]="context ? 'manual' : 'auto'" (visibleChange)="sync($event)"
     role="menu" class="kit-action-menu kit-card kit-popover-panel kit-choice-popup" data-tone="raised" [attr.aria-label]="label"
@@ -64,6 +65,8 @@ export class ActionMenu {
   readonly sub=this.anchor.localName==="kit-sub-menu";
   readonly context=this.anchor.localName==="kit-context-menu";
   @Input({required:true}) label!:string;
+  /** "icon": the button shows only what is in `[kitTrigger]`, and `label` is its name for a reader. */
+  @Input() triggerLook?:ButtonLook;
   @Input() items:readonly MenuAction[]=[];
   @Output() readonly picked=new EventEmitter<MenuAction>();
   @ViewChild("button") private button!:ElementRef<HTMLElement>;
