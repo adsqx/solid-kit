@@ -1,6 +1,6 @@
 /* Nothing to show yet, or nothing at all. */
 /* Not a grid: there each piece of a sentence with a link or a key in it would get a row. A button and a block have rows of their own. */
-.kit-empty {padding:1.6rem 1rem 1.4rem;color:var(--muted);font-size:.85rem;text-align:center;} .kit-empty > strong {display:block;margin-bottom:.4rem;color:var(--ink);font-weight:600;}
+.kit-empty {display:block;padding:1.6rem 1rem 1.4rem;color:var(--muted);font-size:.85rem;text-align:center;} .kit-empty > strong {display:block;margin-bottom:.4rem;color:var(--ink);font-weight:600;}
 .kit-empty > :is(div,form,.kit-button:not([data-look=text])) {width:fit-content;max-width:100%;margin:.5rem auto 0;} .kit-empty > .kit-button:not([data-look=text]) {display:flex;}
 .kit-empty > svg {display:block;width:1.6rem;height:1.6rem;margin:0 auto .5rem;}
 @media (prefers-reduced-motion:reduce) {.kit-wait {animation:none!important;opacity:1;}}
