@@ -20,12 +20,6 @@ for (const name of ["vite-plugin-solid", "solid-page"]) {
   writeFileSync(join(modules, name, "package.json"), JSON.stringify({ name, type: "module", exports: "./index.js" }));
   cpSync(join(home, "tools", name + ".mjs"), join(modules, name, "index.js"));
 }
-// A build of the signal store that knows Solid 2, until the one in package.json does.
-if (process.env.SIGNAL_STORE) {
-  rmSync(join(modules, "@adsq"), { recursive: true });
-  for (const name of ["package.json", "dist"]) cpSync(join(process.env.SIGNAL_STORE, name), join(modules, "@adsq/solid-signal-store", name), { recursive: true });
-  symlinkSync(join(root, "node_modules/@adsq/jsnq"), join(modules, "@adsq/jsnq"));
-}
 cpSync(join(home, "tools/solid-jsx.mjs"), join(work, "test/solid-jsx.mjs"));
 // What the pages, not the kit, have to say in another way.
 for (const folder of ["test", "demo", "templates"]) for (const name of readdirSync(join(work, folder))) if (/\.(tsx|mjs)$/.test(name) && name !== "solid-jsx.mjs") {

@@ -101,7 +101,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@adsq/solid-signal-store": "git+https://github.com/adsqx/solid-signal-store.git#3b0ae73619e41a494c2d1022a79093a131f97f87",
+    "@adsq/solid-signal-store": "git+https://github.com/adsqx/solid-signal-store.git#5c26ce1466027f8f971c600c5d316b733523425a",
     "solid-js": "1.9.21",
     "typescript": "5.9.3",
     "vite": "7.3.8",
