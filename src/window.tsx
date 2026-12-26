@@ -67,7 +67,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const wide = () => columns().length + (own.selected ? 1 : 0);
   return <><Table {...rest} class={cls("kit-data", own.class)} stack={own.stack && !own.height} ref={element => { box = element; give(own.ref, element); }} data-window={own.height ? "" : undefined}
     style={own.height ? styleWith(styleWith(own.style, "max-height", own.height), "--kit-row-size", size() + "px") : own.style}
-    parts={{ ...own.parts, table: { "aria-rowcount": range() ? own.rows.length + 1 : undefined, "aria-busy": own.loading || undefined, ...own.parts?.table } as JSX.IntrinsicElements["table"] }}
+    parts={{ ...own.parts, table: { "aria-rowcount": range() ? own.rows.length + 1 : undefined, "aria-busy": flag(own.loading || undefined), ...own.parts?.table } as JSX.IntrinsicElements["table"] }}
     head={<tr aria-rowindex={range() ? 1 : undefined}>
       <Show when={own.selected}><th class="kit-data-pick"><Checkbox aria-label={own.allLabel ?? "All rows"} checked={all()} indeterminate={!all() && keys().some(key => own.selected!.has(key))} onChange={on => choose(keys(), on)}/></th></Show>
       {columns().map((column, index) => <th scope="col" data-left={start(column, index)} aria-label={column.label} style={{ width: column.width }} aria-sort={column.sort ? sort()?.id === column.id ? sort()!.down ? "descending" : "ascending" : "none" : undefined}>

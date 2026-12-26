@@ -1,5 +1,5 @@
 // Choices. A box, a switch and a round button are one native input each: forms, labels, keys and readers work as they always do.
-import { Show, createUniqueId, flag, splitProps, watch, type JSX } from "#solid";
+import { Show, createUniqueId, flag, isServer, splitProps, watchDom, type JSX } from "#solid";
 import { KitButton, type KitButtonProps } from "./button";
 import { Each } from "./each";
 import { cls, fixed, give, has, invoke, once, passed, root, slot, styleWith, when, type Part, type Slot } from "./presentation";
@@ -18,11 +18,13 @@ function choice(type: "checkbox" | "radio", role: "switch" | undefined, props: C
     },
   });
   let input!: HTMLInputElement;
-  if (passed(props, "indeterminate")) watch(() => Boolean(props.indeterminate), some => { input.indeterminate = some; });
-  return <label class={cls("kit-option", props.rootClass)}>
+  const made = <label class={cls("kit-option", props.rootClass)}>
     <input {...attrs}/>
     {/*@once*/ slot(props, "children", label => <span>{label()}{/*@once*/ when(fixed(props, "hint"), () => has(hint()), () => <small id={id}>{hint()}</small>)}</span>)}
   </label>;
+  // With the drawing: what fails in reading it goes to the boundary of the page, as the rest of the block does.
+  if (!isServer && passed(props, "indeterminate")) watchDom(() => Boolean(props.indeterminate), some => { input.indeterminate = some; });
+  return made;
 }
 /** `indeterminate`: some of the things under it are chosen. */
 export const Checkbox = (props: ChoiceProps & { indeterminate?: boolean | undefined }) => choice("checkbox", undefined, props);

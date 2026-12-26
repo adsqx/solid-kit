@@ -13,6 +13,8 @@ export const watch = <T>(source: Accessor<T>, run: (value: T) => void, defer = f
 export const watchDom = <T>(source: Accessor<T>, run: (value: T) => void, defer = false): void => createRenderEffect(on(source, value => run(value), { defer }));
 /** After a callback that may have changed the props: they are read again. Here they are never behind. */
 export const settle = (): void => {};
+/** For what must be seen at once wherever it is called: an action of Solid 2 would hold the write until it ends. */
+export const apart = (run: () => void): void => run();
 /** A memo that keeps its value while `equals` holds. */
 export const memoWith = <T>(fn: () => T, equals: (a: T, b: T) => boolean): Accessor<T> => createMemo<T>(fn, undefined as T, { equals });
 /** Does the browser take over what a server rendered right now? */

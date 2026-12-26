@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, onCleanup, onMount, splitProps, watch, type JSX } from "#solid";
+import { For, Show, apart, createMemo, createSignal, onCleanup, onMount, splitProps, untrack, watch, type JSX } from "#solid";
 import { KitButton } from "./button";
 import { CloseIcon } from "./icons";
 import { leave, windows } from "./layer";
@@ -17,7 +17,7 @@ export function Toast(props: ToastProps) {
 }
 
 export type Note = { id: number; title: Slot; text?: Slot; tone?: Tone | undefined; actions?: ((close: () => void) => Slot) | undefined; /** ms on the screen; 0 stays until closed */ time?: number | undefined };
-const [notes, setNotes] = createSignal<readonly Note[]>([]);
+const [notes, writeNotes] = createSignal<readonly Note[]>([]), setNotes = (change: (all: readonly Note[]) => readonly Note[]) => apart(() => { writeNotes(change); });
 let next = 0;
 /** Says it from anywhere: toast("Saved"). One <Toaster/> on the page shows them. Call it in handlers, never while a server renders. */
 export function toast(title: Slot, options: Omit<Note, "id" | "title"> = {}) {
@@ -71,7 +71,7 @@ export function Toaster(props: Part<HTMLElement> & { label?: string | undefined;
     onFocusOut={event => { invoke(props.onFocusOut, event); if (!(event.relatedTarget instanceof Node && region.contains(event.relatedTarget))) setInside(false); }}>
     <div aria-live="polite" class="kit-toaster-list"><For each={ids()}>{(id, index) => {
       const find = () => notes().find(note => note.id === id);
-      let shown = find()!;
+      let shown = untrack(find)!;
       const note = () => shown = find() ?? shown, close = () => toast.close(id);
       return <><Timer time={note().time ?? props.time ?? 5000} held={held()} end={close}/>
         <Show when={index() >= ids().length - (props.limit ?? 4)}><Shown onEnter={raise} onLeave={pass}

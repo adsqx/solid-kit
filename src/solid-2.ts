@@ -27,11 +27,15 @@ export function settle(): void {
   // Inside an action the writes wait for its end, and only there flush() throws of its own.
   try { flush(); } catch (error) { if (!(error instanceof Error) || !error.message.startsWith("[FLUSH_IN_ACTION]")) throw error; }
 }
+/** A microtask later the write is no longer the action's; what the action began with has gone before it, as in every write below. */
+export const apart = (run: () => void): void => { queueMicrotask(run); };
 export function createSignal<T>(): [Accessor<T | undefined>, Setter<T | undefined>];
 export function createSignal<T>(value: T, options?: SignalOptions<T>): [Accessor<T>, Setter<T>];
 export function createSignal<T>(value?: T, options?: SignalOptions<T>) {
   const [get, set] = signal(value as Exclude<T, Function>, { ...options, ownedWrite: true } as SignalOptions<T>);
-  return [get, (next: Exclude<T, Function>) => { const now = set(next); settle(); return now; }];
+  // What the page wrote before in this event goes first and alone: when it asks for data it is held until they come, and a list
+  // that closes in the same flush would stay open for that time.
+  return [get, (next: Exclude<T, Function>) => { settle(); const now = set(next); settle(); return now; }];
 }
 export const memoWith = <T>(fn: () => T, equals: (a: T, b: T) => boolean): Accessor<T> => createMemo<T>(fn, { equals });
 export const createSelector = <T>(source: Accessor<T>) => (key: T): boolean => source() === key;
