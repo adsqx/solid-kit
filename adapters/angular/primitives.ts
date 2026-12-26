@@ -1,8 +1,7 @@
 import { initials } from "../../src/initials.js";
-import { Component, ChangeDetectionStrategy, Directive, EventEmitter, Input, Output, booleanAttribute, inject } from "@angular/core";
+import { Component, ChangeDetectionStrategy, Directive, EventEmitter, Input, Output, booleanAttribute } from "@angular/core";
 import { drawn } from "../../src/coins.js";
-import { ChevronIcon, Icon } from "./icons.js";
-import { clamp, uid } from "./shared.js";
+import { clamp, uid, renderNow } from "./shared.js";
 
 export type Tone = "up" | "down" | "flat";
 export type ButtonLook = "solid" | "soft" | "quiet" | "icon" | "chip" | "tile" | "text";
@@ -29,9 +28,10 @@ export class KitLink {
 @Directive({selector:"button[kitToggle]",host:{"[attr.aria-pressed]":"pressed","(click)":"toggle($event)"},
   hostDirectives:[{directive:KitButton,inputs:["look","tone","busy"]}]})
 export class Toggle {
+  private readonly fresh=renderNow();
   @Input({transform:booleanAttribute}) pressed = false;
   @Output() readonly pressedChange = new EventEmitter<boolean>();
-  toggle(event: MouseEvent) { if (!event.defaultPrevented) this.pressedChange.emit(!this.pressed); }
+  toggle(event: MouseEvent) { this.fresh(); if (!event.defaultPrevented) this.pressedChange.emit(!this.pressed); }
 }
 
 @Component({selector:"header[kitCardHeader],kit-card-header",changeDetection:ChangeDetectionStrategy.OnPush,
@@ -75,27 +75,6 @@ export class Card {
   @Input() level: 2 | 3 | 4 = 3;
   @Input({transform:booleanAttribute}) actions = false;
 }
-
-@Directive({selector:"[kitAccordion],kit-accordion",host:{class:"kit-accordion"}})
-export class Accordion {
-  readonly name = uid();
-  @Input({transform:booleanAttribute}) single = false;
-}
-
-@Component({selector:"details[kitFold]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Icon],
-  host:{"[attr.title]":"null",class:"kit-fold","[attr.name]":"name ?? (group?.single ? group?.name : null)","[attr.data-tone]":"tone"},
-  template:`<summary><span class="kit-title">{{title}}<ng-content select="[kitTitle]"/></span>
-    <ng-content select="[kitBadge]"/><svg [kitIcon]="chevron"/></summary>
-    <div class="kit-fold-body"><ng-content/></div>`})
-export class Fold {
-  readonly chevron = ChevronIcon;
-  readonly group = inject(Accordion,{optional:true});
-  @Input() title?: Text;
-  @Input() name?: string;
-  @Input() tone?: CardTone;
-}
-@Component({selector:"details[kitFoldCard]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[Icon],host:{class:"kit-card kit-fold","[attr.name]":"name ?? (group?.single ? group?.name : null)","[attr.data-tone]":"tone"},template:`<summary><span class="kit-title">{{title}}<ng-content select="[kitTitle]"/></span><ng-content select="[kitBadge]"/><svg [kitIcon]="chevron"/></summary><div class="kit-fold-body"><ng-content/></div>`})
-export class FoldCard extends Fold {}
 
 @Component({selector:"kit-stat,[kitStat]",changeDetection:ChangeDetectionStrategy.OnPush,
   host:{class:"kit-stat","[attr.data-size]":"size"},

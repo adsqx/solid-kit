@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, Input, Output, ViewChild, afterNextRender, booleanAttribute, inject } from "@angular/core";
 import { Icon, CheckIcon, CloseIcon, CopyIcon, DownIcon, SendIcon } from "./icons.js";
 import { KitButton, CardHeader, type CardTone } from "./primitives.js";
-import { Checkbox, RadioGroup, TextField, type RadioOption } from "./forms.js";
-import { hostElement } from "./shared.js";
+import { Checkbox, RadioGroup, type RadioOption } from "./controls.js";
+import { TextField } from "./text-fields.js";
+import { hostElement, renderNow } from "./shared.js";
 
 @Component({selector:"kit-chat-log",imports:[KitButton,Icon],changeDetection:ChangeDetectionStrategy.OnPush,
   host:{class:"kit-chat-frame"},
@@ -85,6 +86,7 @@ export class Bubble {
       }
     </div>`})
 export class ChatInput {
+  private readonly fresh=renderNow();
   readonly icon=SendIcon;
   @Input({required:true}) label!:string;
   @Input() sendLabel="Send";
@@ -104,6 +106,7 @@ export class ChatInput {
     event.preventDefault(); this.submit();
   }
   submit() {
+    this.fresh();
     const text=this.value.trim();
     if (text && !this.busy && !this.disabled) this.send.emit(text);
   }

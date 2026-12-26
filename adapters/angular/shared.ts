@@ -1,4 +1,4 @@
-import { APP_ID, ElementRef, InjectionToken, inject } from "@angular/core";
+import { APP_ID, ApplicationRef, ChangeDetectorRef, ElementRef, InjectionToken, inject } from "@angular/core";
 
 /** Per Angular application, so a second server render gets the same sequence. */
 const IDS = new InjectionToken<() => string>("Kit ids", {
@@ -12,6 +12,16 @@ export const uid = () => inject(IDS)();
 export const hostElement = <T extends HTMLElement = HTMLElement>() => inject<ElementRef<T>>(ElementRef).nativeElement;
 /** The open modal windows of the kit, the topmost last, and who wants to know when they change. */
 export const windows: HTMLElement[] = [], windowsChanged = new Set<() => void>();
+/** Solid and React have a new value before the next event; an input here waits for change detection, and fast typing or a
+ *  double tap comes first. A handler that builds on an input calls what this returns, and then reads it. */
+export function renderNow() {
+  const app = inject(ApplicationRef), view = inject(ChangeDetectorRef);
+  return () => {
+    try { app.tick(); }
+    catch (error) { if ((error as { code?: number }).code !== 101) throw error; } // Called from inside a render, which is writing the inputs.
+    view.markForCheck(); // That render took the mark the event had put on this view, and the handler is not done.
+  };
+}
 export const clamp = (value: number, min = 0, max = 100) => Math.min(max, Math.max(min, value));
 export const rtl = (node: Element) => getComputedStyle(node).direction === "rtl";
 

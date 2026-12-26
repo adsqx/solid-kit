@@ -1,8 +1,17 @@
+// One module to a component: esbuild gives a whole module to the first page as soon as that page needs anything in it.
+// Nothing inside the adapter imports this file, and no module here re-exports another component's.
 export * from "./icons.js";
 export * from "./primitives.js";
+export * from "./fold.js";
 export * from "./charts.js";
+export * from "./bar-chart.js";
 export * from "./data.js";
-export * from "./forms.js";
+export * from "./each.js";
+export * from "./data-table.js";
+export * from "./field.js";
+export * from "./text-fields.js";
+export * from "./controls.js";
+export * from "./segments.js";
 export * from "./number.js";
 export * from "./color.js";
 export * from "./tree.js";
@@ -10,9 +19,13 @@ export * from "./range.js";
 export * from "./tags.js";
 export * from "./files.js";
 export * from "./steps.js";
-export * from "./overlays.js";
+export * from "./popup.js";
+export * from "./dialog.js";
+export * from "./notifications.js";
 export * from "./picker.js";
 export * from "./navigation.js";
+export * from "./tabs.js";
+export * from "./breadcrumb.js";
 export * from "./chat.js";
 export * from "./trace.js";
 export * from "./calendar.js";

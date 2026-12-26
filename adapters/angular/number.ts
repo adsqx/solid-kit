@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, booleanAttribute } from "@angular/core";
 import { factor, nudge, numberKey, parseNumber, within } from "../../src/number-model.js";
-import { Field, FieldState } from "./forms.js";
+import { Field, FieldState } from "./field.js";
 import { KitButton } from "./primitives.js";
 
 export function optionalNumber(value:number|string|null|undefined):number|undefined { return value==null || value==="" ? undefined : Number(value); }

@@ -1,57 +1,9 @@
 import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, afterNextRender, booleanAttribute, inject } from "@angular/core";
 import { BackIcon, Icon, NextIcon } from "./icons.js";
-import { Sheet } from "./overlays.js";
-import { KitButton, KitLink } from "./primitives.js";
-import { clamp, hostElement, navigate, rtl, uid } from "./shared.js";
-
-@Directive({selector:"kit-tabs,[kitTabs]",host:{class:"kit-tabs","[attr.data-orientation]":"orientation"}})
-export class Tabs {
-  readonly id=uid();
-  @Input() value?:string;
-  @Input() defaultValue?:string;
-  @Input() orientation:"horizontal"|"vertical"="horizontal";
-  @Input() activationMode:"automatic"|"manual"="automatic";
-  @Input({transform:booleanAttribute}) loop=true;
-  @Output() readonly valueChange=new EventEmitter<string>();
-  focused?:string;
-  get current() { return this.value ?? this.defaultValue; }
-  choose(value:string) {
-    if (this.current===value) return;
-    if (this.value===undefined) this.defaultValue=value;
-    this.valueChange.emit(value);
-  }
-  tab(value:string) { return this.id+"-tab-"+encodeURIComponent(value); }
-  panel(value:string) { return this.id+"-panel-"+encodeURIComponent(value); }
-}
-@Directive({selector:"kit-tabs-list,[kitTabsList]",host:{class:"kit-tabs-list",role:"tablist","[attr.aria-orientation]":"tabs.orientation",
-  "(keydown)":"key($event)","(focusout)":"leave($event)"}})
-export class TabsList {
-  readonly tabs=inject(Tabs);
-  private readonly host=hostElement();
-  key(event:KeyboardEvent) {
-    const buttons=Array.from(this.host.querySelectorAll<HTMLButtonElement>('button[role=tab]:enabled'))
-      .filter(el=>el.closest("[role=tablist]")===this.host);
-    navigate(event,buttons,this.tabs.orientation==="vertical",this.tabs.loop);
-  }
-  leave(event:FocusEvent) { if (!this.host.contains(event.relatedTarget as Node)) this.tabs.focused=undefined; }
-}
-@Directive({selector:"button[kitTabsTrigger]",host:{class:"kit-tabs-trigger",type:"button",role:"tab",
-  "[id]":"tabs.tab(value)","[attr.aria-controls]":"tabs.panel(value)","[attr.aria-selected]":"tabs.current===value",
-  "[tabIndex]":"(tabs.focused ?? tabs.current)===value ? 0 : -1","(focus)":"focus()","(click)":"tabs.choose(value)"}})
-export class TabsTrigger {
-  readonly tabs=inject(Tabs);
-  private readonly host=hostElement<HTMLButtonElement>();
-  @Input({required:true}) value!:string;
-  ngOnInit() { if (this.tabs.current===undefined && !this.host.disabled) this.tabs.defaultValue=this.value; }
-  focus() { this.tabs.focused=this.value; if (this.tabs.activationMode==="automatic") this.tabs.choose(this.value); }
-}
-@Directive({selector:"kit-tabs-panel,[kitTabsPanel]",host:{class:"kit-tabs-panel",role:"tabpanel",tabindex:"0",
-  "[id]":"tabs.panel(value)","[attr.aria-labelledby]":"tabs.tab(value)","[hidden]":"tabs.current!==value"}})
-export class TabsPanel {
-  readonly tabs=inject(Tabs);
-  @Input({required:true}) value!:string;
-}
+import { Sheet } from "./dialog.js";
+import { KitButton } from "./primitives.js";
+import { clamp, hostElement, rtl, renderNow } from "./shared.js";
 
 @Directive({selector:"[kitSeparator],kit-separator",host:{class:"kit-separator",role:"separator","[attr.aria-orientation]":"vertical ? 'vertical' : null"}})
 export class Separator { @Input({transform:booleanAttribute}) vertical=false; }
@@ -72,6 +24,7 @@ export class Prose {}
       (pointerdown)="drag($event)" (pointermove)="drag($event)" (keydown)="key($event)"></div>
     <div><ng-content/></div>`})
 export class Split {
+  private readonly fresh=renderNow();
   private readonly host=hostElement();
   @Input({required:true}) label!:string;
   @Input() value=50;
@@ -93,12 +46,13 @@ export class Split {
     if (!bar.hasPointerCapture(event.pointerId)) return;
     const rect=this.host.getBoundingClientRect();
     const p=this.vertical ? (event.clientY-rect.top)/rect.height : (event.clientX-rect.left)/rect.width;
+    this.fresh();
     this.set((!this.vertical && rtl(this.host) ? 1-p : p)*100);
   }
   key(event:KeyboardEvent) {
     const dir=rtl(this.host) ? -5 : 5;
     const n={ArrowLeft:-dir,ArrowRight:dir,ArrowUp:-5,ArrowDown:5,Home:-100,End:100}[event.key];
-    if (n) { event.preventDefault(); this.set(this.value+n); }
+    if (n) { event.preventDefault(); this.fresh(); this.set(this.value+n); }
   }
 }
 
@@ -167,16 +121,6 @@ export class NavItem {
 @Component({selector:"kit-nav-group",changeDetection:ChangeDetectionStrategy.OnPush,host:{"[attr.title]":"null",role:"group",class:"kit-nav-group"},
   template:`@if (title) {<div class="kit-choice-label">{{title}}</div>}<ng-content/>`})
 export class NavGroup { @Input() title?:string; }
-@Component({selector:"kit-breadcrumb,nav[kitBreadcrumb]",changeDetection:ChangeDetectionStrategy.OnPush,imports:[KitLink],
-  host:{class:"kit-crumbs",role:"navigation","[attr.aria-label]":"label"},
-  template:`<ol>@for (item of items; track $index) {
-    <li>@if (item.href && !$last) {<a kitLink [href]="item.href">{{item.label}}</a>}
-        @else {<span [attr.aria-current]="$last ? 'page' : null">{{item.label}}</span>}</li>
-  }</ol>`})
-export class Breadcrumb {
-  @Input() label="Breadcrumb";
-  @Input({required:true}) items:readonly {label:string;href?:string}[]=[];
-}
 
 export function createMedia(query:string,changed:(matches:boolean)=>void) {
   const match=matchMedia(query), read=()=>changed(match.matches);

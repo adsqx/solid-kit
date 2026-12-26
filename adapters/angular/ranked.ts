@@ -2,7 +2,8 @@ import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy, Component, ContentChild, Directive, Input, TemplateRef, booleanAttribute, inject,
 } from "@angular/core";
-import { Table, type ItemContext, type Key } from "./data.js";
+import { Table } from "./data.js";
+import { type ItemContext, type Key } from "./each.js";
 
 /**
  * Mark the template that creates one native tr per keyed record.

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, booleanAttribute } from "@angular/core";
 import { areaAt, areaKey, colorWords, hexOf, readColor, typedColor, type ColorLabels, type Hsva } from "../../src/color-model.js";
-import { Field, FieldState } from "./forms.js";
-import { Popover } from "./overlays.js";
+import { Field, FieldState } from "./field.js";
+import { Popover } from "./popup.js";
 
 export type { ColorLabels } from "../../src/color-model.js";
 

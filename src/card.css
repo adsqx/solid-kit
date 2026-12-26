@@ -19,18 +19,21 @@
 
 .kit-card-head {display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;margin-bottom:var(--kit-gap,.9rem);}
 .kit-card-head:not([data-hint]) {align-items:center;} .kit-card-head > div:first-child {min-width:0;}
-/* On a phone the hint gets the whole width under the title, not a narrow column beside the badges. */
+/* The title takes what the actions leave, and keeps room for itself: then they shrink and wrap. */
+.kit-card-head[data-actions] > div:first-child {flex:1 1 0%;min-width:min(9rem,40%);}
+/* On a phone the hint gets the whole width under the title, not a narrow column beside the badges. Actions stay on the
+   line of the title when they fit there, and take the next one when not. */
 @media (max-width:620px) {
-  .kit-card-head {flex-wrap:wrap;} .kit-card-head > div:first-child {flex:1 1 11rem;}
-  .kit-card-head[data-hint][data-actions] {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem .75rem;}
+  .kit-card-head {flex-wrap:wrap;} .kit-card-head > div:first-child {flex:1 1 11rem;} .kit-card-head > .kit-actions {justify-content:flex-start;}
+  .kit-card-head[data-hint][data-actions] {column-gap:.75rem;row-gap:.3rem;}
   .kit-card-head[data-hint][data-actions] > div:first-child {display:contents;}
-  .kit-card-head[data-actions] :is(.kit-eyebrow,.kit-title) {grid-column:1;} .kit-card-head[data-hint] > .kit-actions {grid-column:2;grid-row:1;}
-  .kit-card-head[data-actions] .kit-hint {grid-column:1 / -1;}
+  .kit-card-head[data-hint][data-actions] .kit-eyebrow {flex:1 0 100%;margin-bottom:0;} .kit-card-head[data-hint][data-actions] .kit-title {flex:1 1 9rem;min-width:0;}
+  .kit-card-head[data-hint][data-actions] .kit-hint {flex:1 0 100%;order:1;}
 }
 .kit-eyebrow {display:block;margin-bottom:.3rem;color:var(--kit-eyebrow-ink,var(--muted));font-family:var(--kit-eyebrow-font,var(--kit-label-font,inherit));font-size:.7rem;font-weight:var(--kit-eyebrow-weight,inherit);letter-spacing:var(--kit-eyebrow-space,.09em);text-transform:uppercase;}
 :is(h2,h3,h4,span).kit-title {margin:0;color:var(--ink);font-family:var(--kit-display,inherit);font-size:calc(.95rem * var(--kit-display-scale,1));font-weight:var(--kit-display-weight,620);letter-spacing:var(--kit-display-space,-.012em);line-height:1.3;overflow-wrap:anywhere;}
 .kit-hint {margin:.25rem 0 0;color:var(--muted);font-size:.8rem;line-height:1.45;}
-.kit-actions {display:flex;align-items:center;gap:.4rem;flex:none;}
+.kit-actions {display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:.4rem;flex:0 1 auto;min-width:0;}
 .kit-card-foot {margin-top:var(--kit-gap,.9rem);padding-top:.8rem;border-top:1px solid var(--border);color:var(--muted);font-size:.78rem;}
 
 .kit-fold > summary {display:flex;align-items:center;gap:.5rem;cursor:pointer;list-style:none;border-radius:.5rem;}

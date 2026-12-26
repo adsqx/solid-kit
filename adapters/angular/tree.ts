@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { NgTemplateOutlet } from "@angular/common";
 import { treeChoice, treeKey, treeRows, typeAhead, type TreeItem, type TreeRow } from "../../src/tree-model.js";
 import { ChevronIcon, Icon } from "./icons.js";
-import { hostElement } from "./shared.js";
+import { hostElement, renderNow } from "./shared.js";
 import { viewport } from "./view.js";
 
 export type { TreeItem } from "../../src/tree-model.js";
@@ -20,6 +20,7 @@ export type { TreeItem } from "../../src/tree-model.js";
     } @empty {<div class="kit-tree-empty" role="none">{{empty}}</div>}
   </div>`})
 export class Tree<T extends TreeItem, S extends string | readonly string[] = string> {
+  private readonly fresh=renderNow();
   @Input({required:true}) label!:string;
   @Input({required:true}) items:readonly T[]=[];
   /** A list of ids allows several at once. Leave it out and the tree keeps its own single choice. */
@@ -110,6 +111,7 @@ export class Tree<T extends TreeItem, S extends string | readonly string[] = str
   }
   focused(event:FocusEvent) { const {row}=this.rowOf(event.target); if (row) this.active=row.item.id; }
   click(event:MouseEvent) {
+    this.fresh();
     const target=event.target as Element, {node,row}=this.rowOf(target);
     if (!node || !row || target.closest("button,a,input,select,textarea,label")) return;
     if (target.closest(".kit-tree-twist") && row.open!==undefined) { this.expand([row.item.id],!row.open); return; }
@@ -117,6 +119,7 @@ export class Tree<T extends TreeItem, S extends string | readonly string[] = str
     this.choose(row,{toggle:event.ctrlKey || event.metaKey,range:event.shiftKey});
   }
   double(event:MouseEvent) {
+    this.fresh();
     const target=event.target as Element, {row}=this.rowOf(target);
     if (!row || target.closest("button,a,input,select,textarea,.kit-tree-twist")) return;
     if (row.open!==undefined) this.expand([row.item.id],!row.open);
@@ -125,6 +128,7 @@ export class Tree<T extends TreeItem, S extends string | readonly string[] = str
   keys(event:KeyboardEvent) {
     const node=event.target as HTMLElement;
     if (event.defaultPrevented || event.isComposing || event.altKey || node.getAttribute("role")!=="treeitem") return;
+    this.fresh();
     const rows=this.rows, at=rows.findIndex(row=>row.item.id===node.dataset["id"]), command=event.ctrlKey || event.metaKey;
     if (command && event.key.toLowerCase()==="a" && this.many) {
       event.preventDefault();
