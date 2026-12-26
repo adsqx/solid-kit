@@ -14,7 +14,7 @@ import { Notifications, Row, type Notice } from "@adsq/solid-kit";
 
 export const Bell = (props: { items: Notice[]; terminal: boolean }) => <Notifications label="Notifications" items={props.items} empty="Nothing new"
   triggerProps={{ class: "toolbar-bell" }}
-  cardProps={{ classList: { monochrome: props.terminal }, style: { "--kit-radius": props.terminal ? "0" : "22px" } }}
+  cardProps={{ class: props.terminal ? "monochrome" : undefined, style: { "--kit-radius": props.terminal ? "0" : "22px" } }}
   renderRow={notice => <Row lead={notice.lead} title={notice.title} note={notice.note} parts={{ main: { class: "notification-copy" } }}/>}/>;
 ```
 

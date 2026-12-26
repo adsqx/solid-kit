@@ -1,5 +1,5 @@
 // A number with an optional unit: typed, stepped with the keys or buttons, or dragged by its name.
-import { For, Show, createSignal, splitProps, type JSX } from "solid-js";
+import { For, Show, createSignal, settle, splitProps, type JSX } from "#solid";
 import { KitButton } from "./button";
 import { FormField, fieldProps, type CommonField } from "./field";
 import { factor, nudge, numberKey, parseNumber, within } from "./number-model";
@@ -18,10 +18,10 @@ export type NumberFieldProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "
 export function NumberField(props: NumberFieldProps) {
   const [field, own, rest] = splitProps(props, fieldProps, ["value", "onValueChange", "onValueCommit", "min", "max", "step", "unit", "units", "onUnitChange", "unitLabel", "steppers", "decreaseLabel", "increaseLabel", "scrub", "onKeyDown", "onInput", "onBlur", "ref"]);
   const [draft, setDraft] = createSignal<string>();
-  const step = () => own.step ?? 1, locked = () => !!(rest.disabled || rest.readonly || rest.readOnly), scrubs = () => own.scrub !== false && !locked();
+  const step = () => own.step ?? 1, locked = () => !!(rest.disabled || rest.readonly || (rest as { readOnly?: boolean }).readOnly), scrubs = () => own.scrub !== false && !locked();
   const text = () => draft() ?? (own.value === null || !Number.isFinite(own.value) ? "" : String(own.value));
   let input!: HTMLInputElement, drag: { x: number; value: number | null; moved: boolean } | undefined;
-  const say = (value: number | null) => { if (value !== own.value) own.onValueChange(value); return value; };
+  const say = (value: number | null) => { if (value !== own.value) { own.onValueChange(value); settle(); } return value; };
   /** Takes what was typed, if it is a number, and drops it. */
   const take = () => {
     const typed = draft();

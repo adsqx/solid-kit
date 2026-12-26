@@ -50,7 +50,7 @@ const property = ({ name, type, description = "" }) => {
   return `${/^(Output|Forwarded output)/.test(description) ? `(${name})` : name}${must ? "*" : ""}: ${tidy(type)}${said ? ` // ${said}` : ""}`;
 };
 const heads = {
-  solid: `Package @adsq/solid-kit, for Solid 1.9. TSX source: the app's own vite-plugin-solid compiles it.
+  solid: `Package @adsq/solid-kit, for Solid 1.9, and for Solid 2 with the resolve condition "solid-2". TSX source: the app's own Solid plugin compiles it.
 import "@adsq/solid-kit/tokens.css"; import { Card, KitButton } from "@adsq/solid-kit"; // each part brings its styles
 Callbacks of lists get accessors: \`row().name\`. A field is controlled: value and its callback.
 Every part also takes class, style, ref, handlers and data-* of its element; \`parts\` passes them to the elements inside.`,

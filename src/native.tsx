@@ -1,5 +1,5 @@
 // What the browser gives its own controls and a control made of a button has to bring along: the check of a form and a way back to nothing.
-import { Show } from "solid-js";
+import { Show } from "#solid";
 import { KitButton } from "./button";
 import { CloseIcon } from "./icons";
 

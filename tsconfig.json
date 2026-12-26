@@ -8,5 +8,6 @@
     "allowUnreachableCode": false, "verbatimModuleSyntax": true, "isolatedModules": true, "noUncheckedSideEffectImports": true,
     "skipLibCheck": true, "noEmit": true
   },
-  "include": ["src", "templates", "demo/*.tsx", "demo/*.ts", "test/*.tsx", "vite.d.ts"]
+  "include": ["src", "templates", "demo/*.tsx", "demo/*.ts", "test/*.tsx", "vite.d.ts"],
+  "exclude": ["src/solid-2.ts"]
 }

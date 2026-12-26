@@ -1,5 +1,5 @@
 // The bell. Nothing of its own: a Popover with a Card, Rows and a Badge, the same ones as everywhere else on the page.
-import { Show, createMemo, splitProps, type JSX } from "solid-js";
+import { Show, createMemo, splitProps, type JSX } from "#solid";
 import { KitButton } from "./button";
 import { Card } from "./card";
 import { Row, Rows } from "./data";

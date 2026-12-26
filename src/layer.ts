@@ -1,6 +1,6 @@
 // Panels over the page. They live in the browser's top layer (popover="manual"), so no scrolling box, mask or z-index can
 // cut them, and they stay where they are in the document: theme variables, focus order and events need no portal.
-import { createSignal, onCleanup } from "solid-js";
+import { createSignal, onCleanup } from "#solid";
 
 type Layer = { inside: (node: Node) => boolean; close: (why: "escape" | "outside") => void; /** A modal window: the browser guards it. */ native?: HTMLElement | undefined };
 const layers: Layer[] = [], [windows, setWindows] = createSignal<readonly HTMLElement[]>([]);

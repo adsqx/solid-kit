@@ -11,6 +11,12 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "imports": {
+    "#solid": {
+      "solid-2": "./src/solid-2.ts",
+      "default": "./src/solid-1.ts"
+    }
+  },
   "exports": {
     ".": {
       "types": "./src/index.tsx",
@@ -73,6 +79,7 @@
     "templates": "vite templates",
     "typecheck": "tsc --noEmit",
     "test": "tsc --noEmit && node --experimental-strip-types --test test/*.test.mjs && vite build demo",
+    "test:solid2": "node solid2/test.mjs",
     "test:browser": "node test/skins.browser.mjs && node test/catalog.browser.mjs && node test/blocks.browser.mjs && node test/edges.browser.mjs && node test/interactive.browser.mjs && node test/server.browser.mjs && npm run build:angular && node test/trace.browser.mjs && node test/number.browser.mjs && node test/color.browser.mjs && node test/tree.browser.mjs && node test/menus.browser.mjs && node test/dates.browser.mjs && node test/extras.browser.mjs && node test/tiles.browser.mjs && node test/small.browser.mjs && node test/tight.browser.mjs && node test/sticker.browser.mjs && node test/fonts.browser.mjs && node test/words.browser.mjs",
     "build:angular": "node adapters/angular/style-entries.mjs && ngc -p adapters/angular/tsconfig.json",
     "prepare": "npm run build:angular",
@@ -89,7 +96,8 @@
     "@angular/common": ">=20.3.0 <23",
     "@angular/core": ">=20.3.0 <23",
     "react": "^19.0.0",
-    "solid-js": "^1.9.0",
+    "solid-js": "^1.9.0 || ^2.0.0",
+    "@solidjs/web": "^2.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
@@ -116,6 +124,9 @@
   },
   "peerDependenciesMeta": {
     "solid-js": {
+      "optional": true
+    },
+    "@solidjs/web": {
       "optional": true
     },
     "react": {

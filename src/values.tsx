@@ -1,4 +1,5 @@
 // Values and states: small, repeated hundreds of times on a page, so each is one element and no more.
+import { flag } from "#solid";
 import { dress, root, slot, styleWith, type Part, type Slot } from "./presentation";
 import "./values.css";
 
@@ -24,13 +25,13 @@ export function Kbd(props: Part<HTMLElement>) {
 }
 
 export function StatusDot(props: Part<HTMLSpanElement> & { status: "online" | "busy" | "offline" }) {
-  const attrs = root(props, ["status"], "kit-dot", { get "aria-hidden"() { return props["aria-hidden"] ?? "true"; }, get "data-status"() { return props.status; } });
+  const attrs = root(props, ["status"], "kit-dot", { get "aria-hidden"() { return flag(props["aria-hidden"] ?? "true"); }, get "data-status"() { return props.status; } });
   return <span {...attrs}/>;
 }
 
 /** Dotted strip with a light sweep while `busy`. */
 export function DotStrip(props: Omit<Part<HTMLDivElement>, "children"> & { busy?: boolean | undefined }) {
-  const attrs = root(props, ["busy"], "kit-dots", { get "aria-hidden"() { return props["aria-hidden"] ?? "true"; }, get "data-busy"() { return props.busy || undefined; } });
+  const attrs = root(props, ["busy"], "kit-dots", { get "aria-hidden"() { return flag(props["aria-hidden"] ?? "true"); }, get "data-busy"() { return props.busy || undefined; } });
   return <div {...attrs}/>;
 }
 
@@ -64,7 +65,7 @@ export function Spinner(props: Omit<Part<HTMLSpanElement>, "children"> & { label
 /** The place of something that is being read. Size it with CSS, or give it a number of text `lines`. */
 export function Skeleton(props: Omit<Part<HTMLDivElement>, "children"> & { lines?: number | undefined }) {
   const attrs = root(props, ["lines", "style"], "kit-skeleton", {
-    get "aria-hidden"() { return props["aria-hidden"] ?? "true"; }, get "data-lines"() { return props.lines; }, get style() { return props.lines ? styleWith(props.style, "--lines", String(props.lines)) : props.style; },
+    get "aria-hidden"() { return flag(props["aria-hidden"] ?? "true"); }, get "data-lines"() { return props.lines; }, get style() { return props.lines ? styleWith(props.style, "--lines", String(props.lines)) : props.style; },
   });
   return <div {...attrs}/>;
 }

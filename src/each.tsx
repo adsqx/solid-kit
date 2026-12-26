@@ -1,4 +1,4 @@
-import { For, createMemo, createSignal, onCleanup, untrack, type Accessor, type Setter } from "solid-js";
+import { For, createMemo, createSignal, onCleanup, untrack, type Accessor, type Setter } from "#solid";
 import type { Slot } from "./presentation";
 
 /** A list whose rows stay: `by` names a row, and the row reads its newest data. <For> over new objects builds every row
@@ -10,7 +10,7 @@ export function keyed<T>(props: EachProps<T>, restoreFocus: boolean) {
   type Key = string | number;
   const cells = new Map<Key, Setter<T>>();
   let newest = new Map<Key, T>();
-  const keys = createMemo<Key[]>(before => {
+  const keys = createMemo<Key[]>((before = []) => {
     const items = new Map<Key, T>();
     for (const item of props.of) items.set(props.by(item), item);
     let same = items.size === before.length, at = 0;
@@ -26,7 +26,7 @@ export function keyed<T>(props: EachProps<T>, restoreFocus: boolean) {
       if (now instanceof HTMLElement && now !== document.body) queueMicrotask(() => { if (now.isConnected && document.activeElement === document.body) now.focus({ preventScroll: true }); });
     }
     return [...items.keys()];
-  }, []);
+  });
   function render(key: Key, index: Accessor<number>) {
     const [value, set] = createSignal<T>(newest.get(key)!);
     cells.set(key, set);

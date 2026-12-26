@@ -1,9 +1,8 @@
-import { createMemo, createRenderEffect, mapArray, mergeProps, onMount, splitProps, untrack } from "solid-js";
-import { isServer } from "solid-js/web";
+import { createMemo, isServer, mapArray, mergeProps, splitProps, untrack, watchDom } from "#solid";
 import { Table, type TableProps } from "./data";
 import { keyed, type EachProps } from "./each";
 import { reconcileRows } from "./order";
-import { give, part } from "./presentation";
+import { give, part, passed } from "./presentation";
 
 export type RankedTableProps<T> = Omit<TableProps, "children"> & EachProps<T>;
 
@@ -19,7 +18,7 @@ export function RankedTable<T>(props: RankedTableProps<T>) {
     return value;
   }
   const map = mapArray(keys, (key, index) => row(render(key, index)),
-    "fallback" in list ? { fallback: () => {
+    passed(list, "fallback") ? { fallback: () => {
       const fallback = list.fallback;
       return fallback == null ? undefined : row(fallback);
     } } : {});
@@ -37,14 +36,11 @@ export function RankedTable<T>(props: RankedTableProps<T>) {
   // Solid constructs and hydrates the initial markup and owns row lifetimes.
   // After mount only this effect places nodes, so two reconcilers never compete.
   const initial = untrack(rows);
-  onMount(() => {
-    let before = initial;
-    createRenderEffect(() => {
-      const after = rows();
-      if (before === after) return;
-      reconcileRows(body, before as Element[], after as Element[]);
-      before = after;
-    });
-  });
+  let before = initial;
+  watchDom(rows, after => {
+    if (before === after) return;
+    reconcileRows(body, before as Element[], after as Element[]);
+    before = after;
+  }, true);
   return <Table {...rest} parts={parts} data-ranked={rest.stack ? undefined : ""}>{initial}</Table>;
 }

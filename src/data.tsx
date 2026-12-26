@@ -1,7 +1,7 @@
 // Blocks that show records: a table, a list of rows and a list of facts. They lay themselves out by
 // their own width (container queries), so the same block fits a page, the right column and a phone.
-import { createSignal, onCleanup, onMount, type JSX } from "solid-js";
-import { dress, give, part, root, slot, type Part, type Slot } from "./presentation";
+import { createSignal, flag, onCleanup, onMount, type JSX } from "#solid";
+import { dress, give, part, passed, root, slot, type Part, type Slot } from "./presentation";
 import "./data.css";
 
 export type TableProps = Part<HTMLDivElement> & { label: string; head: Slot; children: Slot; stack?: boolean | undefined; parts?: {
@@ -18,7 +18,7 @@ export function Table(props: TableProps) {
     sizes.observe(scroller); sizes.observe(scroller.firstElementChild!);
     onCleanup(() => sizes.disconnect());
   });
-  return <div tabIndex={0} role="region" aria-label={props.label} {...attrs}>
+  return <div tabindex={0} role="region" aria-label={props.label} {...attrs}>
     <table {...table} data-stack={props.stack || undefined}><thead {...head}>{props.head}</thead><tbody {...body}>{props.children}</tbody></table>
   </div>;
 }
@@ -33,10 +33,10 @@ export type RowProps = Omit<Part<HTMLLIElement>, "title" | "children"> & {
 };
 /** One record: picture or badge, name with a note, value with a note, actions. */
 export function Row(props: RowProps) {
-  const valued = "value" in props || "detail" in props;
-  const attrs = root(props, ["lead", "title", "note", "value", "detail", "tone", "actions", "busy", "parts"], "kit-row", { "data-slim": valued ? undefined : "", get "aria-busy"() { return props.busy || props["aria-busy"]; } });
+  const valued = passed(props, "value") || passed(props, "detail");
+  const attrs = root(props, ["lead", "title", "note", "value", "detail", "tone", "actions", "busy", "parts"], "kit-row", { "data-slim": valued ? undefined : "", get "aria-busy"() { return flag(props.busy || props["aria-busy"]); } });
   return <li {...attrs}>
-    {/*@once*/ "lead" in props && dress(<span class="kit-row-lead">{props.lead}</span>, props, "lead")}
+    {/*@once*/ passed(props, "lead") && dress(<span class="kit-row-lead">{props.lead}</span>, props, "lead")}
     {/*@once*/ dress(<div class="kit-row-main"><strong>{props.title}</strong>{/*@once*/ slot(props, "note", note => <small>{note()}</small>)}</div>, props, "main")}
     {/*@once*/ valued && dress(<div class="kit-row-value"><strong>{props.value}</strong>{/*@once*/ slot(props, "detail", detail => <small data-tone={props.tone}>{detail()}</small>)}</div>, props, "value")}
     {/*@once*/ slot(props, "actions", actions => dress(<div class="kit-row-actions">{actions()}</div>, props, "actions"))}

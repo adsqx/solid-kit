@@ -1,9 +1,9 @@
 // Windows over the page, all on the native <dialog>: what is behind cannot be used, focus stays inside and returns after.
-import { Show, createMemo, createUniqueId, onCleanup, onMount, splitProps, type JSX } from "solid-js";
+import { Show, createMemo, createUniqueId, onCleanup, onMount, splitProps, type JSX } from "#solid";
 import { KitButton } from "./button";
 import { CloseIcon } from "./icons";
 import { layer, leave, lockScroll, type Side } from "./layer";
-import { give, has, invoke, once, part, root, slot, type Part, type Slot } from "./presentation";
+import { give, has, invoke, once, part, passed, root, slot, type Part, type Slot } from "./presentation";
 import "./card.css";
 import "./dialog.css";
 
@@ -66,7 +66,7 @@ function OpenDialog(props: DialogProps) {
     <header {...bar}><div><h2 {...named} ref={element => { heading = element; give(head.ref, element); }} tabindex="-1" id={id}>{props.title}</h2>
       <Show when={has(described())}><p class="kit-hint" id={id + "-about"}>{described()}</p></Show></div>
       <Show when={onClose() && props.closeLabel}><KitButton look="icon" aria-label={props.closeLabel} onClick={close}><CloseIcon/></KitButton></Show></header>
-    {"children" in props && <div {...body}>{props.children}</div>}
+    {passed(props, "children") && <div {...body}>{props.children}</div>}
     {slot(props, "footer", footer => { const foot = part("kit-dialog-foot", props, "footer"); return <footer {...foot}>{footer()}</footer>; })}
   </dialog>;
 }

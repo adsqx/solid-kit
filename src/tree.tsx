@@ -1,5 +1,5 @@
 // A tree of things with one or many chosen: layers of a page, files, a table of contents.
-import { Show, createMemo, createSignal, splitProps, untrack } from "solid-js";
+import { Show, createMemo, createSignal, flag, splitProps, untrack } from "#solid";
 import { Each } from "./each";
 import { ChevronIcon } from "./icons";
 import { give, invoke, root, styleWith, type Part, type Slot } from "./presentation";
@@ -79,7 +79,7 @@ export function Tree<T extends TreeItem, S extends string | readonly string[] | 
     }
   };
   const attrs = root(props, ["label", "items", "selected", "onSelectedChange", "expanded", "onExpandedChange", "defaultExpanded", "onActivate", "renderItem", "height", "rowHeight", "empty", "ref", "style", "onKeyDown"], "kit-tree");
-  return <div {...attrs} role="tree" aria-label={own.label} aria-multiselectable={many() || undefined}
+  return <div {...attrs} role="tree" aria-label={own.label} aria-multiselectable={flag(many() || undefined)}
     data-window={own.height ? "" : undefined} ref={element => { box = element; give(own.ref, element); if (untrack(() => own.height)) queueMicrotask(() => view.watch(box)); }}
     style={own.height ? styleWith(styleWith(own.style, "height", own.height), "--kit-row-size", size() + "px") : own.style}
     onKeyDown={event => { invoke(own.onKeyDown, event); keys(event); }}>
@@ -94,7 +94,7 @@ export function Tree<T extends TreeItem, S extends string | readonly string[] | 
           choose(row(), { toggle: event.ctrlKey || event.metaKey, range: event.shiftKey });
         };
         return <div role="treeitem" data-id={id} class="kit-choice-item kit-tree-row" aria-level={row().level} aria-posinset={row().position} aria-setsize={row().size}
-          aria-expanded={row().open} aria-selected={chosen().has(id)} aria-disabled={row().item.disabled || undefined} tabindex={stop() === id ? 0 : -1} style={{ "--kit-level": row().level }}
+          aria-expanded={flag(row().open)} aria-selected={flag(chosen().has(id))} aria-disabled={flag(row().item.disabled || undefined)} tabindex={stop() === id ? 0 : -1} style={{ "--kit-level": row().level }}
           onClick={click} onFocus={() => setActive(id)} onDblClick={event => { if ((event.target as Element).closest("button,a,input,select,textarea,.kit-tree-twist")) return; if (row().open !== undefined) expand([id], !row().open); own.onActivate?.(row().item); }}>
           <i class="kit-tree-twist" aria-hidden="true"><Show when={row().open !== undefined}><ChevronIcon/></Show></i>
           <span class="kit-tree-label">{own.renderItem ? own.renderItem(() => row().item) : row().item.label}</span>

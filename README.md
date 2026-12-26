@@ -63,6 +63,9 @@ npm install 'git+https://github.com/adsqx/solid-kit.git' solid-js@1
 For a site with its own complete stylesheet, add `solidKitUnstyled()` from `@adsq/solid-kit/vite` to Vite plugins. [Styling options](CUSTOMIZATION.md) include a CSS layer for partial overrides.
 
 The package ships its TSX source, so the page compiles it with its own `vite-plugin-solid` (also for a server and hydration).
+On Solid 2 it is the same source: install `solid-js@2 @solidjs/web@2 @solidjs/vite-plugin` and name the condition `solid-2`, in Vite as
+`resolve: { conditions: ["solid-2", ...defaultClientConditions] }` (for a server also `ssr.resolve.conditions` with `defaultServerConditions`)
+and in `tsconfig.json` as `"customConditions": ["solid-2"]`. There `classList` is an object in `class`, and `aria-` attributes take `"true"` and `"false"`.
 With Vite or Rollup an import from the root costs what you use, styles included. esbuild keeps every style sheet the root reaches,
 so there import by module: `@adsq/solid-kit/components/card`, `@adsq/solid-kit/react/card`.
 

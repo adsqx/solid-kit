@@ -52,7 +52,8 @@ await onEveryScreen("edges.html", async (page, profile) => {
   });
   await check("a form with method=dialog closes through the page, and the focus the page sets stays", async () => {
     await button("Open free").click(); await button("Done").click();
-    await page.getByRole("dialog", { name: "Free" }).waitFor({ state: "detached" });
+    // The browser hides the window first and tells the page a moment later.
+    await page.waitForFunction(() => !document.querySelector("dialog[open]") && document.activeElement?.id === "other", null, { timeout: 2000 }); await pause(100);
     assert.equal(await focused(button("Other")), true);
   });
   await check("a window in the middle of the screen where * {margin:0} is set", async () => {

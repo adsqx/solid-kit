@@ -1,5 +1,5 @@
 // One out of a wall of cards: tracks, plans, ways of delivery. Native radio buttons, so arrows, forms and readers just work.
-import { Show, createUniqueId } from "solid-js";
+import { Show, createUniqueId } from "#solid";
 import { Each } from "./each";
 import { give, root, type Part, type Slot } from "./presentation";
 import "./card.css";

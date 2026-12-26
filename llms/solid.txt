@@ -1,6 +1,6 @@
 # Solid Kit
 
-Package @adsq/solid-kit, for Solid 1.9. TSX source: the app's own vite-plugin-solid compiles it.
+Package @adsq/solid-kit, for Solid 1.9, and for Solid 2 with the resolve condition "solid-2". TSX source: the app's own Solid plugin compiles it.
 import "@adsq/solid-kit/tokens.css"; import { Card, KitButton } from "@adsq/solid-kit"; // each part brings its styles
 Callbacks of lists get accessors: `row().name`. A field is controlled: value and its callback.
 Every part also takes class, style, ref, handlers and data-* of its element; `parts` passes them to the elements inside.
@@ -1208,7 +1208,7 @@ ChevronIcon, CloseIcon, SendIcon, DownIcon, StarIcon, AlertIcon, PlusIcon, Check
 - type DayRange = { from?: Day; to?: Day }
 - type FieldParts = { root?: Part<HTMLDivElement>; label?: Part<HTMLLabelElement>; box?: Part<HTMLDivElement>; hint?: Part<HTMLSpanElement>; error?: Part<HTMLSpanElement>; }
 - type ListOption = { value: string; label: string; group?: string; disabled?: boolean }
-- type Look = { class?: string; classList?: Record<string, boolean>; style?: JSX.CSSProperties }
+- type Look = { class?: JSX.HTMLAttributes<HTMLElement>["class"]; classList?: Record<string, boolean>; style?: JSX.CSSProperties }
 - type MenuAction = { id: string; label: string; onSelect?: (() => void); disabled?: boolean; content?: Slot; icon?: Slot; note?: Slot; tone?: "up" | "down"; items?: readonly MenuAction[]; line?: boolean; }
 - type Note = { id: number; title: Slot; text?: Slot; tone?: Tone; actions?: ((close: () => void) => Slot); time?: number }
 - type Notice = { id: string; title: JSX.Element; note?: JSX.Element; lead?: JSX.Element; unread?: boolean; }

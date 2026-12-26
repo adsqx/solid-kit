@@ -1,5 +1,5 @@
 // A wait that says what it is waiting for. The bar is moved, not resized, so nothing is laid out while it fills.
-import { Show } from "solid-js";
+import { Show } from "#solid";
 import { root, type Part, type Slot } from "./presentation";
 import "./loader.css";
 

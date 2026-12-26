@@ -1,5 +1,4 @@
-import { type JSX, type ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Dynamic, flag, untrack, type JSX, type ValidComponent } from "#solid";
 import { fixed, root, type As } from "./presentation";
 import "./button.css";
 
@@ -10,7 +9,7 @@ export type ButtonLook = {
 export type KitButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & ButtonLook & { busy?: boolean | undefined };
 export function KitButton(props: KitButtonProps) {
   const attrs = root(props, ["look", "tone", "busy"], "kit-button", {
-    get type() { return props.type ?? "button"; }, get "data-look"() { return props.look ?? "soft"; }, get "data-tone"() { return props.tone; }, get "aria-busy"() { return props.busy || props["aria-busy"]; },
+    get type() { return props.type ?? "button"; }, get "data-look"() { return props.look ?? "soft"; }, get "data-tone"() { return props.tone; }, get "aria-busy"() { return flag(props.busy || props["aria-busy"]); },
   });
   return <button {...attrs}/>;
 }
@@ -19,5 +18,5 @@ export function KitLink<C extends ValidComponent = "a">(props: As<C, ButtonLook 
   const own = props as As<"a", ButtonLook & { arrow?: boolean | undefined; children?: JSX.Element }>;
   const attrs = root(own, ["look", "tone", "arrow", "as", "children"], "kit-button", { get "data-look"() { return own.look ?? "text"; }, get "data-tone"() { return own.tone; } });
   const inside = () => <>{own.children}{own.arrow && <span aria-hidden="true">→</span>}</>;
-  return fixed(own, "as") && !own.as ? <a {...attrs}>{/*@once*/ inside()}</a> : <Dynamic component={own.as ?? "a"} {...attrs}>{inside()}</Dynamic>;
+  return fixed(own, "as") && !own.as ? <a {...attrs}>{/*@once*/ untrack(inside)}</a> : <Dynamic component={own.as ?? "a"} {...attrs}>{inside()}</Dynamic>;
 }

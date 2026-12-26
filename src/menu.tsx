@@ -1,5 +1,5 @@
 // Menus: under a button, under the pointer, in a bar, inside another menu. One panel, one set of keys.
-import { Show, createContext, createEffect, createSignal, createUniqueId, onCleanup, onMount, splitProps, useContext, type JSX } from "solid-js";
+import { Show, createContext, createSignal, createUniqueId, flag, onCleanup, onMount, splitProps, useContext, watch, type JSX } from "#solid";
 import { KitButton } from "./button";
 import { Each } from "./each";
 import { CheckIcon, NextIcon } from "./icons";
@@ -16,7 +16,7 @@ function MenuPanel(props: { id?: string | undefined; label: string; anchor: Para
   let panel!: HTMLDivElement, typed = "", typedAt = 0;
   const done = useContext(MenuContext);
   const items = () => Array.from(panel.querySelectorAll<HTMLButtonElement>("[data-kit-action]")).filter(item => !item.disabled && item.closest("[role=menu]") === panel);
-  createEffect(() => { const { still, last } = props; if (!still) queueMicrotask(() => items().at(last ? -1 : 0)?.focus()); });
+  watch(() => ({ still: props.still, last: props.last }), ({ still, last }) => { if (!still) queueMicrotask(() => items().at(last ? -1 : 0)?.focus()); });
   const key = (event: KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || (event.target as Element).closest("[role=menu]") !== panel) return;
     const all = items(), at = all.indexOf(document.activeElement as HTMLButtonElement), last = all.length - 1;
@@ -56,7 +56,7 @@ export function MenuItem(props: MenuItemProps & { role?: "menuitem" | "menuitemc
 /** An item that is on or off; as `radio` it is one of a few. */
 export function MenuCheck(props: Omit<MenuItemProps, "onSelect" | "icon" | "onChange"> & { checked: boolean; onChange: (checked: boolean) => void; radio?: boolean | undefined }) {
   const [own, rest] = splitProps(props, ["checked", "onChange", "radio"]);
-  return <MenuItem keep {...rest} role={own.radio ? "menuitemradio" : "menuitemcheckbox"} aria-checked={own.checked} onSelect={() => own.onChange(own.radio || !own.checked)}
+  return <MenuItem keep {...rest} role={own.radio ? "menuitemradio" : "menuitemcheckbox"} aria-checked={flag(own.checked)} onSelect={() => own.onChange(own.radio || !own.checked)}
     icon={<CheckIcon style={{ visibility: own.checked ? "visible" : "hidden" }}/>}/>;
 }
 /** Items that belong together, under a name: the ones of a choice, or of one kind. */
@@ -77,7 +77,7 @@ export function SubMenu(props: { label: string; content?: Slot; icon?: Slot; dis
   return <div class="kit-hover" ref={host}
     onPointerOver={event => { if (event.pointerType === "mouse" && !props.disabled) { if (open()) clearTimeout(timer); else later(true, 90); } }}
     onPointerOut={event => { if (event.pointerType === "mouse" && !(event.relatedTarget instanceof Node && host.contains(event.relatedTarget))) later(false, 220); }}>
-    <MenuItem ref={item} keep label={props.label} icon={props.icon} disabled={props.disabled} note={<NextIcon/>} aria-haspopup="menu" aria-expanded={open()} aria-controls={open() ? id : undefined} onSelect={enter}
+    <MenuItem ref={item} keep label={props.label} icon={props.icon} disabled={props.disabled} note={<NextIcon/>} aria-haspopup="menu" aria-expanded={flag(open())} aria-controls={open() ? id : undefined} onSelect={enter}
       onKeyDown={event => { if (event.key === (getComputedStyle(item).direction === "rtl" ? "ArrowLeft" : "ArrowRight")) { event.preventDefault(); event.stopPropagation(); enter(); } }}>{props.content ?? props.label}</MenuItem>
     <Show when={open()}><MenuPanel id={id} sub still={still()} label={props.label} anchor={() => item} placement={() => ({ side: "right", gap: 2 })} inside={node => host.contains(node)}
       onClose={restore => { set(false); if (restore) item.focus(); }}>{props.children}</MenuPanel></Show></div>;
@@ -107,13 +107,13 @@ export function ActionMenu(props: ActionMenuProps) {
   let host!: HTMLDivElement, trigger!: HTMLButtonElement;
   const usable = () => !props.actions || props.actions.some(item => !item.disabled);
   const close = (restore = false) => { if (!open()) return; if (restore) trigger.focus({ preventScroll: true }); set(false); };
-  createEffect(() => { if (open() && !usable()) close(); });
+  watch(() => open() && !usable(), over => { if (over) close(); });
   const [own, button] = splitProps(bag(props, "triggerProps"), ["ref", "class", "aria-label"]);
   const attrs = root(props, ["label", "triggerContent", "triggerProps", "align", "actions", "children", "ref", "onFocusOut"], "kit-choice-root");
   return <div {...attrs} ref={element => { host = element; give(props.ref, element); }}
     onFocusOut={event => { invoke(props.onFocusOut, event); if (left(host, event)) close(); }}>
     <KitButton look={bar ? "quiet" : "soft"} {...button} class={cls("kit-menu-trigger", own.class)} role={bar ? "menuitem" : undefined} data-kit-trigger=""
-      aria-label={own["aria-label"] ?? props.label} aria-haspopup="menu" aria-expanded={Boolean(open())} aria-controls={open() ? id : undefined}
+      aria-label={own["aria-label"] ?? props.label} aria-haspopup="menu" aria-expanded={flag(Boolean(open()))} aria-controls={open() ? id : undefined}
       ref={element => { trigger = element; give(own.ref, element); }}
       onClick={() => { if (open()) close(); else if (usable()) set("first"); }}
       onKeyDown={event => { if ((event.key === "ArrowDown" || event.key === "ArrowUp") && usable()) { event.preventDefault(); set(event.key === "ArrowUp" ? "last" : "first"); } }}>{props.triggerContent ?? props.label}</KitButton>

@@ -1,5 +1,5 @@
 // A place to drop files on, or to press and choose them. The input inside is the native one, so keys and forms work.
-import { createSignal, splitProps, type JSX } from "solid-js";
+import { createSignal, splitProps, type JSX } from "#solid";
 import { sortFiles, type Rejected } from "./files-model";
 import { invoke, root, type Part, type Slot } from "./presentation";
 import "./files.css";

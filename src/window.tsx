@@ -1,6 +1,6 @@
 import { sortRows } from "./sort";
 // Long lists. Only the rows in view are in the page, so ten thousand live records cost as much as thirty.
-import { Show, createEffect, createMemo, createSignal, mergeProps, onMount, splitProps, untrack, type Accessor, type JSX } from "solid-js";
+import { Show, createMemo, createSignal, flag, mergeProps, onMount, splitProps, untrack, watch, type Accessor, type JSX } from "#solid";
 import { Checkbox } from "./choice";
 import { Table, type TableProps } from "./data";
 import { Each } from "./each";
@@ -19,7 +19,7 @@ export function VirtualList<T>(props: Omit<Part<HTMLDivElement>, "children"> & {
   const attrs = root(props, ["of", "by", "size", "height", "label", "fallback", "children", "ref", "style"], "kit-window"), view = createWindow(() => props.of.length, () => props.size);
   let box!: HTMLDivElement;
   onMount(() => view.watch(box));
-  return <div tabIndex={0} role="region" aria-label={props.label} {...attrs} ref={element => { box = element; give(props.ref, element); }} style={props.height ? styleWith(props.style, "height", props.height) : props.style}>
+  return <div tabindex={0} role="region" aria-label={props.label} {...attrs} ref={element => { box = element; give(props.ref, element); }} style={props.height ? styleWith(props.style, "height", props.height) : props.style}>
     <ul class="kit-rows" style={{ "padding-top": view.range()[0] * props.size + "px", "padding-bottom": (props.of.length - view.range()[1]) * props.size + "px", "--kit-row-size": props.size + "px" }}>
       <Each of={props.of.slice(...view.range())} by={props.by} fallback={props.fallback}>{(item, index) => props.children(item, () => view.range()[0] + index())}</Each></ul></div>;
 }
@@ -63,7 +63,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const start = (column: Column<T>, index: number) => (column.align ?? (index ? "end" : "start")) === "start" ? "" : undefined;
   const gap = (rows: number) => <Show when={rows > 0}><tr class="kit-table-gap" aria-hidden="true" style={{ height: rows * size() + "px" }}/></Show>;
   let box!: HTMLDivElement;
-  createEffect(() => { if (own.height) untrack(() => view.watch(box)); });
+  watch(() => Boolean(own.height), on => { if (on) view.watch(box); });
   const wide = () => columns().length + (own.selected ? 1 : 0);
   return <><Table {...rest} class={cls("kit-data", own.class)} stack={own.stack && !own.height} ref={element => { box = element; give(own.ref, element); }} data-window={own.height ? "" : undefined}
     style={own.height ? styleWith(styleWith(own.style, "max-height", own.height), "--kit-row-size", size() + "px") : own.style}
@@ -73,9 +73,9 @@ export function DataTable<T>(props: DataTableProps<T>) {
       {columns().map((column, index) => <th scope="col" data-left={start(column, index)} aria-label={column.label} style={{ width: column.width }} aria-sort={column.sort ? sort()?.id === column.id ? sort()!.down ? "descending" : "ascending" : "none" : undefined}>
         {column.sort ? <button type="button" class="kit-data-sort" onClick={() => turn(column)}>{column.head}<ChevronIcon/></button> : column.head}</th>)}</tr>}>
     {gap(own.height ? view.range()[0] : 0)}
-    <Each of={shown()} by={own.by} fallback={<tr><td class="kit-data-empty" colSpan={wide()}>{own.loading ? <Wait/> : own.empty ?? <Empty title="No rows"/>}</td></tr>}>{(row, index) => {
+    <Each of={shown()} by={own.by} fallback={<tr><td class="kit-data-empty" colspan={wide()}>{own.loading ? <Wait/> : own.empty ?? <Empty title="No rows"/>}</td></tr>}>{(row, index) => {
       const key = untrack(() => own.by(row())), extra = own.rowProps ? mergeProps(() => own.rowProps!(row)) : {};
-      return <tr {...extra} aria-rowindex={range() ? range()![0] + index() + 2 : undefined} aria-selected={own.selected ? own.selected.has(key) : undefined}>
+      return <tr {...extra} aria-rowindex={range() ? range()![0] + index() + 2 : undefined} aria-selected={flag(own.selected ? own.selected.has(key) : undefined)}>
         <Show when={own.selected}><td class="kit-data-pick"><Checkbox aria-label={own.selectLabel?.(row()) ?? "Row " + key} checked={own.selected!.has(key)} onChange={on => choose([key], on)}/></td></Show>
         {columns().map((column, at) => <td data-left={start(column, at)} data-label={own.stack ? column.label ?? (typeof column.head === "string" ? column.head : undefined) : undefined}>{column.cell(row)}</td>)}</tr>;
     }}</Each>

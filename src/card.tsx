@@ -1,9 +1,8 @@
 // The one surface of the kit: a page card, the list under a bell, a menu, a calendar and a chat bubble are all this element.
-import { createContext, createUniqueId, splitProps, useContext, type Accessor, type JSX } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Dynamic, createContext, createUniqueId, splitProps, untrack, useContext, type Accessor, type JSX } from "#solid";
 import { Each } from "./each";
 import { ChevronIcon } from "./icons";
-import { cls, dress, fixed, has, once, root, slot, when, type Part, type Slot } from "./presentation";
+import { cls, dress, fixed, has, once, passed, root, slot, when, type Part, type Slot } from "./presentation";
 import "./card.css";
 
 export type CardParts = { header?: Part<HTMLElement> | undefined; title?: Part<HTMLHeadingElement> | undefined; hint?: Part<HTMLParagraphElement> | undefined; actions?: Part<HTMLDivElement> | undefined; footer?: Part<HTMLElement> | undefined };
@@ -17,11 +16,11 @@ export type CardProps = Omit<Part<HTMLElement>, "title" | "children"> & {
   label?: string | undefined;
   role?: JSX.HTMLAttributes<HTMLElement>["role"];
 };
-type HeaderProps = Pick<CardProps, "eyebrow" | "title" | "hint" | "actions" | "level" | "parts"> & { id?: string | undefined };
+type HeaderProps = Pick<CardProps, "eyebrow" | "title" | "hint" | "actions" | "level" | "parts"> & { id?: Part<HTMLElement>["id"] };
 
 export function CardHeader(props: HeaderProps) { return header(props, once(props, "title"), () => props.id); }
 
-function header(props: HeaderProps, title: Accessor<Slot>, id: Accessor<string | undefined>) {
+function header(props: HeaderProps, title: Accessor<Slot>, id: Accessor<Part<HTMLElement>["id"]>) {
   const eyebrow = once(props, "eyebrow"), hint = once(props, "hint"), actions = once(props, "actions"), still = (key: "title" | "eyebrow" | "hint" | "actions") => fixed(props, key);
   const words = () => <>{title()}</>;
   // A template for each level: one tag that is not known before costs as much as the rest of the header.
@@ -45,12 +44,12 @@ export function Card(props: CardProps) {
     get "aria-labelledby"() { return props["aria-labelledby"] ?? (props["aria-label"] || props.label || !has(title()) ? undefined : id); },
   });
   const inside = () => <>
-    {/*@once*/ ("title" in props || "eyebrow" in props || "hint" in props || "actions" in props) && header(props, title, () => id)}
+    {/*@once*/ (passed(props, "title") || passed(props, "eyebrow") || passed(props, "hint") || passed(props, "actions")) && header(props, title, () => id)}
     {props.children}
     {/*@once*/ slot(props, "footer", footer => dress(<footer class="kit-card-foot">{footer()}</footer>, props, "footer"))}
   </>;
   const tag = fixed(props, "as") ? props.as ?? "section" : undefined;
-  return tag === "section" ? <section {...attrs}>{/*@once*/ inside()}</section> : tag === "div" ? <div {...attrs as Part<HTMLDivElement>}>{/*@once*/ inside()}</div> : <Dynamic component={props.as ?? "section"} {...attrs}>{inside()}</Dynamic>;
+  return tag === "section" ? <section {...attrs}>{/*@once*/ untrack(inside)}</section> : tag === "div" ? <div {...attrs as Part<HTMLDivElement>}>{/*@once*/ untrack(inside)}</div> : <Dynamic component={props.as ?? "section"} {...attrs}>{inside()}</Dynamic>;
 }
 
 type FoldProps = Omit<JSX.DetailsHtmlAttributes<HTMLDetailsElement>, "title"> & { title: Slot; badge?: Slot; parts?: { summary?: Part<HTMLElement> | undefined; body?: Part<HTMLDivElement> | undefined } | undefined };

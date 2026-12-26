@@ -1,5 +1,5 @@
 // Select and Combobox are one picker: the same list in the same card, opened from a button or from a text field.
-import { Show, createMemo, createSignal, createUniqueId, splitProps, type JSX } from "solid-js";
+import { Show, createMemo, createSignal, createUniqueId, flag, splitProps, type JSX } from "#solid";
 import { Each } from "./each";
 import { FormField, fieldProps, type CommonField } from "./field";
 import { CloseIcon } from "./icons";
@@ -39,11 +39,11 @@ export const Combobox = <T extends ListOption, V extends Value = string | null |
 function pick<T extends ListOption>(props: PickerProps<T> & { renderValue?: SelectProps<T>["renderValue"] }, typing: ComboboxProps<T> | undefined) {
   const base = "kit-combobox-" + createUniqueId();
   const values = createMemo((): readonly string[] => { const now = props.value; return typeof now === "string" ? [now] : now ?? []; }), chosen = (value: string) => values().includes(value), many = () => Array.isArray(props.value), filled = () => values().some(Boolean), focus = () => control.focus({ preventScroll: true });
-  const picked = createMemo<readonly T[]>(before => {
+  const picked = createMemo<readonly T[]>((before = []) => {
     const wanted = new Set(values()), found = new Map<string, T>();
     if (wanted.size) for (const list of [before, props.options]) for (const option of list) if (wanted.has(option.value)) found.set(option.value, option);
     return [...wanted].flatMap(value => found.get(value) ?? []);
-  }, []), words = () => picked().map(option => option.label).join(", ");
+  }), words = () => picked().map(option => option.label).join(", ");
   const [open, setOpen] = createSignal(false), [query, setQuery] = createSignal(""), [editing, setEditing] = createSignal(false);
   const local = () => editing() && (typing?.filter || !typing?.onQuery), names = createMemo(() => local() && !typing?.filter ? props.options.map(option => normalized(option.label)) : []);
   const choices = createMemo(() => {
@@ -93,17 +93,17 @@ function pick<T extends ListOption>(props: PickerProps<T> & { renderValue?: Sele
   const [field] = splitProps(props as PickerProps<T> & CommonField, fieldProps);
   const attrs = root(props as PickerProps<T> & CommonField & ComboboxProps<T> & SelectProps<T>, [...fieldProps, "options", "placeholder", "disabled", "required", "name", "value", "onValueChange", "noResults",
     "renderOption", "renderValue", "onClear", "clearLabel", "removeLabel", "filter", "onQuery", "loading", "inputProps", "ref", "onFocusOut"], typing ? "kit-choice-root kit-combobox" : "kit-choice-root kit-select");
-  const aria = { role: "combobox", get "aria-expanded"() { return open(); }, get "aria-controls"() { return open() ? list.listId : undefined; }, get "aria-activedescendant"() { return open() ? list.activeId() : undefined; } } as const;
+  const aria = { role: "combobox", get "aria-expanded"() { return flag(open()); }, get "aria-controls"() { return open() ? list.listId : undefined; }, get "aria-activedescendant"() { return open() ? list.activeId() : undefined; } } as const;
   const input = splitProps(typing ? bag(typing, "inputProps") : {} as NonNullable<ComboboxProps["inputProps"]>, ["ref", "class", "id"]);
   return <div {...attrs} ref={element => { host = element; give(props.ref, element); }}
     onFocusOut={event => { invoke(props.onFocusOut, event); if (left(host, event)) close(); }}>
-    <FormField {...field} id={input[0].id ?? props.id ?? base}>{state => <>
+    <FormField {...field} id={input[0].id || props.id || base}>{state => <>
       {typing ? <>
         <Show when={many()}><Each of={picked()} by={option => option.value}>{option => <Badge class="kit-chip">{option().label}<button type="button" tabindex="-1" aria-label={props.removeLabel?.(option()) ?? "Remove " + option().label} onClick={() => choose(option())}><CloseIcon/></button></Badge>}</Each></Show>
-        <input autocomplete="off" placeholder={many() && picked().length ? undefined : props.placeholder} disabled={props.disabled} required={props.required && !many()} aria-required={props.required} {...input[1]} {...state} {...aria} type="text" aria-autocomplete="list"
+        <input autocomplete="off" placeholder={many() && picked().length ? undefined : props.placeholder} disabled={props.disabled} required={props.required && !many()} aria-required={flag(props.required)} {...input[1]} {...state} {...aria} type="text" aria-autocomplete="list"
           class={cls("kit-combobox-input", input[0].class)} ref={element => { control = element; give(input[0].ref, element); }} value={open() ? query() : many() ? "" : words()}
           onClick={show} onKeyDown={key} onInput={event => { setQuery(event.currentTarget.value); setEditing(true); list.setActive(undefined); setOpen(true); ask(event.currentTarget.value); }}/></>
-      : <button type="button" {...state} {...aria} aria-haspopup="listbox" aria-required={props.required} class="kit-select-button" disabled={props.disabled} ref={element => { control = element; }}
+      : <button type="button" {...state} {...aria} aria-haspopup="listbox" aria-required={flag(props.required)} class="kit-select-button" disabled={props.disabled} ref={element => { control = element; }}
           onClick={() => open() ? close() : show()} onKeyDown={key} onKeyUp={event => { if (event.key === " ") event.preventDefault(); /* Firefox: a click */ }}><Show when={picked().length} fallback={<span class="kit-placeholder">{props.placeholder ?? "\u00a0"}</span>}>{props.renderValue ? props.renderValue(picked()) : <span>{words()}</span>}</Show></button>}
       <Clear when={filled() && !props.disabled} onClear={props.onClear} clearLabel={props.clearLabel} focus={focus}/>
       <Must when={props.required && !props.disabled && !filled() && (!typing || many())} focus={() => control.focus()}/>

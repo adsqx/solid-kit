@@ -1,6 +1,6 @@
 // Choosing from a list with the keyboard, once for Select, Combobox and Command: the focus stays in the control and
 // aria-activedescendant names the row it is on.
-import { Show, createMemo, createSelector, createSignal, createUniqueId, type Accessor } from "solid-js";
+import { Show, createMemo, createSelector, createSignal, createUniqueId, flag, type Accessor } from "#solid";
 import { Each } from "./each";
 import { cls, type Slot } from "./presentation";
 import "./list.css";
@@ -12,7 +12,7 @@ export const normalized = (text: string) => text.normalize("NFD").replace(/\p{Di
 export type OptionList<T extends ListOption> = ReturnType<typeof createOptions<T>>;
 export function createOptions<T extends ListOption>(choices: Accessor<readonly T[]>, base: string) {
   const [active, setActive] = createSignal<string>(), id = (value: string) => base + "-option-" + encodeURIComponent(value);
-  const option = createMemo(() => { const value = active(); return value === undefined ? undefined : choices().find(item => item.value === value && !item.disabled); });
+  const option: Accessor<T | undefined> = createMemo(() => { const value = active(); return value === undefined ? undefined : choices().find(item => item.value === value && !item.disabled); });
   const groups = createMemo(() => {
     const all = new Map<string | undefined, T[]>();
     for (const item of choices()) { const same = all.get(item.group); if (same) same.push(item); else all.set(item.group, [item]); }
@@ -34,11 +34,11 @@ export function createOptions<T extends ListOption>(choices: Accessor<readonly T
 export function Options<T extends ListOption>(props: { list: OptionList<T>; label: string; chosen: (value: string) => boolean; many?: boolean | undefined; onPick: (option: T) => void; render?: ((option: T) => Slot) | undefined; empty?: Slot; class?: string | undefined }) {
   const { groups, id, listId } = props.list, active = createSelector(() => props.list.option()?.value);
   const rows = (of: Accessor<readonly T[]>) => <Each of={of()} by={option => option.value}>{option =>
-    <div role="option" id={id(option().value)} class="kit-choice-item" aria-selected={props.chosen(option().value)} aria-disabled={option().disabled || undefined} data-active={active(option().value) || undefined}
+    <div role="option" id={id(option().value)} class="kit-choice-item" aria-selected={flag(props.chosen(option().value))} aria-disabled={flag(option().disabled || undefined)} data-active={active(option().value) || undefined}
       onClick={() => { if (!option().disabled) props.onPick(option()); }}>{props.render?.(option()) ?? option().label}</div>}</Each>;
   // A press in the list leaves the focus in the control.
   return <>
-    <div id={listId} role="listbox" aria-label={props.label} aria-multiselectable={props.many || undefined} class={cls("kit-choice-list", props.class)} onMouseDown={event => event.preventDefault()}>
+    <div id={listId} role="listbox" aria-label={props.label} aria-multiselectable={flag(props.many || undefined)} class={cls("kit-choice-list", props.class)} onMouseDown={event => event.preventDefault()}>
       <Each of={groups()} by={([name]) => name ?? ""}>{group => {
         const [name] = group(), items = () => group()[1], title = createUniqueId();
         return name ? <div role="group" aria-labelledby={title}><div class="kit-choice-label" id={title} aria-hidden="true">{name}</div>{rows(items)}</div> : rows(items);
