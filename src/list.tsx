@@ -41,7 +41,7 @@ export function Options<T extends ListOption>(props: { list: OptionList<T>; labe
     <div id={listId} role="listbox" aria-label={props.label} aria-multiselectable={props.many || undefined} class={cls("kit-choice-list", props.class)} onMouseDown={event => event.preventDefault()}>
       <Each of={groups()} by={([name]) => name ?? ""}>{group => {
         const [name] = group(), items = () => group()[1], title = createUniqueId();
-        return name ? <div role="group" aria-labelledby={title}><div class="kit-choice-label" id={title}>{name}</div>{rows(items)}</div> : rows(items);
+        return name ? <div role="group" aria-labelledby={title}><div class="kit-choice-label" id={title} aria-hidden="true">{name}</div>{rows(items)}</div> : rows(items);
       }}</Each>
     </div>
     <Show when={!groups().length}><div class="kit-choice-empty" role="status">{props.empty ?? "No results"}</div></Show></>;

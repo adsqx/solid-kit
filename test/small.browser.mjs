@@ -47,6 +47,7 @@ await frameworks("small", fixtures, async (page, where) => {
   const list = page.getByRole("listbox", { name: "Go to" });
   assert.deepEqual(await list.getByRole("group").evaluateAll(all => all.map(one => one.querySelectorAll("[role=option]").length)), [2, 1], where);
   assert.deepEqual(await list.getByRole("group", { name: "One" }).getByRole("option").allInnerTexts(), ["Alpha", "Gamma"], where + "a group is in one piece");
+  assert.doesNotMatch(await list.ariaSnapshot(), /text: One/, where + "the name of a group is read once");
   await page.getByRole("combobox", { name: "Go to" }).press("ArrowDown"); await page.getByRole("combobox", { name: "Go to" }).press("Enter"); await settled();
   assert.deepEqual(await page.evaluate(() => window.picked), ["c"], where + "keys go in the order that is seen");
 

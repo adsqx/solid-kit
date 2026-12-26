@@ -96,7 +96,10 @@ export class ChatInput {
   @Output() readonly valueChange=new EventEmitter<string>();
   @Output() readonly send=new EventEmitter<string>();
   @Output() readonly stop=new EventEmitter<void>();
+  /** A key in the text, before Enter sends it. `preventDefault()` keeps it for your list of commands or names. */
+  @Output("key") readonly typed=new EventEmitter<KeyboardEvent>();
   key(event:KeyboardEvent) {
+    this.typed.emit(event);
     if (event.key!=="Enter" || event.shiftKey || event.isComposing || event.keyCode===229 || event.defaultPrevented) return;
     event.preventDefault(); this.submit();
   }

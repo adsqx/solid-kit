@@ -44,7 +44,7 @@ export function Options<T extends ListOption>({ list, label, chosen, many, onPic
           aria-disabled={item.disabled || undefined} data-active={option === item || undefined} onClick={() => { if (!item.disabled) onPick(item); }}>
           {render?.(item) ?? item.label}
         </div>);
-        return name ? <div key={name} role="group" aria-labelledby={title}><div className="kit-choice-label" id={title}>{name}</div>{rows}</div>
+        return name ? <div key={name} role="group" aria-labelledby={title}><div className="kit-choice-label" id={title} aria-hidden="true">{name}</div>{rows}</div>
           : <Fragment key="">{rows}</Fragment>;
       })}
     </div>

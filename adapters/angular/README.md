@@ -100,12 +100,12 @@ Import the names directly from `@adsq/angular-kit`. For most components the tag 
 | Actions | `button[kitButton]`, `a[kitLink]`, `button[kitToggle]`, `ActionMenu`, `ContextMenu` with a `kitTarget`, `SubMenu`, `Menubar`, `button[kitMenuItem]`, `button[kitMenuCheck]`, `[kitMenuGroup]`, `[kitMenuLabel]`, `[kitMenuLine]`, `Command` and `CommandDialog` |
 | Layers | `Dialog`, `Sheet`, `AlertDialog` take `[(open)]`. `Popover`, `HoverCard`, `Tooltip` use a projected `kitTrigger`. `Notifications`, `Toast`, `Toaster` and `toast()` support local notifications. Call `toast` in browser event handlers; `actions: [{ label: "Undo", run }]` puts buttons in it. |
 | Navigation | `Tabs`, `TabsList`, `button[kitTabsTrigger]` and `TabsPanel` match by `value`. `Sidebar`, `nav[kitNavMenu]`, `a[kitNavItem]`, `button[kitNavItem]`, `NavGroup`, `Breadcrumb` and `Stepper` work with native links. |
-| Chat | `ChatLog`, `Bubble`, `ChatInput` with `valueChange`, `send` and `stop`, `Trace`, `li[kitTraceStep]`, `CodeBlock`, `Attachment` |
+| Chat | `ChatLog`, `Bubble`, `ChatInput` with `valueChange`, `send`, `stop` and `key`, `Trace`, `li[kitTraceStep]`, `CodeBlock`, `Attachment` |
 | Icons | Import `Icon` and the path constants you use. Example markup is `<svg [kitIcon]="path"/>`, with `path = SearchIcon` in the component. |
 
 ### Differences from Solid
 
-Use native events, attributes, CSS variables and Angular content projection in place of JSX render props and per-element `parts`; `Tree`, `Trace`, `Calendar` (`dayTemplate`), `Select`, `Combobox` and `Command` (`itemTemplate`) take an `ng-template` for custom rows and days; content inside `kit-command` or `kit-command-dialog` is its footer. Fields expose common input properties. Use a native control inside `kit-field` for custom attributes, Angular Forms directives or a CVA. Native dialogs keep projected content mounted while closed. Toast stacks are browser-local and do not move into an open modal automatically. `styles.css` includes all component styles; `styles/<component>.css` one component's. Test your own SSR/hydration path and assistive technologies separately.
+Use native events, attributes, CSS variables and Angular content projection in place of JSX render props and per-element `parts`; `Tree`, `Trace`, `Calendar` (`dayTemplate`), `Select`, `Combobox` and `Command` (`itemTemplate`) take an `ng-template` for custom rows and days; content inside `kit-command` or `kit-command-dialog` is its footer. Fields expose common input properties. Use a native control inside `kit-field` for custom attributes, Angular Forms directives or a CVA. Native dialogs keep projected content mounted while closed. Toast stacks are browser-local; they move into an open modal and back. `styles.css` includes all component styles; `styles/<component>.css` one component's. Test your own SSR/hydration path and assistive technologies separately.
 
 ## Reproduce the measurements
 
