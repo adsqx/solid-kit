@@ -20,6 +20,7 @@ try {
   execFileSync('npm',['run','build:angular'],{cwd:root,stdio:'inherit',shell:process.platform==='win32'});
   execFileSync(process.execPath,[join(deps,'vite/bin/vite.js'),'build','templates','--logLevel','warn'],{cwd:root,stdio:'inherit'});
   run('generate-api-tables.mjs');
+  execFileSync(process.execPath,[join(here,'llms.mjs'),...process.argv.includes('--test')?['--check']:[]],{cwd:root,stdio:'inherit'});
   run('build-solid-previews.mjs');
   run('build-react-previews.mjs');
   run('build-angular-previews.mjs');

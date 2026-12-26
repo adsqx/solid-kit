@@ -21,7 +21,8 @@ try {
   for(const name of ['src','coins','LICENSE','vite.js','vite.d.ts','CUSTOMIZATION.md']){
     await cp(resolve(root,name),resolve(stage,name),{recursive:true});
   }
-  await writeFile(resolve(stage,'README.md'),'# Solid Kit\n\nSee https://solidkit.adsq.work/installation/ for installation and usage.\n');
+  await cp(resolve(root,'llms/solid.txt'),resolve(stage,'llms.txt'));
+  await writeFile(resolve(stage,'README.md'),'# Solid Kit\n\nSee https://solidkit.adsq.work/installation/ for installation and usage. Every part with its properties is in llms.txt.\n');
   await mkdir(out,{recursive:true});
   execFileSync('npm',['pack','--ignore-scripts','--pack-destination',out],{cwd:stage,stdio:'inherit'});
 } finally { await rm(stage,{recursive:true,force:true}); }

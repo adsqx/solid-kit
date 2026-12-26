@@ -1,0 +1,1240 @@
+# React Kit
+
+Package @adsq/react-kit, or @adsq/solid-kit/react from the Git package, for React 19.
+import "@adsq/react-kit/styles.css"; import { Card, KitButton } from "@adsq/react-kit";
+Callbacks of lists get records: `row.name`. A field is controlled: value and its callback.
+Every part also takes className, style, ref, handlers and data-* of its element; `parts` passes them to the elements inside.
+* marks a required property. Slot is text or elements.
+
+Look: data-theme="light|dark" and data-skin on <html> or on a part of the page, with the sheet skins/<name>.css. Skins: elegant, fintech, future, gazette, hud, neutral, nitro, play, soft, terminal, vintage-cinema.
+Colours in your own CSS: var(--background), --sheet, --ink, --muted, --accent, --border, --control, --field-bg, --positive, --negative. No fixed colours, so that every skin fits.
+toast("Saved") from anywhere, with one Toaster on the page; toast.update(id, …), toast.close(id), toast.promise(work, { loading, done, failed }). Icons are parts too: <CheckIcon/>.
+
+## Surfaces & layout
+
+### Card
+A surface that keeps a heading, body and actions together.
+- as: "section" | "article" | "aside" | "div" | "li" | "form"
+- tone: "plain" | "raised" | "glass" | "ghost" | "accent" // plain: page surface, raised: lifted, glass: over content, ghost: no surface, accent: tinted.
+- eyebrow: Slot
+- title: Slot
+- hint: Slot
+- actions: Slot
+- footer: Slot
+- children: Slot
+- level: 2 | 3 | 4
+- label: string
+
+### CardHeader
+The heading area of a card, without the card surface.
+- title: Slot
+- eyebrow: Slot
+- hint: Slot
+- actions: Slot
+- level: 2 | 3 | 4
+
+### Fold
+An expandable disclosure that leaves its heading in view.
+- title*: Slot
+- badge: Slot
+- children: ReactNode
+- name: string
+
+### FoldCard
+A card whose content can be folded away.
+- title*: Slot
+- badge: Slot
+- tone: CardProps["tone"]
+- children: ReactNode
+- name: string
+
+### Accordion
+A group of related disclosures.
+- single: boolean
+- items: { id: string; title: Slot; body: Slot; open?: boolean }[]
+- children: ReactNode
+
+### Separator
+A quiet visual break between sections.
+- vertical: boolean
+- label: Slot
+
+### AspectRatio
+A frame that keeps its shape as the available width changes.
+- ratio*: number
+- children: ReactNode
+
+### ScrollArea
+A labelled region with its own native scroll area.
+- label*: string
+- children: ReactNode
+
+### Split
+Two adjacent panes separated by a movable divider.
+- first*: Slot
+- second*: Slot
+- label*: string
+- vertical: boolean
+- value: number
+- min: number
+- max: number
+- onChange: (value: number) => void
+
+### Carousel
+A horizontal strip of items that snaps into position.
+- label*: string
+- backLabel: string
+- nextLabel: string
+- slideLabel: (index: number, count: number) => string
+- onChange: (index: number) => void
+- children: ReactNode
+
+### Prose
+Typography for a flow of headings, paragraphs, lists and code.
+- children: ReactNode
+
+### ButtonGroup
+A shared frame for related actions.
+- label: string
+- vertical: boolean
+- children: ReactNode
+
+## Actions & menus
+
+### KitButton
+A button for actions inside the current view.
+- look: "solid" | "soft" | "quiet" | "icon" | "chip" | "tile" | "text"
+- tone: "up" | "down"
+- busy: boolean
+- disabled: boolean
+- name: string
+- value: string | number | readonly string[]
+- children: ReactNode
+
+### KitLink
+An anchor for navigation, styled with kit tokens.
+- look: "solid" | "soft" | "quiet" | "icon" | "chip" | "tile" | "text"
+- tone: "up" | "down"
+- arrow: boolean
+- children: Slot
+- as: C
+
+### Toggle
+A button with a persistent pressed state.
+- look: "solid" | "soft" | "quiet" | "icon" | "chip" | "tile" | "text"
+- tone: "up" | "down"
+- busy: boolean
+- pressed*: boolean
+- onChange*: (pressed: boolean) => void
+- children: ReactNode
+- name: string
+- value: string | number | readonly string[]
+- disabled: boolean
+
+### ToggleGroup
+Related toggle buttons with a shared selection model.
+- label*: string
+- options*: Segment<T>[]
+- look: "pills" | "track"
+- fill: boolean
+- disabled: boolean
+- columns: number
+- name: string
+- optionProps: (option: Segment<T>) => Omit<Native<"button">, "children" | "onClick">
+- value*: T[]
+- onChange*: (value: T[]) => void
+- children: ReactNode
+
+### ActionMenu
+A trigger that opens a menu of contextual actions.
+- actions: MenuAction[]
+- children: Slot
+- label*: string // Text label of the trigger (and default accessible name of the popup).
+- triggerContent: Slot
+- triggerProps: Omit<Parameters<typeof KitButton>[0], "children" | "type" | "role" | "aria-haspopup" | "aria-expanded" | "aria-controls" | "onClick" | "onKeyDown"> & Data
+- align: Align
+
+### ContextMenu
+A menu attached to an interaction area.
+- label*: string
+- actions: MenuAction[]
+- menu: Slot
+- children*: Slot
+
+### Menubar
+A row of top-level menus.
+- label*: string
+- children: ReactNode
+
+### MenuItem
+A selectable item inside a menu.
+- onSelect: () => void
+- icon: Slot
+- note: Slot
+- tone: "up" | "down"
+- label: string // What the letters look for, when the content is not plain text.
+- keep: boolean // The menu stays open after it.
+- children: ReactNode
+- name: string
+- value: string | number | readonly string[]
+- disabled: boolean
+
+### MenuCheck
+A menu entry that exposes a checked state.
+- label: string // What the letters look for, when the content is not plain text.
+- note: Slot
+- tone: "up" | "down"
+- keep: boolean // The menu stays open after it.
+- checked*: boolean
+- onChange*: (checked: boolean) => void
+- radio: boolean
+- children: ReactNode
+- name: string
+- value: string | number | readonly string[]
+- disabled: boolean
+
+### MenuGroup
+A logical group of related entries inside a menu.
+- label*: Slot
+- children*: Slot
+
+### MenuLabel
+A non-interactive caption inside a menu.
+- children*: Slot
+
+### MenuLine
+A separator between sections of a menu.
+
+### SubMenu
+A nested list of commands inside a parent menu.
+- label*: string
+- content: Slot
+- icon: Slot
+- disabled: boolean
+- children*: Slot
+
+### Command
+A searchable collection of named commands.
+- label*: string
+- items*: CommandItem[]
+- placeholder: string
+- empty: Slot
+- footer: Slot
+- onSelect: (item: CommandItem) => void
+- renderItem: (item: CommandItem) => Slot
+- onQuery: (query: string) => void // The words typed so far, to ask a server for `items`: what it answers is shown as it is.
+
+### CommandDialog
+A command picker presented as a dialog.
+- open*: boolean
+- closeLabel: string
+- outside: boolean // A press on the page behind closes it.
+- inline: boolean
+- description: Slot // Said under the title and to a reader; `footer` holds the actions.
+- side: Side // Comes from this edge of the screen and takes its whole length.
+- label*: string
+- items*: CommandItem[]
+- placeholder: string
+- empty: Slot
+- footer: Slot
+- onSelect: (item: CommandItem) => void
+- renderItem: (item: CommandItem) => Slot
+- onQuery: (query: string) => void // The words typed so far, to ask a server for `items`: what it answers is shown as it is.
+- onClose*: () => void
+
+## Forms & selection
+
+### TextField
+A labelled, single-line text input.
+- label*: Slot
+- hint: Slot
+- error: Slot
+- icon: Slot
+- suffix: Slot
+- rootClass: string
+- name: string
+- value: string | number | readonly string[]
+- checked: boolean
+- disabled: boolean
+- height: string | number
+- placeholder: string
+- required: boolean
+- width: string | number
+
+### TextAreaField
+A labelled input for several lines of text.
+- label*: Slot
+- hint: Slot
+- error: Slot
+- icon: Slot
+- suffix: Slot
+- rootClass: string
+- grow: boolean
+- disabled: boolean
+- name: string
+- placeholder: string
+- required: boolean
+- value: string | number | readonly string[]
+- children: ReactNode
+
+### Field
+A label, control slot and supporting text grouped as one field.
+- icon: Slot
+- suffix: Slot
+- label*: Slot
+- hint: Slot
+- tone: Tone
+- bare: boolean
+- htmlFor: string
+- children: ReactNode
+
+### FormField
+A field wrapper for composing your own form controls.
+- label*: Slot
+- hint: Slot
+- error: Slot
+- icon: Slot
+- suffix: Slot
+- rootClass: string
+- aria-describedby: string
+- aria-invalid: AriaAttributes["aria-invalid"]
+- children*: (control: ControlState) => Slot
+
+### InputGroup
+A frame for an input and adjacent affordances.
+- icon: Slot
+- suffix: Slot
+- children: ReactNode
+
+### SelectField
+A field built around a native select element.
+- label*: Slot
+- hint: Slot
+- error: Slot
+- icon: Slot
+- suffix: Slot
+- rootClass: string
+- disabled: boolean
+- name: string
+- required: boolean
+- value: string | number | readonly string[]
+- children: ReactNode
+
+### Select
+A button-triggered list for choosing a value.
+- aria-describedby: string
+- aria-invalid: AriaAttributes["aria-invalid"]
+- hint: Slot
+- error: Slot
+- icon: Slot
+- suffix: Slot
+- onClear: () => void
+- clearLabel: string
+- label*: string
+- options*: T[]
+- placeholder: string
+- disabled: boolean
+- required: boolean
+- name: string // Sends the value with a form.
+- value*: V // A list of values allows several at once.
+- onValueChange*: (value: V extends readonly string[] ? string[] : string, option: T) => void
+- removeLabel: (option: T) => string // Name of the button on a chosen one, when there are several.
+- noResults: Slot
+- renderOption: (option: T) => Slot
+- renderValue: (options: readonly T[]) => Slot
+
+### Combobox
+An editable picker that filters a list of options.
+- aria-describedby: string
+- aria-invalid: AriaAttributes["aria-invalid"]
+- hint: Slot
+- error: Slot
+- icon: Slot
+- suffix: Slot
+- onClear: () => void
+- clearLabel: string
+- label*: string
+- options*: T[]
+- placeholder: string
+- disabled: boolean
+- required: boolean
+- name: string // Sends the value with a form.
+- value*: V // A list of values allows several at once.
+- onValueChange*: (value: V extends readonly string[] ? string[] : string, option: T) => void
+- removeLabel: (option: T) => string // Name of the button on a chosen one, when there are several.
+- noResults: Slot
+- renderOption: (option: T) => Slot
+- filter: (option: T, query: string) => boolean
+- onQuery: (query: string) => void // The words typed so far, and "" when they are gone, to ask a server for `options`: what it answers is shown as it is, unless there is a `filter`. `loading` says that the answer is on its way. What was chosen stays known when it is not in the answer.
+- loading: boolean
+- inputProps: Omit<Native<"input">, "value" | "role" | "type" | "onInput" | "onClick" | "onKeyDown" | "aria-controls" | "aria-activedescendant" | "aria-expanded" | "aria-autocomplete">
+
+### CodeField
+A segmented input for a short verification code.
+- label*: Slot
+- hint: Slot
+- error: Slot
+- icon: Slot
+- suffix: Slot
+- rootClass: string
+- length: number
+- value*: string
+- onInput*: (value: string) => void
+- onComplete: (value: string) => void
+- letters: boolean
+- name: string
+- checked: boolean
+- disabled: boolean
+- height: string | number
+- placeholder: string
+- required: boolean
+- width: string | number
+
+### Slider
+A range control for adjusting one numeric value.
+- label*: string
+- value*: number
+- min*: number
+- max*: number
+- step: number
+- text: string
+- onInput*: (value: number) => void
+- inputProps: Omit<Native<"input">, "type" | "value" | "min" | "max" | "step" | "onInput">
+- labelProps: Part<HTMLSpanElement>
+- outputProps: Native<"output">
+
+### NumberField
+A number with an optional unit that can be typed, stepped with keys or buttons, and dragged by its name.
+- label*: Slot
+- hint: Slot
+- error: Slot
+- icon: Slot
+- suffix: Slot
+- rootClass: string
+- value*: number | null
+- onValueChange*: (value: number | null) => void
+- onValueCommit: (value: number | null) => void // Once a change is over: typing, a key, a button or the end of a drag. One step of undo.
+- min: number
+- max: number
+- step: number
+- unit: string // Shown after the number. With `units` there is a choice, and typing "12%" changes it too.
+- units: string[]
+- onUnitChange: (unit: string) => void
+- unitLabel: string
+- steppers: boolean // Buttons that step down and up.
+- decreaseLabel: string
+- increaseLabel: string
+- scrub: boolean // False: dragging the name does nothing.
+- name: string
+- checked: boolean
+- disabled: boolean
+- height: string | number
+- placeholder: string
+- required: boolean
+- width: string | number
+
+### ColorField
+A colour typed in any CSS form or picked from a saturation square with hue and opacity sliders.
+- label*: Slot
+- hint: Slot
+- error: Slot
+- icon: Slot
+- suffix: Slot
+- rootClass: string
+- value*: string
+- onValueChange*: (value: string) => void
+- onValueCommit: (value: string) => void
+- alpha: boolean // False: no opacity.
+- swatches: string[]
+- labels: ColorLabels
+- name: string
+- checked: boolean
+- disabled: boolean
+- height: string | number
+- placeholder: string
+- required: boolean
+- width: string | number
+
+### RangeSlider
+Two thumbs on one line for a from-to range, by mouse, touch or keys.
+- label*: string
+- value*: Range
+- onValueChange*: (value: [number, number]) => void
+- onValueCommit: (value: [number, number]) => void
+- min: number
+- max: number
+- step: number
+- disabled: boolean
+- name: string
+- format: (value: number) => string // A value in words: "20 €".
+- lowLabel: string
+- highLabel: string
+
+### TagsInput
+Several short words typed one by one and shown as removable chips.
+- label*: Slot
+- hint: Slot
+- error: Slot
+- icon: Slot
+- suffix: Slot
+- rootClass: string
+- value*: string[]
+- onValueChange*: (value: string[]) => void
+- removeLabel: string
+- name: string
+- checked: boolean
+- disabled: boolean
+- height: string | number
+- placeholder: string
+- required: boolean
+- width: string | number
+
+### FileDrop
+An area that takes dropped files or opens the file picker when pressed.
+- label*: string
+- onFiles*: (files: File[]) => void
+- onReject: (files: Rejected[]) => void
+- accept: string // As on an input: ".pdf,image/*".
+- multiple: boolean
+- maxSize: number
+- disabled: boolean
+- name: string
+- hint: Slot
+- children: Slot
+
+### Stepper
+The turns of a multi-step task, with the current one marked.
+- label*: string
+- steps*: Step[]
+- current*: string
+- onCurrentChange: (id: string) => void // Given: the steps before the current one are buttons that go back.
+- vertical: boolean
+
+### Checkbox
+A checkbox with an independent checked state.
+- children: Slot
+- hint: Slot
+- onChange: (checked: boolean) => void
+- rootClass: string
+- indeterminate: boolean
+- name: string
+- value: string | number | readonly string[]
+- checked: boolean
+- disabled: boolean
+- height: string | number
+- placeholder: string
+- required: boolean
+- width: string | number
+
+### Switch
+An on/off setting that takes effect immediately.
+- children: Slot
+- hint: Slot
+- onChange: (checked: boolean) => void
+- rootClass: string
+- name: string
+- value: string | number | readonly string[]
+- checked: boolean
+- disabled: boolean
+- height: string | number
+- placeholder: string
+- required: boolean
+- width: string | number
+
+### RadioGroup
+A single selection among labelled options.
+- label*: string
+- options*: RadioOption<T>[]
+- value*: T
+- onChange*: (value: T) => void
+- name: string
+- disabled: boolean
+- required: boolean
+
+### Tiles
+One choice out of a wall of cards.
+- label*: string
+- options*: Tile<T>[]
+- value*: T
+- onChange*: (value: T) => void
+- name: string
+- disabled: boolean
+
+### Segments
+Compact adjacent choices with one active segment.
+- label*: string
+- options*: Segment<T>[]
+- look: "pills" | "track"
+- fill: boolean
+- disabled: boolean
+- columns: number
+- name: string
+- optionProps: (option: Segment<T>) => Omit<Native<"button">, "children" | "onClick">
+- value*: T
+- onChange*: (value: T) => void
+- children: ReactNode
+
+### Questionnaire
+A sequence of questions with structured answers.
+- label: string
+- as: "section" | "article" | "aside" | "div" | "li" | "form"
+- tone: "plain" | "raised" | "glass" | "ghost" | "accent" // plain: page surface, raised: lifted, glass: over content, ghost: no surface, accent: tinted.
+- eyebrow: Slot
+- hint: Slot
+- actions: Slot
+- level: 2 | 3 | 4
+- questions*: Question[]
+- onDone*: (answers: Record<string, Answer>) => void
+- backLabel: string
+- nextLabel: string
+- skipLabel: string
+- doneLabel: string
+
+### Calendar
+A calendar grid for choosing dates.
+- min: Day
+- max: Day
+- off: (day: Day) => boolean
+- weekStart: number
+- jump: boolean
+- monthLabel: string
+- yearLabel: string
+- backLabel: string
+- nextLabel: string
+- label: string
+- months: number
+- renderDay: (day: Day, number: number) => Slot
+- value*: Day
+- onValueChange*: (value: Day) => void
+- range: false
+
+### DatePicker
+A date field that reveals a calendar on demand.
+- label*: Slot
+- hint: Slot
+- error: Slot
+- icon: Slot
+- suffix: Slot
+- rootClass: string
+- aria-describedby: string
+- aria-invalid: AriaAttributes["aria-invalid"]
+- min: Day
+- max: Day
+- off: (day: Day) => boolean
+- lang: string
+- weekStart: number
+- jump: boolean
+- monthLabel: string
+- yearLabel: string
+- backLabel: string
+- nextLabel: string
+- onClear: () => void
+- clearLabel: string
+- value*: Day
+- onValueChange*: (value: Day) => void
+- range: false
+- placeholder: string
+- required: boolean
+- months: number
+- format: Intl.DateTimeFormatOptions
+- name: string
+- disabled: boolean
+
+## Navigation
+
+### Sidebar
+A vertical navigation surface for an application.
+- label*: string
+- header: Slot
+- footer: Slot
+- slim: boolean
+- open: boolean
+- onClose: () => void
+- closeLabel: string
+- narrow: string
+- children: ReactNode
+
+### NavMenu
+A navigation list built from related destinations.
+- label*: string
+- children: ReactNode
+
+### NavGroup
+A labelled group of navigation items.
+- title: Slot
+- children*: Slot
+
+### NavItem
+One destination in a navigation list.
+- icon: Slot
+- note: Slot
+- active: boolean
+- children: Slot
+- href: string
+- as: C
+
+### Breadcrumb
+A trail from a section root to the current view.
+- label: string
+- items*: { label: Slot; href?: string }[]
+- as: ElementType
+
+### Pagination
+Controls for moving through numbered pages.
+- page*: number
+- pages*: number
+- onChange: (page: number) => void
+- href: (page: number) => string
+- label: string
+- backLabel: string
+- nextLabel: string
+- around: number
+- as: ElementType
+
+### Tabs
+A controller for a group of tab panels.
+- value: string
+- onValueChange: (value: string) => void
+- orientation: Orientation
+- activationMode: "automatic" | "manual"
+- loop: boolean
+- children: ReactNode
+
+### TabsList
+The labelled strip containing tab triggers.
+- children: ReactNode
+
+### TabsTrigger
+The control that activates one tab panel.
+- value*: string
+- children: ReactNode
+- name: string
+- disabled: boolean
+
+### TabsPanel
+The content associated with a selected tab.
+- value*: string
+- children: ReactNode
+
+## Overlays & feedback
+
+### Dialog
+A modal surface for a focused task.
+- open*: boolean
+- title*: Slot
+- closeLabel: string
+- onClose: () => void
+- inline: boolean
+- description: Slot // Said under the title and to a reader; `footer` holds the actions.
+- footer: Slot
+- outside: boolean // A press on the page behind closes it.
+- side: Side // Comes from this edge of the screen and takes its whole length.
+- children: ReactNode
+
+### AlertDialog
+A dialog for a decision that needs explicit confirmation.
+- title*: Slot
+- open*: boolean
+- inline: boolean
+- description: Slot // Said under the title and to a reader; `footer` holds the actions.
+- side: Side // Comes from this edge of the screen and takes its whole length.
+- confirmLabel*: Slot
+- cancelLabel*: Slot
+- onConfirm*: () => void
+- onClose*: () => void
+- tone: "up" | "down"
+- busy: boolean
+- children: ReactNode
+
+### Sheet
+A panel that enters from an edge of the screen.
+- open*: boolean
+- title*: Slot
+- closeLabel: string
+- onClose: () => void
+- inline: boolean
+- description: Slot // Said under the title and to a reader; `footer` holds the actions.
+- footer: Slot
+- outside: boolean // A press on the page behind closes it.
+- side: Side // Comes from this edge of the screen and takes its whole length.
+- children: ReactNode
+
+### Popover
+A surface anchored to a trigger.
+- open: boolean // Leave `open` out and the panel opens itself: `trigger={t => <KitButton {...t}>Filter</KitButton>}`.
+- onClose: () => void
+- onOpenChange: (open: boolean) => void
+- label*: string
+- align: Align
+- side: Side
+- gap: number
+- trigger*: Slot | ((trigger: TriggerProps) => Slot)
+- children*: Slot | ((close: () => void) => Slot)
+- panelId: string
+- rootProps: Part<HTMLDivElement>
+- panelProps: Part<HTMLDivElement>
+
+### HoverCard
+A lightweight contextual card tied to a trigger.
+- children*: Slot
+- side: Side
+- align: Align
+- delay: number
+- card*: Slot
+- label*: string
+
+### Tooltip
+A brief label or explanation for a control.
+- children*: Slot
+- side: Side
+- align: Align
+- delay: number
+- text*: Slot
+
+### Toast
+One transient notification in a toast stack.
+- title*: Slot
+- tone: Tone
+- actions: Slot
+- closeLabel*: string
+- onClose*: () => void
+- children: ReactNode
+
+### Toaster
+The outlet where transient notifications are displayed.
+- label: string
+- closeLabel: string
+- limit: number
+- time: number
+- position: "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end"
+- children: ReactNode
+
+### Notifications
+A notification trigger with a list of notices.
+- items*: Notice[]
+- label*: string
+- title: Slot
+- empty*: Slot
+- icon: Slot
+- actions: Slot
+- footer: Slot
+- renderRow: (notice: Notice) => Slot
+- triggerProps: Native<"button">
+- cardProps: Part<HTMLElement>
+- listProps: Part<HTMLUListElement>
+- unreadLabel: (count: number) => string
+
+## Data & collections
+
+### Table
+A native table in a labelled scrolling region.
+- label*: string
+- head*: Slot
+- stack: boolean
+- children: ReactNode
+
+### DataTable
+A windowed table for a large set of records.
+- label*: string
+- rows*: T[]
+- by*: (row: T) => Key
+- columns*: Column<T>[]
+- hidden: string[]
+- sort: Sort // The table's own state unless `onSortChange` is given.
+- onSortChange: (sort: Sort) => void
+- selected: ReadonlySet<Key> // Rows chosen with a box in front of them.
+- onSelectedChange: (keys: Set<Key>) => void
+- selectLabel: (row: T) => string
+- allLabel: string
+- height: string // Height of the box: only the rows in view are mounted, and the heading stays.
+- rowHeight: number
+- pageSize: number // Rows on a page, instead of scrolling.
+- rowProps: (row: T) => Part<HTMLTableRowElement> // Attributes of a row, read again when it changes.
+- stack: boolean // On a narrow width each record becomes a block (not with `height`).
+- empty: Slot
+- loading: boolean
+
+### RankedTable
+A table for fully mounted rows whose ranking changes frequently.
+- head*: Slot
+- label*: string
+- stack: boolean
+- of*: T[]
+- by*: (item: T) => string | number
+- fallback: Slot
+- children*: (item: T, index: number) => Slot
+
+### VirtualList
+A list that mounts only the rows around its viewport.
+- of*: T[]
+- by*: (item: T) => Key
+- size*: number
+- height: string
+- label*: string
+- fallback: Slot
+- children*: (item: T, index: number) => Slot
+
+### Tree
+A keyboard-operable tree with one or several chosen items and a window for long lists.
+- label*: string
+- items*: T[]
+- selected: S // A list of ids allows several at once. Leave it out and the tree keeps its own single choice.
+- onSelectedChange: (selected: S extends readonly string[] ? string[] : string) => void
+- expanded: string[] // Ids of the open branches.
+- onExpandedChange: (ids: string[]) => void
+- defaultExpanded: string[]
+- onActivate: (item: T) => void // Enter or a double click.
+- renderItem: (item: T) => Slot // Draws a row instead of its label. Buttons in it do not choose the row. Keep it stable to skip unchanged rows.
+- height: string // Height of the box: then only the rows in view are in the page, `rowHeight` pixels each.
+- rowHeight: number
+- empty: Slot
+
+### Each
+A keyed collection renderer.
+- of*: T[]
+- by*: (item: T) => string | number
+- children*: Render<T>
+- fallback: Slot
+- offset: number
+
+### Row
+One record with primary text and supporting details.
+- lead: Slot
+- title*: Slot
+- note: Slot
+- value: Slot
+- detail: Slot
+- tone: string
+- actions: Slot
+- busy: boolean
+
+### Rows
+A container for a sequence of Row components.
+- label: string
+- children: ReactNode
+
+### Fact
+A single label and value.
+- label*: Slot
+- value*: Slot
+- tone: string
+
+### Facts
+A group of related label–value pairs.
+- children: ReactNode
+
+### Stat
+A prominent value with a label and optional context.
+- label*: Slot
+- value*: Slot
+- unit: Slot
+- detail: Slot
+- tone: Tone
+- size: "s" | "m" | "l"
+
+## Charts & meters
+
+### LineChart
+A line plot for a sequence of time-value points.
+- points*: ChartPoint[]
+- label*: string
+- format*: (value: number) => string
+- base: number // Reference value (starting balance): drawn as a line and compared in the readout.
+- baseLabel: string
+- compare: (value: number, base: number) => string
+- before: ChartPoint[] // The period before, or any other line to compare with: thin and dashed, stretched over the same width.
+- beforeLabel: string
+- tone: "up" | "down" | "flat"
+- height: number
+- empty: string
+
+### BarChart
+A chart for comparing values across categories.
+- bars*: Bar[]
+- label*: string
+- format: (value: number) => string
+- signed: boolean
+- height: string
+
+### Sparkline
+A compact trend line intended to sit next to a value.
+- values*: number[]
+- label: string
+- tone: "up" | "down" | "flat"
+
+### RingDial
+A ring chart for the shares of a whole.
+- shares*: Share[]
+- label*: string
+- children: ReactNode
+
+### DotMeter
+A value shown as a row of filled and unfilled dots.
+- value*: number
+- label*: string
+- split: boolean
+- at: boolean
+
+### Track
+A route drawn from a few points, with a light that runs along it.
+- points*: TrackPoint[]
+- closed: boolean
+- straight: boolean
+- look: "route" | "line"
+- label: string
+- name: string
+- height: string | number
+- width: string | number
+- href: string
+- target: string
+
+### DotStrip
+A strip of dots for a busy or decorative indicator.
+- busy: boolean
+
+## Status & identity
+
+### Badge
+A compact label for a category or state.
+- tone: Tone | "accent"
+- children: ReactNode
+
+### Avatar
+A small identity mark with a name-based fallback.
+- name*: string
+- src: string
+
+### Coin
+An asset mark identified by its symbol.
+- symbol*: string
+- path: string
+
+### StatusDot
+A small indicator for presence or availability.
+- status*: "online" | "busy" | "offline"
+- children: ReactNode
+
+### Kbd
+A typographic keycap for a keyboard shortcut.
+- children: ReactNode
+
+### Alert
+An inline message with a title and optional detail.
+- title*: Slot
+- tone: Tone
+- icon: Slot
+- actions: Slot
+- children: ReactNode
+
+### Message
+A small inline status or helper message.
+- tone: Tone
+- children: ReactNode
+
+### Empty
+An explanation for a view with no records.
+- title*: Slot
+- icon: Slot
+- children: ReactNode
+
+### Progress
+A labelled indicator of task completion.
+- value: number
+- label*: string
+
+### Spinner
+An animated sign that work is in progress.
+- label: string
+
+### Skeleton
+Placeholder lines shaped like the content that is loading.
+- lines: number
+
+### Loader
+A wait that says what it is waiting for, over a line that fills.
+- label*: string
+- note: Slot
+- value: number
+
+### Wait
+A compact waiting state with optional text.
+- label: string
+
+## Stickers & stamps
+
+### Sticker
+A label with a rim that lands, floats, sways or can be dragged about.
+- turn: number
+- shape: "label" | "round" | "burst" | "tape"
+- tone: "accent" | "ink" | "paper" | "up" | "down"
+- motion: "stick" | "float" | "sway"
+- movable: boolean
+- children: ReactNode
+
+### Stamp
+A rubber stamp with words around a ring.
+- turn: number
+- text*: string
+- center: Slot
+- tone: "accent" | "ink" | "up" | "down"
+- motion: "stick" | "spin"
+
+### Marker
+Words under a highlighter stroke.
+- motion: boolean
+- children: ReactNode
+
+### Marquee
+A strip of short items that runs round and round.
+- label*: string
+- children: ReactNode
+
+### Fan
+Up to seven things held like a hand of cards.
+- children: ReactNode
+
+## Conversation
+
+### ChatLog
+A scrolling region for a sequence of conversation turns.
+- label*: string
+- endLabel: string
+- children: ReactNode
+
+### Bubble
+A single message turn with optional author and status.
+- footer: Slot
+- label: string
+- tone: "plain" | "raised" | "glass" | "ghost" | "accent" // plain: page surface, raised: lifted, glass: over content, ghost: no surface, accent: tinted.
+- children: Slot
+- actions: Slot
+- level: 2 | 3 | 4
+- from: "me" | "them" | "plain" // me: on the right, tinted. them: on the left. plain: the whole width, for long answers.
+- author: Slot
+- time: Slot
+- lead: Slot
+- busy: boolean
+- rootProps: Part<HTMLElement>
+
+### ChatInput
+A composer for drafting and submitting a message.
+- value*: string
+- onInput*: (value: string) => void
+- onSend*: (value: string) => void
+- onStop: () => void
+- busy: boolean
+- label*: string
+- sendLabel: string
+- stopLabel: string
+- above: Slot // Files and quotes above the text.
+- tools: Slot
+- rootProps: Part<HTMLDivElement>
+- name: string
+- disabled: boolean
+- placeholder: string
+- required: boolean
+
+### Trace
+A disclosure that groups the steps behind an operation: reasoning, tool calls, searches, tasks and sources.
+- title: Slot // With `steps` it says what happens now when not given.
+- state: StepState
+- note: Slot
+- labels: TraceLabels
+- steps: TraceItem[] // The trace draws these, opens while they run or wait and folds when they are over. `open` takes that back.
+- onApprove: (id: string, approved: boolean) => void
+- renderDetail: (item: TraceItem) => Slot // Draws the `detail` of a step, as Markdown for one.
+- children: ReactNode
+- name: string
+
+### TraceStep
+One operation within a Trace.
+- title*: Slot
+- href: string
+- state: StepState
+- note: Slot
+- icon: Slot
+- input: Slot
+- output: Slot
+- inputLabel: Slot
+- outputLabel: Slot
+- detail: Slot // Prose under the title: reasoning, the question of an approval, what went wrong.
+- startedAt: number
+- endedAt: number
+- onDecide: (approved: boolean) => void // With the state "approval", buttons that answer.
+- open: boolean
+- autoOpen: boolean
+- labels: TraceLabels
+- children: ReactNode
+
+### CodeBlock
+A block of code with optional title and line numbers.
+- title: Slot
+- text: string
+- copyLabel: string
+- lines: boolean
+- children: ReactNode
+
+### Attachment
+A file summary with optional transfer progress.
+- name*: string
+- note: Slot
+- icon: Slot
+- src: string
+- progress: number
+- onRemove: () => void
+- removeLabel: string
+
+## Icons
+
+ChevronIcon, CloseIcon, SendIcon, DownIcon, StarIcon, AlertIcon, PlusIcon, CheckIcon, RefreshIcon, SearchIcon, InboxIcon, SlidersIcon, CopyIcon, BackIcon, NextIcon, CalendarIcon, MenuIcon, MoreIcon
+
+## Functions
+
+- coinMarks: ReadonlySet<string> // Coins with a mark in the coins folder (its LICENSE.txt says from where).
+- sortRows: <T>(rows: readonly T[], read: (row: T) => SortKey, down?: boolean) => T[] // Stable sort shared by all hosts. Read each key once, even when it is a tracked property. Empty values stay at the end in both directions.
+- toast: (title: Slot, options?: Omit<Note, "id" | "title">): number // Says it from anywhere: toast("Saved"). One <Toaster/> on the page shows them. Call it in handlers, never while a server renders.
+- today: () => Day
+- useMedia: (query: string) => boolean
+- useWindow: (box: RefObject<HTMLElement | null>, count: number, size: number, over?: number, enabled?: boolean) => readonly [number, number] // Four-row buckets keep high-rate scroll events outside React until the range actually changes.
+
+## Types
+
+- type Align = "start" | "center" | "end"
+- type Answer = { chosen: string[]; own: string }
+- type Bar = { label: string; value: number }
+- type ButtonLook = { look?: "solid" | "soft" | "quiet" | "icon" | "chip" | "tile" | "text"; tone?: "up" | "down"; }
+- type CardParts = { header?: Part<HTMLElement>; title?: Part<HTMLHeadingElement>; hint?: Part<HTMLParagraphElement>; actions?: Part<HTMLDivElement>; footer?: Part<HTMLElement> }
+- type ChartPoint = { time: number; value: number }
+- type ColorLabels = Partial<typeof colorWords>
+- type Column<T> = { id: string; head: Slot; cell: (row: T) => Slot; sort?: ((row: T) => string | number | null); align?: "start" | "end"; width?: string; label?: string; }
+- type ComboOption = ListOption
+- type CommandItem = ListOption & { onSelect?: (() => void); icon?: Slot; keys?: string; words?: string }
+- type ControlState = { id: string; "aria-describedby"?: string; "aria-invalid"?: CommonField["aria-invalid"] }
+- type Day = string
+- type DayRange = { from?: Day; to?: Day }
+- type FieldParts = { root?: Part<HTMLDivElement>; label?: Part<HTMLLabelElement>; box?: Part<HTMLDivElement>; hint?: Part<HTMLSpanElement>; error?: Part<HTMLSpanElement>; }
+- type ListOption = { value: string; label: string; group?: string; disabled?: boolean }
+- type Look = { className?: string; style?: Style }
+- type MenuAction = { id: string; label: string; onSelect?: (() => void); disabled?: boolean; content?: Slot; icon?: Slot; note?: Slot; tone?: "up" | "down"; items?: readonly MenuAction[]; line?: boolean; }
+- type Note = { id: number; title: Slot; text?: Slot; tone?: Tone; actions?: ((close: () => void) => Slot); time?: number }
+- type Notice = { id: string; title: Slot; note?: Slot; lead?: Slot; unread?: boolean; }
+- type Part<T extends HTMLElement> = HTMLAttributes<T> & Data & Look & { ref?: Ref<T> }
+- type Question = { id: string; title: Slot; hint?: Slot; options?: readonly { value: string; label: string; hint?: Slot }[]; many?: boolean; own?: string; optional?: boolean }
+- type RadioOption<T extends string> = { value: T; label: Slot; hint?: Slot; disabled?: boolean }
+- type Rejected = { file: File; why: "type" | "size" | "count" }
+- type Segment<T extends string> = { value: T; label: Slot; tone?: "up" | "down"; disabled?: boolean }
+- type Share = { label: string; value: number; color: string }
+- type Side = "top" | "bottom" | "left" | "right"
+- type Slot = ReactNode
+- type Sort = { id: string; down?: boolean }
+- type Step = { id: string; label: string; note?: string }
+- type StepState = "waiting" | "running" | "done" | "failed" | TraceStatus
+- type Style = CSSProperties & { [name: `--${string}`]: string | number }
+- type Tile<T extends string> = { value: T; label: Slot; eyebrow?: Slot; hint?: Slot; media?: Slot; disabled?: boolean }
+- type Tone = "up" | "down" | "flat"
+- type TraceItem = { id: string; kind: TraceKind; title: string; status: TraceStatus; startedAt?: number; endedAt?: number; input?: unknown; output?: unknown; detail?: string; url?: string; children?: readonly TraceItem[]; }
+- type TraceKind = "reasoning" | "tool" | "search" | "task" | "source"
+- type TraceLabels = Partial<typeof traceWords>
+- type TraceStatus = "pending" | "running" | "done" | "error" | "approval"
+- type TrackPoint = readonly [x: number, y: number]
+- type TreeItem = { id: string; label: string; children?: readonly TreeItem[]; disabled?: boolean }

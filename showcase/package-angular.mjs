@@ -48,6 +48,7 @@ try {
   await cp(build, join(temp, 'dist/angular'), { recursive: true, filter: path => !path.endsWith('.tsbuildinfo') });
   await cp(join(root, 'coins'), join(temp, 'coins'), { recursive: true });
   await cp(join(root, 'LICENSE'), join(temp, 'LICENSE'));
+  await cp(join(root, 'llms/angular.txt'), join(temp, 'llms.txt'));
   await cp(join(root, 'adapters/angular/styles.css'), join(temp, 'adapters/angular/styles.css'));
   await cp(join(root, 'adapters/angular/host.css'), join(temp, 'adapters/angular/host.css'));
   await cp(join(root, 'adapters/angular/styles'), join(temp, 'adapters/angular/styles'), { recursive: true });

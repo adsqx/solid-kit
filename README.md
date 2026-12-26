@@ -6,6 +6,8 @@ Typed building blocks for dashboards and chat. The root entry targets Solid. [Re
 
 [Solid Kit](https://solidkit.adsq.work/) · [React Kit](https://reactkit.adsq.work/) · [Angular Kit](https://angularkit.adsq.work/)
 
+**For coding agents:** every part with its properties, types and one line on its use, in one file of about 34 kB: [Solid](llms/solid.txt), [React](llms/react.txt), [Angular](llms/angular.txt). The catalogs serve it at `/llms.txt`.
+
 Each catalog uses the same inventory and includes native previews, examples and API references. [Build the catalogs from this checkout](showcase/README.md). Each site’s installation guide provides its own preview package, with root imports from `@adsq/solid-kit`, `@adsq/react-kit` or `@adsq/angular-kit`. The original Git package’s adapter subpaths remain supported.
 
 ![The demo page](docs/dark.png)

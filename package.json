@@ -58,6 +58,7 @@
     "README.md",
     "LICENSE",
     "CUSTOMIZATION.md",
+    "llms",
     "adapters/react/*.ts",
     "adapters/react/*.tsx",
     "adapters/react/README.md",

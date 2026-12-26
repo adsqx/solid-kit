@@ -1,0 +1,1148 @@
+# Angular Kit
+
+Package @adsq/angular-kit, or @adsq/solid-kit/angular from the Git package, for Angular 20.3 to 22. Standalone, OnPush, works without zone.js.
+Global stylesheet: @import "@adsq/angular-kit/tokens.css"; @import "@adsq/angular-kit/styles.css";
+Put the class in `imports` of your component and write its tag. (name) is an output, with the type of $event. A slot is an attribute on an element inside.
+`[(value)]` works where there are value and (valueChange). Ordinary attributes and events of a native element stay as they are.
+* marks a required property. Slot is text or elements.
+
+Look: data-theme="light|dark" and data-skin on <html> or on a part of the page, with the sheet skins/<name>.css. Skins: elegant, fintech, future, gazette, hud, neutral, nitro, play, soft, terminal, vintage-cinema.
+Colours in your own CSS: var(--background), --sheet, --ink, --muted, --accent, --border, --control, --field-bg, --positive, --negative. No fixed colours, so that every skin fits.
+toast("Saved") from anywhere, with one Toaster on the page; toast.update(id, …), toast.close(id), toast.promise(work, { loading, done, failed }). Icons are parts too: <CheckIcon/> is <svg [kitIcon]="icon"/> with icon = CheckIcon.
+
+## Surfaces & layout
+
+### Card <[kitCard],kit-card>
+A surface that keeps a heading, body and actions together.
+- tone: CardTone
+- label: string
+- title: Text
+- eyebrow: string
+- hint: string
+- footer: Text
+- level: 2 | 3 | 4
+- actions: boolean
+- slot [kitActions]
+- slot [kitFooter]
+
+### CardHeader <header[kitCardHeader],kit-card-header>
+The heading area of a card, without the card surface.
+- headingId: string
+- title: Text
+- eyebrow: string
+- hint: string
+- level: 2 | 3 | 4
+- actions: boolean
+
+### Fold <details[kitFold]>
+An expandable disclosure that leaves its heading in view.
+- title: Text
+- name: string
+- tone: CardTone
+- slot [kitTitle]
+- slot [kitBadge]
+
+### FoldCard <details[kitFoldCard]>
+A card whose content can be folded away.
+- title: Text
+- name: string
+- tone: CardTone
+- slot [kitTitle]
+- slot [kitBadge]
+
+### Accordion <[kitAccordion],kit-accordion>
+A group of related disclosures.
+- single: boolean
+
+### Separator <[kitSeparator],kit-separator>
+A quiet visual break between sections.
+- vertical: boolean
+
+### AspectRatio <[kitAspectRatio],kit-aspect-ratio>
+A frame that keeps its shape as the available width changes.
+- ratio*: number
+
+### ScrollArea <[kitScrollArea],kit-scroll-area>
+A labelled region with its own native scroll area.
+- label*: string
+
+### Split <kit-split>
+Two adjacent panes separated by a movable divider.
+- label*: string
+- value: number
+- min: number
+- max: number
+- vertical: boolean
+- (valueChange): number
+- slot [kitFirst]
+
+### Carousel <kit-carousel>
+A horizontal strip of items that snaps into position.
+- label*: string
+- backLabel: string
+- nextLabel: string
+- (indexChange): number
+
+### Prose <[kitProse],kit-prose>
+Typography for a flow of headings, paragraphs, lists and code.
+
+### ButtonGroup <[kitButtonGroup],kit-button-group>
+A shared frame for related actions.
+- label: string
+- vertical: boolean
+
+## Actions & menus
+
+### KitButton <button[kitButton]>
+A button for actions inside the current view.
+- look: ButtonLook
+- tone: "up" | "down"
+- busy: boolean
+
+### KitLink <a[kitLink]>
+An anchor for navigation, styled with kit tokens.
+- look: ButtonLook
+- tone: "up" | "down"
+- arrow: boolean
+
+### Toggle <button[kitToggle]>
+A button with a persistent pressed state.
+- pressed: boolean
+- look: ButtonLook
+- tone: "up" | "down"
+- busy: boolean
+- (pressedChange): boolean
+
+### ToggleGroup <kit-toggle-group>
+Related toggle buttons with a shared selection model.
+- options*: Segment<T>[]
+- label*: string
+- name: string
+- columns: number
+- look: "pills" | "track"
+- fill: boolean
+- disabled: boolean
+- value: T[]
+- (valueChange): T[]
+
+### ActionMenu <kit-action-menu,kit-sub-menu,kit-context-menu>
+A trigger that opens a menu of contextual actions.
+- label*: string
+- items: MenuAction[]
+- (picked): MenuAction
+- slot [kitTarget]
+- slot [kitTrigger]
+
+### ContextMenu
+A menu attached to an interaction area.
+- label*: string
+- items: MenuAction[]
+- (picked): MenuAction
+- slot [kitTarget]
+- slot [kitTrigger]
+
+### Menubar <[kitMenubar],kit-menubar>
+A row of top-level menus.
+
+### MenuItem <button[kitMenuItem]>
+A selectable item inside a menu.
+- keepOpen: boolean
+
+### MenuCheck <button[kitMenuCheck]>
+A menu entry that exposes a checked state.
+- checked: boolean
+- (checkedChange): boolean
+
+### MenuGroup <[kitMenuGroup]>
+A logical group of related entries inside a menu.
+- label: string
+
+### MenuLabel <[kitMenuLabel]>
+A non-interactive caption inside a menu.
+
+### MenuLine <[kitMenuLine]>
+A separator between sections of a menu.
+
+### SubMenu
+A nested list of commands inside a parent menu.
+- label*: string
+- items: MenuAction[]
+- (picked): MenuAction
+- slot [kitTarget]
+- slot [kitTrigger]
+
+### Command <kit-command>
+A searchable collection of named commands.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- placeholder: string
+- noResults: string
+- loading: boolean
+- itemTemplate: TemplateRef<{ $implicit: T; }> // Draws what is in an option instead of its label: `<ng-template let-item>`.
+- items: CommandItem[]
+- autofocus: boolean
+- remote: boolean // `items` are already the answer to what was typed. On by itself when `(query)` is listened to.
+- (query): string
+- (picked): CommandItem
+
+### CommandDialog <kit-command-dialog>
+A command picker presented as a dialog.
+- label*: string
+- items: CommandItem[]
+- open: boolean
+- placeholder: string
+- noResults: string
+- loading: boolean
+- itemTemplate: TemplateRef<{ $implicit: CommandItem; }>
+- (openChange): boolean
+- (picked): CommandItem
+- (query): string // Listen to it to ask a server for `items`: what it answers is shown as it is.
+
+## Forms & selection
+
+### TextField <kit-text-field>
+A labelled, single-line text input.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- name: string
+- placeholder: string
+- autocomplete: string
+- value: string
+- disabled: boolean
+- required: boolean
+- type: "text" | "search" | "email" | "tel" | "url" | "password" | "number" | "date" | "time" | "datetime-local" | "month"
+- min: string | number
+- max: string | number
+- step: string | number
+- pattern: string
+- maxlength: string | number
+- autofocus: boolean // Takes the focus when a Dialog or a Drawer opens.
+- readonly: boolean
+- (valueChange): string
+- slot [kitPrefix]
+- slot [kitSuffix]
+
+### TextAreaField <kit-text-area-field>
+A labelled input for several lines of text.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- name: string
+- placeholder: string
+- autocomplete: string
+- value: string
+- disabled: boolean
+- required: boolean
+- grow: boolean
+- rows: number
+- maxlength: string | number
+- autofocus: boolean
+- (valueChange): string
+- slot [kitPrefix]
+- slot [kitSuffix]
+
+### Field <[kitField],kit-field,kit-form-field>
+A label, control slot and supporting text grouped as one field.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- slot [kitPrefix]
+- slot [kitSuffix]
+
+### FormField
+A field wrapper for composing your own form controls.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- slot [kitPrefix]
+- slot [kitSuffix]
+
+### InputGroup <[kitInputGroup],kit-input-group>
+A frame for an input and adjacent affordances.
+
+### SelectField <kit-select-field>
+A field built around a native select element.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- name: string
+- placeholder: string
+- autocomplete: string
+- value: string
+- disabled: boolean
+- required: boolean
+- (valueChange): string
+- slot [kitPrefix]
+- slot [kitSuffix]
+
+### Select <kit-select>
+A button-triggered list for choosing a value.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- placeholder: string
+- noResults: string
+- loading: boolean
+- itemTemplate: TemplateRef<{ $implicit: T; }> // Draws what is in an option instead of its label: `<ng-template let-item>`.
+- options: T[]
+- filter: (option: T, query: string) => boolean
+- name: string
+- clearLabel: string
+- value: V
+- disabled: boolean
+- required: boolean
+- (query): string
+- (valueChange): V extends readonly string[] ? string[] : string
+- (pickedOption): T
+- (clear): void
+
+### Combobox <kit-combobox>
+An editable picker that filters a list of options.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- placeholder: string
+- noResults: string
+- loading: boolean
+- itemTemplate: TemplateRef<{ $implicit: T; }> // Draws what is in an option instead of its label: `<ng-template let-item>`.
+- options: T[]
+- filter: (option: T, query: string) => boolean
+- name: string
+- clearLabel: string
+- value: V
+- disabled: boolean
+- required: boolean
+- (query): string
+- (valueChange): V extends readonly string[] ? string[] : string
+- (pickedOption): T
+- (clear): void
+
+### CodeField <kit-code-field>
+A segmented input for a short verification code.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- name: string
+- placeholder: string
+- autocomplete: string
+- value: string
+- disabled: boolean
+- required: boolean
+- length: number
+- letters: boolean
+- (valueChange): string
+- (complete): string
+
+### Slider <kit-slider,label[kitSlider]>
+A range control for adjusting one numeric value.
+- label*: string
+- name: string
+- text: string
+- value: number
+- min: number
+- max: number
+- step: number
+- disabled: boolean
+- (valueChange): number
+
+### NumberField <kit-number-field>
+A number with an optional unit that can be typed, stepped with keys or buttons, and dragged by its name.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- value: number | null
+- min: number
+- max: number
+- step: number
+- unit: string
+- units: string[]
+- unitLabel: string
+- steppers: boolean
+- decreaseLabel: string
+- increaseLabel: string
+- scrub: boolean
+- name: string
+- placeholder: string
+- disabled: boolean
+- readonly: boolean
+- required: boolean
+- (valueChange): number | null
+- (valueCommit): number | null // Once a change is over: typing, a key, a button or the end of a drag.
+- (unitChange): string
+- slot [kitPrefix]
+- slot [kitSuffix]
+
+### ColorField <kit-color-field>
+A colour typed in any CSS form or picked from a saturation square with hue and opacity sliders.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- value: string
+- alpha: boolean
+- swatches: string[]
+- labels: ColorLabels
+- name: string
+- placeholder: string
+- disabled: boolean
+- readonly: boolean
+- required: boolean
+- (valueChange): string
+- (valueCommit): string
+
+### RangeSlider <kit-range-slider>
+Two thumbs on one line for a from-to range, by mouse, touch or keys.
+- label*: string
+- value*: Range
+- min: number
+- max: number
+- step: number
+- disabled: boolean
+- name: string
+- format: (value: number) => string // A value in words: "20 €".
+- lowLabel: string
+- highLabel: string
+- (valueChange): [number, number]
+- (valueCommit): [number, number] // Once a change is over.
+
+### TagsInput <kit-tags-input>
+Several short words typed one by one and shown as removable chips.
+- label*: string
+- controlId: string
+- hint: string
+- error: string
+- describedBy: string
+- bare: boolean
+- value*: string[]
+- max: number // Most tags it takes.
+- accept: (tag: string) => boolean // Which words may be tags: `text => text.includes("@")`.
+- removeLabel: string
+- name: string
+- placeholder: string
+- disabled: boolean
+- readonly: boolean
+- (valueChange): string[]
+
+### FileDrop <kit-file-drop>
+An area that takes dropped files or opens the file picker when pressed.
+- label*: string
+- accept: string // As on an input: ".pdf,image/*".
+- multiple: boolean
+- maxSize: number // Bytes.
+- disabled: boolean
+- name: string
+- hint: string
+- (files): File[]
+- (rejected): Rejected[]
+
+### Stepper <kit-stepper>
+The turns of a multi-step task, with the current one marked.
+- label*: string
+- steps*: Step[]
+- current*: string // Id of the step one is on.
+- vertical: boolean
+- (currentChange): string // Listen and the steps before the current one are buttons that go back.
+
+### Checkbox <kit-checkbox>
+A checkbox with an independent checked state.
+- label: string
+- hint: string
+- name: string
+- value: string
+- checked: boolean
+- indeterminate: boolean
+- required: boolean
+- disabled: boolean
+- (checkedChange): boolean
+
+### Switch <kit-switch>
+An on/off setting that takes effect immediately.
+- label: string
+- hint: string
+- name: string
+- value: string
+- checked: boolean
+- indeterminate: boolean
+- required: boolean
+- disabled: boolean
+- (checkedChange): boolean
+
+### RadioGroup <kit-radio-group>
+A single selection among labelled options.
+- label*: string
+- options*: RadioOption<T>[]
+- name: string
+- value: T
+- disabled: boolean
+- required: boolean
+- (valueChange): T
+
+### Tiles <kit-tiles>
+One choice out of a wall of cards.
+- label*: string
+- options*: Tile<T>[]
+- name: string
+- value: T
+- disabled: boolean
+- (valueChange): T
+- an ng-template inside
+
+### Segments <kit-segments,[kitSegments]>
+Compact adjacent choices with one active segment.
+- options*: Segment<T>[]
+- label*: string
+- name: string
+- columns: number
+- look: "pills" | "track"
+- fill: boolean
+- disabled: boolean
+- value: T
+- (valueChange): T
+
+### Questionnaire <kit-questionnaire>
+A sequence of questions with structured answers.
+- questions*: Question[]
+- nextLabel: string
+- backLabel: string
+- skipLabel: string
+- doneLabel: string
+- (done): Record<string, Answer>
+
+### Calendar <kit-calendar>
+A calendar grid for choosing dates.
+- label: string
+- lang: string
+- weekStart: number
+- min: Day
+- max: Day
+- off: (day: Day) => boolean
+- value: Day
+- range: DayRange
+- backLabel: string
+- nextLabel: string
+- months: number // How many months stand side by side.
+- jump: boolean // Lists of months and years in the title, for a day far away.
+- monthLabel: string
+- yearLabel: string
+- dayTemplate: TemplateRef<{ $implicit: Day; number: number; }> // Draws what is in a day instead of its number: `<ng-template let-day let-number="number">`.
+- (valueChange): string
+- (rangeChange): DayRange
+
+### DatePicker <kit-date-picker>
+A date field that reveals a calendar on demand.
+- label: string
+- lang: string
+- weekStart: number
+- min: Day
+- max: Day
+- off: (day: Day) => boolean
+- value: Day
+- range: DayRange
+- backLabel: string
+- nextLabel: string
+- months: number // How many months stand side by side.
+- jump: boolean // Lists of months and years in the title, for a day far away.
+- monthLabel: string
+- yearLabel: string
+- name: string
+- placeholder: string
+- error: string
+- hint: string
+- disabled: boolean
+- required: boolean
+- format: Intl.DateTimeFormatOptions // How the chosen day is written.
+- clearLabel: string
+- (valueChange): string
+- (rangeChange): DayRange
+- (clear): void // Listen to get a button that empties the field.
+
+## Navigation
+
+### Sidebar <kit-sidebar>
+A vertical navigation surface for an application.
+- label*: string
+- header: string
+- narrow: string
+- slim: boolean
+- open: boolean
+- (openChange): boolean
+- slot [kitHeader]
+- slot [kitFooter]
+
+### NavMenu <nav[kitNavMenu]>
+A navigation list built from related destinations.
+- label*: string
+
+### NavGroup <kit-nav-group>
+A labelled group of navigation items.
+- title: string
+
+### NavItem <button[kitNavItem],a[kitNavItem]>
+One destination in a navigation list.
+- active: boolean
+- note: string
+- slot [kitLead]
+
+### Breadcrumb <kit-breadcrumb,nav[kitBreadcrumb]>
+A trail from a section root to the current view.
+- label: string
+- items*: { label: string; href?: string; }[]
+
+### Pagination <kit-pagination,nav[kitPagination]>
+Controls for moving through numbered pages.
+- page: number
+- pages*: number
+- label: string
+- backLabel: string
+- nextLabel: string
+- around: number
+- href: (n: number) => string
+- (pageChange): number
+
+### Tabs <kit-tabs,[kitTabs]>
+A controller for a group of tab panels.
+- value: string
+- defaultValue: string
+- orientation: "horizontal" | "vertical"
+- activationMode: "automatic" | "manual"
+- loop: boolean
+- (valueChange): string
+
+### TabsList <kit-tabs-list,[kitTabsList]>
+The labelled strip containing tab triggers.
+
+### TabsTrigger <button[kitTabsTrigger]>
+The control that activates one tab panel.
+- value*: string
+
+### TabsPanel <kit-tabs-panel,[kitTabsPanel]>
+The content associated with a selected tab.
+- value*: string
+
+## Overlays & feedback
+
+### Dialog <kit-dialog>
+A modal surface for a focused task.
+- title*: string
+- description: string
+- closeLabel: string
+- cancelLabel: string
+- confirmLabel: string
+- tone: "up" | "down"
+- side: Side
+- outside: boolean
+- open: boolean
+- busy: boolean
+- (openChange): boolean
+- (dismissRequest): void
+- (confirm): void
+- slot [kitFooter]
+
+### AlertDialog <kit-alert-dialog>
+A dialog for a decision that needs explicit confirmation.
+- title*: string
+- description: string
+- closeLabel: string
+- cancelLabel: string
+- confirmLabel: string
+- tone: "up" | "down"
+- side: Side
+- outside: boolean
+- open: boolean
+- busy: boolean
+- (openChange): boolean
+- (dismissRequest): void
+- (confirm): void
+- slot [kitFooter]
+
+### Sheet <kit-sheet>
+A panel that enters from an edge of the screen.
+- title*: string
+- description: string
+- closeLabel: string
+- cancelLabel: string
+- confirmLabel: string
+- tone: "up" | "down"
+- side: Side
+- outside: boolean
+- open: boolean
+- busy: boolean
+- (openChange): boolean
+- (dismissRequest): void
+- (confirm): void
+- slot [kitFooter]
+
+### Popover <kit-popover>
+A surface anchored to a trigger.
+- label*: string
+- text: string
+- triggerLook: ButtonLook
+- triggerClass: string
+- side: Side
+- align: Align
+- gap: number
+- (openChange): boolean
+- slot [kitTrigger]
+
+### HoverCard <kit-hover-card,kit-tooltip>
+A lightweight contextual card tied to a trigger.
+- text: string
+- side: Side
+- align: Align
+- delay: number
+- slot [kitTrigger]
+
+### Tooltip
+A brief label or explanation for a control.
+- text: string
+- side: Side
+- align: Align
+- delay: number
+- slot [kitTrigger]
+
+### Toast <kit-toast>
+One transient notification in a toast stack.
+- title*: string
+- tone: Tone
+- text: string
+- closeLabel: string
+- (dismiss): void
+
+### Toaster <kit-toaster>
+The outlet where transient notifications are displayed.
+- label: string
+- closeLabel: string
+- limit: number
+- time: number
+- position: "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end"
+
+### Notifications <kit-notifications>
+A notification trigger with a list of notices.
+- label*: string
+- items: Notice[]
+- unreadLabel: (count: number) => string
+- title: string
+- footer: string
+- empty: string
+
+## Data & collections
+
+### Table <[kitTable],kit-table>
+A native table in a labelled scrolling region.
+- label*: string
+
+### DataTable <kit-data-table>
+A windowed table for a large set of records.
+- rows*: T[]
+- columns*: Column<T>[]
+- by*: (row: T) => Key
+- label*: string
+- hidden: string[]
+- sort: Sort
+- selected: ReadonlySet<Key>
+- selectLabel: (row: T) => string
+- allLabel: string
+- empty: string
+- height: string
+- rowHeight: number
+- pageSize: number
+- stack: boolean
+- loading: boolean
+- (selectedChange): Set<Key>
+- (sortChange): Sort
+
+### RankedTable <kit-ranked-table>
+A table for fully mounted rows whose ranking changes frequently.
+- of*: T[]
+- by*: (item: T) => Key
+- label*: string
+- stack: boolean
+- an ng-template inside
+- slot caption[kitCaption]
+- slot [kitHead]
+
+### VirtualList <kit-virtual-list,[kitVirtualList]>
+A list that mounts only the rows around its viewport.
+- of*: T[]
+- by*: (item: T) => Key
+- fallback: string
+- size*: number
+- label*: string
+- height: string
+- an ng-template inside
+
+### Tree <kit-tree>
+A keyboard-operable tree with one or several chosen items and a window for long lists.
+- label*: string
+- items*: T[]
+- selected: S // A list of ids allows several at once. Leave it out and the tree keeps its own single choice.
+- expanded: string[] // Ids of the open branches.
+- defaultExpanded: string[]
+- itemTemplate: TemplateRef<{ $implicit: T; }> // Draws a row instead of its label: `let-item`. Buttons in it do not choose the row.
+- height: string // Height of the box: then only the rows in view are in the page, `rowHeight` pixels each.
+- rowHeight: number
+- empty: string
+- (selectedChange): S extends readonly string[] ? string[] : string
+- (expandedChange): string[]
+- (activate): T // Enter or a double click.
+
+### Each <kit-each>
+A keyed collection renderer.
+- of*: T[]
+- by*: (item: T) => Key
+- fallback: string
+- an ng-template inside
+
+### Row <li[kitRow]>
+One record with primary text and supporting details.
+- title: Text
+- value: Text
+- note: Text
+- detail: Text
+- tone: string
+- busy: boolean
+- slot [kitLead]
+- slot [kitValue]
+- slot [kitDetail]
+- slot [kitActions]
+
+### Rows <ul[kitRows],ol[kitRows]>
+A container for a sequence of Row components.
+- label: string
+
+### Fact <div[kitFact]>
+A single label and value.
+- label*: string
+- tone: string
+- value: Text
+
+### Facts <dl[kitFacts]>
+A group of related label–value pairs.
+
+### Stat <kit-stat,[kitStat]>
+A prominent value with a label and optional context.
+- label*: string
+- value: Text
+- unit: string
+- tone: Tone
+- detail: Text
+- size: "s" | "m" | "l"
+
+## Charts & meters
+
+### LineChart <kit-line-chart,[kitLineChart]>
+A line plot for a sequence of time-value points.
+- label*: string
+- points*: ChartPoint[]
+- format: (value: number) => string
+- base: number
+- baseLabel: string
+- compare: (value: number, base: number) => string
+- before: ChartPoint[] // The period before, or any other line to compare with: thin and dashed, stretched over the same width.
+- beforeLabel: string
+- tone: Tone
+- height: number
+- empty: string
+
+### BarChart <kit-bar-chart,[kitBarChart]>
+A chart for comparing values across categories.
+- label*: string
+- bars*: Bar[]
+- format: (value: number) => string
+- height: string
+- signed: boolean
+
+### Sparkline <kit-sparkline,[kitSparkline]>
+A compact trend line intended to sit next to a value.
+- tone: Tone
+- label: string
+- aria-label: string
+- values*: number[]
+
+### RingDial <kit-ring-dial,[kitRingDial]>
+A ring chart for the shares of a whole.
+- label*: string
+- shares*: Share[]
+
+### DotMeter <[kitDotMeter],kit-dot-meter>
+A value shown as a row of filled and unfilled dots.
+- label*: string
+- value*: number
+- split: boolean
+- at: boolean
+
+### Track <svg[kitTrack]>
+A route drawn from a few points, with a light that runs along it.
+- points*: TrackPoint[]
+- closed: boolean
+- straight: boolean
+- look: "route" | "line"
+- label: string
+
+### DotStrip <[kitDotStrip],kit-dot-strip>
+A strip of dots for a busy or decorative indicator.
+- busy: boolean
+
+## Status & identity
+
+### Badge <[kitBadge],kit-badge>
+A compact label for a category or state.
+- tone: Tone | "accent"
+
+### Avatar <kit-avatar,[kitAvatar]>
+A small identity mark with a name-based fallback.
+- name*: string
+- src: string
+
+### Coin <kit-coin,[kitCoin]>
+An asset mark identified by its symbol.
+- path: string
+- symbol*: string
+
+### StatusDot <[kitStatusDot],kit-status-dot>
+A small indicator for presence or availability.
+- status*: "online" | "offline" | "busy"
+
+### Kbd <kbd[kitKbd]>
+A typographic keycap for a keyboard shortcut.
+
+### Alert <kit-alert,[kitAlert]>
+An inline message with a title and optional detail.
+- title*: Text
+- tone: Tone
+- slot [kitLead]
+- slot [kitActions]
+
+### Message <[kitMessage],kit-message>
+A small inline status or helper message.
+- tone: Tone
+
+### Empty <kit-empty,[kitEmpty]>
+An explanation for a view with no records.
+- title*: Text
+- slot [kitLead]
+
+### Progress <[kitProgress],kit-progress>
+A labelled indicator of task completion.
+- label*: string
+- value: number
+
+### Spinner <[kitSpinner],kit-spinner>
+An animated sign that work is in progress.
+- label: string
+- aria-label: string
+
+### Skeleton <[kitSkeleton],kit-skeleton>
+Placeholder lines shaped like the content that is loading.
+- lines: number
+
+### Loader <kit-loader>
+A wait that says what it is waiting for, over a line that fills.
+- label*: string
+- note: string
+- value: number
+
+### Wait <kit-wait,[kitWait]>
+A compact waiting state with optional text.
+- label: string
+
+## Stickers & stamps
+
+### Sticker <[kitSticker]>
+A label with a rim that lands, floats, sways or can be dragged about.
+- shape: "label" | "round" | "burst" | "tape"
+- tone: "accent" | "ink" | "paper" | "up" | "down"
+- motion: "stick" | "float" | "sway"
+- turn: number // Degrees.
+- movable: boolean
+
+### Stamp <kit-stamp>
+A rubber stamp with words around a ring.
+- text*: string
+- center: string
+- tone: "accent" | "ink" | "up" | "down"
+- motion: "stick" | "spin"
+- turn: number // Degrees.
+
+### Marker <mark[kitMarker]>
+Words under a highlighter stroke.
+- motion: boolean
+
+### Marquee <kit-marquee>
+A strip of short items that runs round and round.
+- label*: string
+- an ng-template inside
+
+### Fan <[kitFan]>
+Up to seven things held like a hand of cards.
+
+## Conversation
+
+### ChatLog <kit-chat-log>
+A scrolling region for a sequence of conversation turns.
+- label*: string
+- endLabel: string
+
+### Bubble <kit-bubble,article[kitBubble]>
+A single message turn with optional author and status.
+- author: string
+- time: string
+- from: "me" | "them" | "plain"
+- tone: CardTone
+- busy: boolean
+- slot [kitLead]
+
+### ChatInput <kit-chat-input>
+A composer for drafting and submitting a message.
+- label*: string
+- sendLabel: string
+- stopLabel: string
+- placeholder: string
+- value: string
+- busy: boolean
+- disabled: boolean
+- (valueChange): string
+- (send): string
+- (stop): void
+- (key): KeyboardEvent // A key in the text, before Enter sends it. `preventDefault()` keeps it for your list of commands or names.
+- slot [kitAbove]
+
+### Trace <kit-trace>
+A disclosure that groups the steps behind an operation: reasoning, tool calls, searches, tasks and sources.
+- title: string // With `steps` it says what happens now when not given.
+- note: string
+- state: StepState
+- steps: TraceItem[]
+- labels: TraceLabels
+- detailTemplate: TemplateRef<{ $implicit: TraceItem; }>
+- open: boolean
+- (approve): { id: string; approved: boolean; }
+
+### TraceStep <li[kitTraceStep]>
+One operation within a Trace.
+- item: TraceItem // A plain step; it fills the inputs below.
+- title: string
+- note: string
+- href: string
+- input: string
+- output: string
+- inputLabel: string
+- outputLabel: string
+- detail: string
+- startedAt: number
+- endedAt: number
+- state: StepState
+- labels: TraceLabels
+- open: boolean
+- autoOpen: boolean
+- expandable: boolean
+- (decide): boolean // With the state "approval": listening to it shows the buttons.
+
+### CodeBlock <kit-code-block,figure[kitCodeBlock]>
+A block of code with optional title and line numbers.
+- title: string
+- text: string
+- copyLabel: string
+- lines: boolean
+
+### Attachment <kit-attachment>
+A file summary with optional transfer progress.
+- name*: string
+- note: string
+- src: string
+- progress: number
+- removeLabel: string
+- (remove): void
+
+## Icons
+
+ChevronIcon, CloseIcon, SendIcon, DownIcon, StarIcon, AlertIcon, PlusIcon, CheckIcon, RefreshIcon, SearchIcon, InboxIcon, SlidersIcon, CopyIcon, BackIcon, NextIcon, CalendarIcon, MenuIcon, MoreIcon
+
+## Functions
+
+- anchorPanel: (panel: HTMLElement, anchor: Element | Box, placement?: Placement) => () => void
+- coinMarks: ReadonlySet<string> // Coins with a mark in the coins folder (its LICENSE.txt says from where).
+- createMedia: (query: string, changed: (matches: boolean) => void) => () => void
+- createWindow: (count: number, size: number, top?: number, height?: number, over?: number) => readonly [number, number] // Pure range calculation. Align the start to four rows to coalesce pixel scrolling.
+- normalized: (text: string) => string
+- optionalFlag: (value: boolean | string | null) => boolean
+- optionalNumber: (value: number | string | null) => number
+- sortRows: <T>(rows: readonly T[], columns: readonly Column<T>[], sort?: Sort) => readonly T[]
+- thin: (rows: readonly ChartPoint[], pixels: number) => readonly ChartPoint[] // More points than the line has pixels: of each pixel's points keep the lowest and the highest, so no peak is lost.
+- toast: (title: string, options?: Omit<Note, "id" | "title">): number // Use in client event handlers. A single stack per browser module.
+- today: () => Day
+
+## Types
+
+- interface ItemContext<T> { $implicit: T; index: number; }
+- type Align = "start" | "center" | "end"
+- type Answer = { chosen: string[]; own: string; }
+- type Bar = { label: string; value: number; }
+- type Box = { left: number; top: number; right: number; bottom: number; width: number; height: number; }
+- type ButtonLook = "solid" | "soft" | "quiet" | "icon" | "chip" | "tile" | "text"
+- type CardTone = "plain" | "raised" | "glass" | "ghost" | "accent"
+- type ChartPoint = { time: number; value: number; }
+- type ColorLabels = Partial<typeof colorWords>
+- type Column<T> = { id: string; head: string; label?: string; width?: string; align?: "start" | "end"; cell: (row: T) => Text | null; sort?: (row: T) => Text | null; template?: TemplateRef<ItemContext<T>>; tone?: (row: T) => string; }
+- type ComboOption = ListOption
+- type CommandItem = ListOption & { keys?: string; words?: string; onSelect?: () => void; }
+- type Day = string
+- type DayRange = { from?: Day; to?: Day; }
+- type Key = string | number
+- type ListOption = { value: string; label: string; group?: string; disabled?: boolean; }
+- type MenuAction = { id: string; label: string; keys?: string; disabled?: boolean; tone?: "up" | "down"; onSelect?: () => void; note?: string; line?: boolean; items?: readonly MenuAction[]; }
+- type Note = { id: number; title: string; text?: string; tone?: Tone; time?: number; actions?: readonly ToastAction[]; }
+- type Notice = { id: string; title: string; note?: string; unread?: boolean; }
+- type Question = { id: string; title: string; hint?: string; options?: readonly RadioOption[]; many?: boolean; own?: string; optional?: boolean; }
+- type RadioOption<T extends string = string> = { value: T; label: string; hint?: string; disabled?: boolean; }
+- type Rejected = { file: File; why: "type" | "size" | "count"; }
+- type Segment<T extends string = string> = { value: T; label: string; tone?: "up" | "down"; disabled?: boolean; }
+- type Share = { label: string; value: number; color: string; }
+- type Side = "top" | "bottom" | "left" | "right"
+- type Sort = { id: string; down?: boolean; }
+- type Step = { id: string; label: string; note?: string; }
+- type StepState = "waiting" | "running" | "done" | "failed" | TraceStatus
+- type Text = string | number
+- type Tile<T extends string = string> = { value: T; label: string; eyebrow?: string; hint?: string; disabled?: boolean; }
+- type ToastAction = { label: string; run: () => void; }
+- type Tone = "up" | "down" | "flat"
+- type TraceItem = { id: string; kind: TraceKind; title: string; status: TraceStatus; startedAt?: number; endedAt?: number; input?: unknown; output?: unknown; detail?: string; url?: string; children?: readonly TraceItem[]; }
+- type TraceKind = "reasoning" | "tool" | "search" | "task" | "source"
+- type TraceLabels = Partial<typeof traceWords>
+- type TraceStatus = "pending" | "running" | "done" | "error" | "approval"
+- type TrackPoint = readonly [x: number, y: number]
+- type TreeItem = { id: string; label: string; children?: readonly TreeItem[]; disabled?: boolean; }

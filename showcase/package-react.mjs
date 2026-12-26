@@ -85,6 +85,7 @@ try {
   }
   await cp(join(root, "coins"), join(stage, "coins"), { recursive: true });
   await cp(join(root, "LICENSE"), join(stage, "LICENSE"));
+  await cp(join(root, "llms/react.txt"), join(stage, "llms.txt"));
   await writeFile(join(stage, "README.md"), "# React Kit\n\nNative React 19 components from the [React Kit catalog](https://reactkit.adsq.work/).\n\n```tsx\nimport \"@adsq/react-kit/styles.css\";\nimport { Kbd } from \"@adsq/react-kit\";\n\nexport const Shortcut = () => <Kbd>⌘ K</Kbd>;\n```\n\nImport styles once in your app entry. With a bundler, an import from `@adsq/react-kit/components/button` brings only the styles of that module (add `tokens.css` once). Skins are optional via `@adsq/react-kit/skins.css`; `@adsq/react-kit/coins/*` exposes the bundled icon assets.\n");
   const styles = Object.fromEntries(["styles.css", "tokens.css", "skins.css"].map(name => [
     "./" + name, { types: "./style.d.ts", default: "./" + name },
