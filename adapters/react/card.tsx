@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource react */
-import { createContext, useContext, useId } from "react";
+import { createContext, useContext, useId, useState, useSyncExternalStore } from "react";
 import { ChevronIcon } from "./icons";
 import { cls, has, part, type Part, type Native, type Slot } from "./presentation";
 import "../../src/card.css";
@@ -42,7 +42,7 @@ export function Card({ as = "section", label, tone = "plain", eyebrow, title, hi
 }
 
 type FoldProps = Omit<Native<"details">, "title"> & { title: Slot; badge?: Slot; parts?: { summary?: Part<HTMLElement> | undefined; body?: Part<HTMLDivElement> | undefined } | undefined };
-const OneOpen = /* @__PURE__ */ createContext<string | undefined>(undefined);
+const OneOpen = /* @__PURE__ */ createContext<string | undefined>(undefined), never = () => () => {};
 export function Fold({ title, badge, className, parts, children, name, ...rest }: FoldProps) {
   const group = useContext(OneOpen);
   return <details {...rest} name={name ?? group} className={cls("kit-fold", className)}>
@@ -54,7 +54,8 @@ export function FoldCard({ tone = "plain", className, ...rest }: FoldProps & { t
   return <Fold {...rest} className={cls("kit-card", className)} data-tone={tone}/>;
 }
 export function Accordion({ single, items, className, children, ...rest }: Part<HTMLDivElement> & { single?: boolean | undefined; items?: readonly { id: string; title: Slot; body: Slot; open?: boolean | undefined }[] | undefined }) {
-  const name = useId();
+  // The browser keeps one open of all that have the same name on the page, and another root there counts from the same start.
+  const id = useId(), [own] = useState(Math.random), name = useSyncExternalStore(never, () => id + own, () => id);
   return <div {...rest} className={cls("kit-accordion", className)}><OneOpen value={single ? name : undefined}>
     {items?.map(({ id, title, open, body }) => <Fold key={id} id={id} title={title} open={open}>{body}</Fold>)}{children}
   </OneOpen></div>;

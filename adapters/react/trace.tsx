@@ -6,7 +6,7 @@ import { Fold } from "./card";
 import { CodeBlock } from "./code";
 import { CheckIcon, CloseIcon } from "./icons";
 import { cls, has, part, type Part, type Slot } from "./presentation";
-import { allSources, duration, opens, safeLink, shown, summary, traceTitle, word, type StepState, type TraceItem, type TraceLabels } from "../../src/trace-model";
+import { allSources, begun, duration, opens, safeLink, shown, summary, traceTitle, word, type StepState, type TraceItem, type TraceLabels } from "../../src/trace-model";
 import { Spinner } from "./values";
 import "../../src/trace.css";
 
@@ -67,7 +67,7 @@ const Steps = ({ items }: { items: readonly TraceItem[] }) => items.map(item => 
 
 const Drawn = /* @__PURE__ */ memo(function Drawn({ item }: { item: TraceItem }) {
   const { labels, onApprove, renderDetail } = useContext(Around), sources = allSources(item);
-  return <TraceStep data-kind={item.kind} title={item.title} state={item.status} startedAt={item.startedAt} endedAt={item.endedAt}
+  return <TraceStep data-kind={item.kind} title={item.title} state={item.status} startedAt={item.startedAt} endedAt={item.endedAt} waited={item.waited}
     href={safeLink(item.url)} autoOpen={opens(item)} input={shown(item.input)} output={shown(item.output)}
     detail={item.detail && renderDetail ? renderDetail(item) : item.detail} note={sources ? word(labels, "sources", item.children!.length) : undefined}
     onDecide={onApprove && (approved => onApprove(item.id, approved))}>
@@ -81,15 +81,15 @@ export type TraceStepProps = Omit<Part<HTMLLIElement>, "title"> & {
   title: Slot; href?: string | undefined; state?: StepState | undefined; /** How long it took, what it cost. Without it the time between `startedAt` and `endedAt`. */ note?: Slot; icon?: Slot;
   input?: Slot; output?: Slot; inputLabel?: Slot; outputLabel?: Slot;
   /** Prose under the title: reasoning, the question of an approval, what went wrong. */ detail?: Slot;
-  startedAt?: number | undefined; endedAt?: number | undefined;
+  startedAt?: number | undefined; endedAt?: number | undefined; /** Milliseconds of that time spent in waiting for the reader. */ waited?: number | undefined;
   /** With the state "approval", buttons that answer. */ onDecide?: ((approved: boolean) => void) | undefined;
   open?: boolean | undefined; /** Open while true, until the reader folds or unfolds it. */ autoOpen?: boolean | undefined; labels?: TraceLabels | undefined;
 };
 /** One step. With `input`, `output`, `detail` or children it opens; without them it is a line, and with `href` a link. */
 export function TraceStep(props: TraceStepProps) {
-  const { title, href, state = "done", note, icon, input, output, inputLabel, outputLabel, detail, startedAt, endedAt, onDecide, open, autoOpen, labels: own, children, ...rest } = props;
+  const { title, href, state = "done", note, icon, input, output, inputLabel, outputLabel, detail, startedAt, endedAt, waited, onDecide, open, autoOpen, labels: own, children, ...rest } = props;
   const around = useContext(Around), labels = own ?? around.labels, asks = state === "approval" && !!onDecide;
-  const fold = useFolding(open, autoOpen), time = useElapsed(startedAt, endedAt, state === "running");
+  const fold = useFolding(open, autoOpen), time = useElapsed(begun({ startedAt, waited }), endedAt, state === "running");
   const head = <>{has(icon) ? <span className="kit-trace-mark" data-state={state}>{icon}</span> : <Mark state={state} labels={labels}/>}{title}</>;
   const code = (heading: Slot, body: Slot) => typeof body === "string" ? <CodeBlock title={heading}>{body}</CodeBlock> : body;
   return <li {...part("kit-step", rest)} data-state={state} aria-busy={state === "running" || undefined}>

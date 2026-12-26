@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, NgZone, Output, PLATFORM_ID, TemplateRef, booleanAttribute, inject } from "@angular/core";
 import { NgTemplateOutlet, isPlatformBrowser } from "@angular/common";
-import { allSources, duration, opens, safeLink, shown, summary, traceTitle, word, type StepState, type TraceItem, type TraceLabels, traceWords } from "../../src/trace-model.js";
+import { allSources, begun, duration, opens, safeLink, shown, summary, traceTitle, word, type StepState, type TraceItem, type TraceLabels, traceWords } from "../../src/trace-model.js";
 import { CodeBlock } from "./chat.js";
 import { CheckIcon, CloseIcon, Icon } from "./icons.js";
 import { Fold } from "./fold.js";
@@ -63,8 +63,8 @@ const traceMark=`<span class="kit-trace-mark" [attr.data-state]="state" role="im
         <div class="kit-trace-text" [attr.data-tone]="failed ? 'down' : null"><ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="{$implicit:item}"/></div>
       } @else if (detail) {<div class="kit-trace-text" [attr.data-tone]="failed ? 'down' : null">{{detail}}</div>}
       @if (href) {<a class="kit-trace-link" [href]="href" target="_blank" rel="noopener noreferrer">{{href}}</a>}
-      @if (input!=null) {<kit-code-block [title]="inputLabel ?? word('input')" [text]="input"/>}
-      @if (output!=null) {<kit-code-block [title]="outputLabel ?? word('output')" [text]="output"/>}
+      @if (input!=null) {<figure kitCodeBlock [title]="inputLabel ?? word('input')" [text]="input"></figure>}
+      @if (output!=null) {<figure kitCodeBlock [title]="outputLabel ?? word('output')" [text]="output"></figure>}
       @if (asks) {<div class="kit-trace-approve"><button kitButton look="solid" (click)="answer(true)">{{word('approve')}}</button><button kitButton (click)="answer(false)">{{word('deny')}}</button></div>}
       @if (sources.length) {
         <ul class="kit-trace-sources">@for (source of sources; track source.id) {<li>@if (link(source.url); as url) {<a [href]="url" target="_blank" rel="noopener noreferrer">{{source.title}}</a>} @else {<span>{{source.title}}</span>}</li>}</ul>
@@ -93,6 +93,8 @@ export class TraceStep extends Timed {
   @Input() detail?:string;
   @Input() startedAt?:number;
   @Input() endedAt?:number;
+  /** Milliseconds of that time spent in waiting for the reader. */
+  @Input() waited?:number;
   @Input() state:StepState="done";
   @Input() labels?:TraceLabels;
   @Input({transform:optionalFlag}) open?:boolean;
@@ -116,14 +118,14 @@ export class TraceStep extends Timed {
     const item=this.item;
     if (item) {
       const all=allSources(item);
-      this.title=item.title; this.state=item.status; this.startedAt=item.startedAt; this.endedAt=item.endedAt;
+      this.title=item.title; this.state=item.status; this.startedAt=item.startedAt; this.endedAt=item.endedAt; this.waited=item.waited;
       this.input=shown(item.input); this.output=shown(item.output); this.detail=item.detail; this.href=safeLink(item.url);
       this.sources=all ? item.children! : []; this.nested=all ? [] : item.children ?? [];
       this.note=all ? word(this.owner?.labels,"sources",item.children!.length) : undefined;
     }
     this.given=this.open;
     this.wanted=item ? opens(item) : this.autoOpen;
-    this.from=this.startedAt; this.to=this.endedAt; this.running=this.state==="running";
+    this.from=begun(this); this.to=this.endedAt; this.running=this.state==="running";
     this.clock();
   }
 }

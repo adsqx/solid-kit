@@ -3,13 +3,15 @@ import { hostElement, navigate, renderNow } from "./shared.js";
 
 export type Segment<T extends string=string> = {value:T; label:string; tone?:"up"|"down"; disabled?:boolean};
 @Directive({host:{class:"kit-segments",role:"group","[attr.aria-label]":"label","[attr.data-fill]":"fill || null",
-  "[attr.data-look]":"look","[attr.data-columns]":"columns","[style.--columns]":"columns","(keydown)":"key($event)"}})
+  "[attr.data-look]":"look","[attr.data-even]":"even || null","[attr.data-columns]":"columns","[style.--columns]":"columns","(keydown)":"key($event)"}})
 abstract class Buttons<T extends string> {
   private readonly host=hostElement();
   @Input({required:true}) options:readonly Segment<T>[]=[];
   @Input({required:true}) label!:string;
   @Input() name?:string;
   @Input() columns?:number;
+  /** When they need more than one row, the rows are about the same length: no button is left alone in the last one. */
+  @Input({transform:booleanAttribute}) even=false;
   @Input() look:"pills"|"track"="pills";
   @Input({transform:booleanAttribute}) fill=false;
   @Input({transform:booleanAttribute}) disabled=false;

@@ -7,7 +7,7 @@ import { CodeBlock } from "./code";
 import { Each } from "./each";
 import { CheckIcon, CloseIcon } from "./icons";
 import { cls, give, has, invoke, once, root, type Part, type Slot } from "./presentation";
-import { allSources, duration, opens, safeLink, shown, summary, traceTitle, word, type StepState, type TraceItem, type TraceLabels } from "./trace-model";
+import { allSources, begun, duration, opens, safeLink, shown, summary, traceTitle, word, type StepState, type TraceItem, type TraceLabels } from "./trace-model";
 import { Spinner } from "./values";
 import "./trace.css";
 
@@ -79,7 +79,7 @@ function Drawn(props: { item: TraceItem }) {
   const around = useContext(Around), item = () => props.item;
   const said = createMemo(() => !!item().detail), custom = createMemo(() => said() && around.renderDetail ? untrack(() => around.renderDetail!(item)) : undefined);
   const sources = createMemo(() => allSources(item()));
-  return <TraceStep data-kind={item().kind} title={item().title} state={item().status} startedAt={item().startedAt} endedAt={item().endedAt}
+  return <TraceStep data-kind={item().kind} title={item().title} state={item().status} startedAt={item().startedAt} endedAt={item().endedAt} waited={item().waited}
     href={safeLink(item().url)} autoOpen={opens(item())} input={shown(item().input)} output={shown(item().output)}
     detail={custom() ?? item().detail} note={sources() ? word(around.labels, "sources", item().children!.length) : undefined}
     onDecide={around.onApprove && (approved => around.onApprove?.(item().id, approved))}>
@@ -95,19 +95,19 @@ export type TraceStepProps = Omit<Part<HTMLLIElement>, "title"> & {
   title: Slot; href?: string | undefined; state?: StepState | undefined; /** How long it took, what it cost. Without it the time between `startedAt` and `endedAt`. */ note?: Slot; icon?: Slot;
   input?: Slot; output?: Slot; inputLabel?: Slot; outputLabel?: Slot;
   /** Prose under the title: reasoning, the question of an approval, what went wrong. */ detail?: Slot;
-  startedAt?: number | undefined; endedAt?: number | undefined;
+  startedAt?: number | undefined; endedAt?: number | undefined; /** Milliseconds of that time spent in waiting for the reader. */ waited?: number | undefined;
   /** With the state "approval", buttons that answer. */ onDecide?: ((approved: boolean) => void) | undefined;
   open?: boolean | undefined; /** Open while true, until the reader folds or unfolds it. */ autoOpen?: boolean | undefined; labels?: TraceLabels | undefined;
 };
 /** One step. With `input`, `output`, `detail` or children it opens; without them it is a line, and with `href` a link. */
 export function TraceStep(props: TraceStepProps) {
-  const attrs = root(props, ["title", "href", "state", "note", "icon", "input", "output", "inputLabel", "outputLabel", "detail", "startedAt", "endedAt", "onDecide", "open", "autoOpen", "labels", "children"], "kit-step",
+  const attrs = root(props, ["title", "href", "state", "note", "icon", "input", "output", "inputLabel", "outputLabel", "detail", "startedAt", "endedAt", "waited", "onDecide", "open", "autoOpen", "labels", "children"], "kit-step",
     { get "aria-busy"() { return flag(props.state === "running" || undefined); }, get "data-state"() { return props.state ?? "done"; } }), around = useContext(Around);
   const input = once(props, "input"), output = once(props, "output"), more = once(props, "children"), detail = once(props, "detail"), note = once(props, "note");
   const labels = () => props.labels ?? around.labels, asks = createMemo(() => props.state === "approval" && !!props.onDecide);
   const folds = createMemo(() => has(input()) || has(output()) || has(detail()) || has(more()) || asks());
   const fold = folding(() => props.open, () => props.autoOpen);
-  const time = elapsed(() => props.startedAt, () => props.endedAt, () => props.state === "running");
+  const time = elapsed(() => begun(props), () => props.endedAt, () => props.state === "running");
   const head = () => <><Show when={props.icon} fallback={<Mark state={props.state ?? "done"} labels={labels()}/>}>{icon => <span class="kit-trace-mark" data-state={props.state ?? "done"}>{icon()}</span>}</Show>{props.title}</>;
   // Words that still come are written into the same block.
   const code = (label: () => Slot, body: Accessor<Slot>) => { const text = createMemo(() => typeof body() === "string"); return <Show when={text()} fallback={body()}><CodeBlock title={label()}>{body()}</CodeBlock></Show>; };

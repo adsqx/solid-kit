@@ -5,6 +5,8 @@
 .kit-segments > button:disabled {opacity:.45;cursor:not-allowed;}
 .kit-segments[data-fill] > button {flex:1;padding-inline:.4rem;}
 .kit-segments[data-columns] {display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));}
+/* The browser breaks these buttons as it breaks words, into rows of about the same length. The half gaps around them hang out of the box. */
+.kit-segments[data-even] {display:block;margin:-.15rem;text-wrap:balance;} .kit-segments[data-even] > button {margin:.15rem;}
 .kit-segments[data-look=track] {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:.2rem;padding:.25rem;border:var(--kit-stroke,1px) solid var(--kit-edge,var(--border));border-radius:var(--kit-rail-radius,var(--kit-control-radius,1rem));corner-shape:var(--kit-corner,round);background:var(--field-bg);}
 .kit-segments[data-look=track] > button {flex:1;border-color:transparent;border-radius:calc(var(--kit-rail-radius,var(--kit-control-radius,1rem)) - .25rem);font-size:.88rem;}
 .kit-segments[data-look=track] > button[aria-pressed=true] {background:var(--kit-pick,var(--control-active));color:var(--kit-on-pick,var(--ink));}

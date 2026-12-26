@@ -5,7 +5,8 @@ import { uid } from "./shared.js";
 
 @Directive({selector:"[kitAccordion],kit-accordion",host:{class:"kit-accordion"}})
 export class Accordion {
-  readonly name = uid();
+  /** The browser keeps one open of all that have the same name on the page, and another application there counts from the same start. */
+  readonly name = uid() + (typeof window === "undefined" ? "" : Math.random());
   @Input({transform:booleanAttribute}) single = false;
 }
 

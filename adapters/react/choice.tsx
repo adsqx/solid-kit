@@ -40,7 +40,7 @@ export type Segment<T extends string> = { value: T; label: Slot; tone?: "up" | "
 type ButtonsProps<T extends string> = Omit<Part<HTMLDivElement>, "onChange"> & {
   label: string; options: readonly Segment<T>[];
   look?: "pills" | "track" | undefined; fill?: boolean | undefined; disabled?: boolean | undefined;
-  columns?: number | undefined; name?: string | undefined;
+  columns?: number | undefined; /** When they need more than one row, the rows are about the same length: no button is left alone in the last one. */ even?: boolean | undefined; name?: string | undefined;
   optionProps?: ((option: Segment<T>) => Omit<Native<"button">, "children" | "onClick">) | undefined;
 };
 export function Segments<T extends string>({ value, onChange, ...rest }: ButtonsProps<T> & { value: T; onChange: (value: T) => void }) {
@@ -49,11 +49,11 @@ export function Segments<T extends string>({ value, onChange, ...rest }: Buttons
 export function ToggleGroup<T extends string>({ value, onChange, ...rest }: ButtonsProps<T> & { value: readonly T[]; onChange: (value: T[]) => void }) {
   return <Buttons {...rest} selected={v => value.includes(v)} press={v => onChange(value.includes(v) ? value.filter(item => item !== v) : [...value, v])}/>;
 }
-function Buttons<T extends string>({ label, options, look = "pills", fill, disabled, columns, name, style, optionProps, onKeyDown, selected, press, children, ...rest }: ButtonsProps<T> & {
+function Buttons<T extends string>({ label, options, look = "pills", fill, disabled, columns, even, name, style, optionProps, onKeyDown, selected, press, children, ...rest }: ButtonsProps<T> & {
   selected: (value: T) => boolean; press: (value: T) => void;
 }) {
   return <div {...part("kit-segments", rest)} style={columns ? css(style, { "--columns": columns }) : style} role="group" aria-label={label}
-    data-look={look} data-fill={fill || undefined} data-columns={columns}
+    data-look={look} data-fill={fill || undefined} data-columns={columns} data-even={even || undefined}
     onKeyDown={event => {
       onKeyDown?.(event);
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];

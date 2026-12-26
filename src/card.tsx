@@ -1,5 +1,5 @@
 // The one surface of the kit: a page card, the list under a bell, a menu, a calendar and a chat bubble are all this element.
-import { Dynamic, createContext, createUniqueId, splitProps, untrack, useContext, type Accessor, type JSX } from "#solid";
+import { Dynamic, createContext, createUniqueId, hydrating, isServer, splitProps, untrack, useContext, type Accessor, type JSX } from "#solid";
 import { Each } from "./each";
 import { ChevronIcon } from "./icons";
 import { cls, dress, fixed, has, once, passed, root, slot, when, type Part, type Slot } from "./presentation";
@@ -66,7 +66,8 @@ export function FoldCard(props: FoldProps & { tone?: CardProps["tone"] }) {
 }
 /** Folds under each other. `single`: opening one closes the one before (the browser does it, by name). */
 export function Accordion(props: Part<HTMLDivElement> & { single?: boolean | undefined; items?: readonly { id: string; title: Slot; body: Slot; open?: boolean | undefined }[] | undefined }) {
-  const name = createUniqueId(), attrs = root(props, ["single", "items", "children"], "kit-accordion");
+  // The browser keeps one open of all that have the same name on the page, and another copy of the kit there counts from the same start.
+  const name = createUniqueId() + (isServer || hydrating() ? "" : Math.random()), attrs = root(props, ["single", "items", "children"], "kit-accordion");
   return <div {...attrs}><OneOpen.Provider value={() => props.single ? name : undefined}>
     <Each of={props.items ?? []} by={item => item.id}>{item => <Fold id={item().id} title={item().title} open={item().open}>{item().body}</Fold>}</Each>{props.children}</OneOpen.Provider></div>;
 }

@@ -48,7 +48,7 @@ export type Segment<T extends string> = { value: T; label: Slot; tone?: "up" | "
 type ButtonsProps<T extends string> = Omit<Part<HTMLDivElement>, "onChange" | "children"> & {
   label: string; options: readonly Segment<T>[];
   look?: "pills" | "track" | undefined; fill?: boolean | undefined; disabled?: boolean | undefined;
-  columns?: number | undefined;
+  columns?: number | undefined; /** When they need more than one row, the rows are about the same length: no button is left alone in the last one. */ even?: boolean | undefined;
   /** Sends the value with a form. */ name?: string | undefined;
   optionProps?: ((option: Segment<T>) => Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick" | "disabled">) | undefined;
 };
@@ -60,9 +60,9 @@ export const ToggleGroup = <T extends string>(props: ButtonsProps<T> & { value: 
   buttons(props, value => props.value.includes(value), value => props.onChange(props.value.includes(value) ? props.value.filter(item => item !== value) : [...props.value, value]));
 
 function buttons<T extends string>(props: ButtonsProps<T>, on: (value: T) => boolean, press: (value: T) => void) {
-  const attrs = root(props as typeof props & { value?: unknown; onChange?: unknown }, ["label", "options", "look", "fill", "disabled", "columns", "name", "style", "optionProps", "onKeyDown", "value", "onChange"], "kit-segments");
+  const attrs = root(props as typeof props & { value?: unknown; onChange?: unknown }, ["label", "options", "look", "fill", "disabled", "columns", "even", "name", "style", "optionProps", "onKeyDown", "value", "onChange"], "kit-segments");
   return <div {...attrs} style={props.columns ? styleWith(props.style, "--columns", String(props.columns)) : props.style} role="group" aria-label={props.label}
-    data-look={props.look ?? "pills"} data-fill={props.fill || undefined} data-columns={props.columns}
+    data-look={props.look ?? "pills"} data-fill={props.fill || undefined} data-columns={props.columns} data-even={props.even || undefined}
     onKeyDown={event => {
       invoke(props.onKeyDown, event);
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key], all = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(":scope > button:not(:disabled)")), at = all.indexOf(event.target as HTMLButtonElement);

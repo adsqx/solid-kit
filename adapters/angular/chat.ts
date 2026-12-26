@@ -112,7 +112,7 @@ export class ChatInput {
   }
 }
 @Component({selector:"kit-code-block,figure[kitCodeBlock]",imports:[KitButton,Icon],changeDetection:ChangeDetectionStrategy.OnPush,
-  host:{"[attr.title]":"null",class:"kit-code-block"},
+  host:{"[attr.title]":"null",class:"kit-code-block","[attr.role]":"figure ? null : 'figure'","[attr.aria-label]":"figure ? null : title"},
   template:`<figcaption><span>{{title}}</span><button kitButton look="icon" [attr.aria-label]="copyLabel" (click)="copy(code)">
     <svg [kitIcon]="icon"/></button></figcaption>
   <pre tabindex="0" [attr.data-lines]="lines || null"><code #code>@if (lines && text != null) {
@@ -122,6 +122,7 @@ export class CodeBlock {
   private readonly ref=inject(ChangeDetectorRef);
   private readonly destroy=inject(DestroyRef);
   private timer?:ReturnType<typeof setTimeout>;
+  readonly figure=hostElement().localName==="figure";
   @Input() title?:string;
   @Input() text?:string;
   @Input() copyLabel="Copy";
