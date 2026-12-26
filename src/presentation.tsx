@@ -1,5 +1,5 @@
 // What every block shares: attributes that add to the built-in ones, and slots that are built once.
-import { $PROXY, attributes, classes, createMemo, getter, isServer, mergeProps, retag, splitProps, spreadOn, type Accessor, type ComponentProps, type JSX, type ValidComponent } from "#solid";
+import { $PROXY, attributes, classes, createMemo, getter, isServer, mergeProps, retag, splitProps, spreadOn, untrack, type Accessor, type ComponentProps, type JSX, type ValidComponent } from "#solid";
 
 export type Slot = JSX.Element;
 /** `data-*` may be given in an object too, not only as an attribute in JSX. */
@@ -13,8 +13,13 @@ export type As<C extends ValidComponent, Own> = Own & { as?: C | ((props: any) =
 export const cls = (base: string, extra?: Look["class"]) => base && extra ? classes(base, extra) : base || extra as string || "";
 /** The names of a `classList` that are on. */
 export const named = (list: Look["classList"]) => list && Object.keys(list).filter(name => list[name]).join(" ");
-const own = Object.getOwnPropertyDescriptor;
 const plain = (value: object) => !($PROXY in value);
+/** How a prop was given. Props spread from a signal do not say: any of them may change. */
+const own = (props: object, key: PropertyKey) => plain(props) ? Object.getOwnPropertyDescriptor(props, key) : undefined;
+/** No attributes at all, and none to come? */
+export const bare = (props: object): boolean => { if (!plain(props)) return false; for (const _ in props) return false; return true; };
+/** Was the prop given when the block was made? */
+export const passed = (props: object, key: PropertyKey): boolean => plain(props) ? key in props : untrack(() => key in props);
 
 /** The attributes of a block's root: all props that the block does not know itself, with the built-in class in front, and `more`,
  * which the page cannot change. Each prop is looked at once. Keep the result in a constant and spread that alone: a call or a
@@ -49,7 +54,7 @@ type Parts<P> = P extends { parts?: infer A | undefined } ? NonNullable<A> : nev
 export function part<P extends { parts?: object | undefined }, K extends keyof Parts<P>>(builtIn: string, props: P, name: K): NonNullable<Parts<P>[K]> {
   type Attrs = { class?: string | undefined };
   type Result = NonNullable<Parts<P>[K]>;
-  const given = own(props, "parts"), fixed = !given || "value" in given && (!given.value || plain(given.value));
+  const given = own(props, "parts"), fixed = given ? "value" in given && (!given.value || plain(given.value)) : plain(props);
   if (fixed) {
     const attrs = given?.value?.[name as string] as Attrs | undefined;
     if (!attrs) return { class: builtIn || undefined } as unknown as Result;
@@ -78,8 +83,8 @@ export const has = (value: unknown): boolean => value === 0 || (Array.isArray(va
 
 /** Does this prop stay as it is for good? Solid hands constants over as plain values and everything live as a getter. */
 export function fixed(props: object, key: PropertyKey): boolean {
-  const given = own(props, key);
-  return given ? "value" in given : plain(props);
+  const how = own(props, key);
+  return how ? "value" in how : plain(props);
 }
 /** Shows what `make` builds while `on`. When the answer cannot change it is a plain condition, without a computation. */
 export function when(constant: boolean, on: Accessor<boolean>, make: () => Slot): Slot {

@@ -2,7 +2,7 @@
 import { Show, createUniqueId, flag, splitProps, watch, type JSX } from "#solid";
 import { KitButton, type KitButtonProps } from "./button";
 import { Each } from "./each";
-import { cls, fixed, give, has, invoke, once, root, slot, styleWith, when, type Part, type Slot } from "./presentation";
+import { cls, fixed, give, has, invoke, once, passed, root, slot, styleWith, when, type Part, type Slot } from "./presentation";
 import "./choice.css";
 
 type ChoiceProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type" | "onChange" | "children"> & {
@@ -14,11 +14,11 @@ function choice(type: "checkbox" | "radio", role: "switch" | undefined, props: C
     onChange() {
       const next = input.checked;
       props.onChange?.(next);
-      if ("checked" in props && type === "checkbox") input.checked = Boolean(props.checked);  // controlled: the page decides
+      if (passed(props, "checked") && type === "checkbox") input.checked = Boolean(props.checked);  // controlled: the page decides
     },
   });
   let input!: HTMLInputElement;
-  if ("indeterminate" in props) watch(() => Boolean(props.indeterminate), some => { input.indeterminate = some; });
+  if (passed(props, "indeterminate")) watch(() => Boolean(props.indeterminate), some => { input.indeterminate = some; });
   return <label class={cls("kit-option", props.rootClass)}>
     <input {...attrs}/>
     {/*@once*/ slot(props, "children", label => <span>{label()}{/*@once*/ when(fixed(props, "hint"), () => has(hint()), () => <small id={id}>{hint()}</small>)}</span>)}

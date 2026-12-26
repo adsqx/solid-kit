@@ -11,6 +11,8 @@ export { Dynamic, isServer } from "solid-js/web";
 export const watch = <T>(source: Accessor<T>, run: (value: T) => void, defer = false): void => createEffect(on(source, value => run(value), { defer }));
 /** The same, before the page's own effects: for what belongs to the drawing. */
 export const watchDom = <T>(source: Accessor<T>, run: (value: T) => void, defer = false): void => createRenderEffect(on(source, value => run(value), { defer }));
+/** After a callback that may have changed the props: they are read again. Here they are never behind. */
+export const settle = (): void => {};
 /** A memo that keeps its value while `equals` holds. */
 export const memoWith = <T>(fn: () => T, equals: (a: T, b: T) => boolean): Accessor<T> => createMemo<T>(fn, undefined as T, { equals });
 /** Does the browser take over what a server rendered right now? */

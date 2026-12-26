@@ -22,7 +22,7 @@ export const watch = <T>(source: Accessor<T>, run: (value: T) => void, defer = f
 export const watchDom = <T>(source: Accessor<T>, run: (value: T) => void, defer = false): void => createRenderEffect(source, value => within(() => run(value as T)), { defer });
 
 /** Outside of a component and of an effect the page is up to date when the setter returns. */
-function settle() {
+export function settle(): void {
   if (ends || getOwner()) return;
   // Inside an action the writes wait for its end, and only there flush() throws of its own.
   try { flush(); } catch (error) { if (!(error instanceof Error) || !error.message.startsWith("[FLUSH_IN_ACTION]")) throw error; }

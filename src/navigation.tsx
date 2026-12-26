@@ -1,8 +1,8 @@
 // Ways through an app. Rows of a sidebar and of a menu are the same element with the same look.
-import { For, Show, createSignal, onCleanup, onMount, Dynamic, type ValidComponent } from "#solid";
+import { Dynamic, For, Show, createSignal, onCleanup, onMount, untrack, type ValidComponent } from "#solid";
 import { KitLink } from "./button";
 import { Sheet } from "./dialog";
-import { dress, fixed, root, slot, type As, type Part, type Slot } from "./presentation";
+import { dress, fixed, passed, root, slot, type As, type Part, type Slot } from "./presentation";
 import "./list.css";
 import "./navigation.css";
 
@@ -25,10 +25,10 @@ export function NavMenu(props: Part<HTMLElement> & { label: string }) {
 type NavOwn = { icon?: Slot; note?: Slot; active?: boolean | undefined; children?: Slot; href?: string | undefined; onClick?: ((event: MouseEvent) => void) | undefined };
 /** One place to go: a link with `href`, a button without it. */
 export function NavItem<C extends ValidComponent = "a">(props: As<C, NavOwn>) {
-  const own = props as As<"a", NavOwn>, tag = "href" in props ? "a" : "button", still = fixed(own, "as") && !own.as;
+  const own = props as As<"a", NavOwn>, tag = passed(props, "href") ? "a" : "button", still = fixed(own, "as") && !own.as;
   const attrs = root(own, ["icon", "note", "active", "as", "children"], "kit-choice-item kit-nav-item", { get "aria-current"() { return own.active ? "page" : undefined; }, get type() { return own.type ?? (tag === "a" || own.as ? undefined : "button"); } });
   const inside = () => <>{/*@once*/ slot(own, "icon", icon => <span class="kit-nav-icon" aria-hidden="true">{icon()}</span>)}<span>{own.children}</span>{/*@once*/ slot(own, "note", note => <small>{note()}</small>)}</>;
-  return still && tag === "a" ? <a {...attrs}>{/*@once*/ inside()}</a> : still ? <button {...attrs as Part<HTMLButtonElement>}>{/*@once*/ inside()}</button> : <Dynamic component={own.as ?? tag as "a"} {...attrs}>{inside()}</Dynamic>;
+  return still && tag === "a" ? <a {...attrs}>{/*@once*/ untrack(inside)}</a> : still ? <button {...attrs as Part<HTMLButtonElement>}>{/*@once*/ untrack(inside)}</button> : <Dynamic component={own.as ?? tag as "a"} {...attrs}>{inside()}</Dynamic>;
 }
 export const NavGroup = (props: { title?: Slot; children: Slot }) => <div class="kit-nav-group" role="group">{slot(props, "title", title => <div class="kit-choice-label">{title()}</div>)}{props.children}</div>;
 

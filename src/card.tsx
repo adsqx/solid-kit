@@ -1,8 +1,8 @@
 // The one surface of the kit: a page card, the list under a bell, a menu, a calendar and a chat bubble are all this element.
-import { createContext, createUniqueId, splitProps, useContext, Dynamic, type Accessor, type JSX } from "#solid";
+import { Dynamic, createContext, createUniqueId, splitProps, untrack, useContext, type Accessor, type JSX } from "#solid";
 import { Each } from "./each";
 import { ChevronIcon } from "./icons";
-import { cls, dress, fixed, has, once, root, slot, when, type Part, type Slot } from "./presentation";
+import { cls, dress, fixed, has, once, passed, root, slot, when, type Part, type Slot } from "./presentation";
 import "./card.css";
 
 export type CardParts = { header?: Part<HTMLElement> | undefined; title?: Part<HTMLHeadingElement> | undefined; hint?: Part<HTMLParagraphElement> | undefined; actions?: Part<HTMLDivElement> | undefined; footer?: Part<HTMLElement> | undefined };
@@ -44,12 +44,12 @@ export function Card(props: CardProps) {
     get "aria-labelledby"() { return props["aria-labelledby"] ?? (props["aria-label"] || props.label || !has(title()) ? undefined : id); },
   });
   const inside = () => <>
-    {/*@once*/ ("title" in props || "eyebrow" in props || "hint" in props || "actions" in props) && header(props, title, () => id)}
+    {/*@once*/ (passed(props, "title") || passed(props, "eyebrow") || passed(props, "hint") || passed(props, "actions")) && header(props, title, () => id)}
     {props.children}
     {/*@once*/ slot(props, "footer", footer => dress(<footer class="kit-card-foot">{footer()}</footer>, props, "footer"))}
   </>;
   const tag = fixed(props, "as") ? props.as ?? "section" : undefined;
-  return tag === "section" ? <section {...attrs}>{/*@once*/ inside()}</section> : tag === "div" ? <div {...attrs as Part<HTMLDivElement>}>{/*@once*/ inside()}</div> : <Dynamic component={props.as ?? "section"} {...attrs}>{inside()}</Dynamic>;
+  return tag === "section" ? <section {...attrs}>{/*@once*/ untrack(inside)}</section> : tag === "div" ? <div {...attrs as Part<HTMLDivElement>}>{/*@once*/ untrack(inside)}</div> : <Dynamic component={props.as ?? "section"} {...attrs}>{inside()}</Dynamic>;
 }
 
 type FoldProps = Omit<JSX.DetailsHtmlAttributes<HTMLDetailsElement>, "title"> & { title: Slot; badge?: Slot; parts?: { summary?: Part<HTMLElement> | undefined; body?: Part<HTMLDivElement> | undefined } | undefined };

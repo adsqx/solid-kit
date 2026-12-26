@@ -1,11 +1,11 @@
 // Fields: one frame (label, box, hint, error) around any control, native or your own.
-import { createUniqueId, splitProps, Dynamic, type JSX } from "#solid";
+import { Dynamic, createUniqueId, splitProps, untrack, type JSX } from "#solid";
 import { cls, dress, fixed, has, once, part, root, slot, styleWith, when, type Part, type Slot } from "./presentation";
 import type { Tone } from "./values";
 import "./field.css";
 
 const inside = (props: { icon?: Slot; suffix?: Slot }, control: () => Slot) => <>
-  {/*@once*/ slot(props, "icon", icon => <span class="kit-field-icon" aria-hidden="true">{icon()}</span>)}{/*@once*/ control()}
+  {/*@once*/ slot(props, "icon", icon => <span class="kit-field-icon" aria-hidden="true">{icon()}</span>)}{/*@once*/ untrack(control)}
   {/*@once*/ slot(props, "suffix", suffix => <span class="kit-field-suffix">{suffix()}</span>)}</>;
 
 /** Label + control + hint. The control is a slot, so any input, select or custom widget fits.
@@ -47,12 +47,12 @@ function frame(props: CommonField, kind: string, control: (state: ControlState) 
   };
   const parts = () => <>
     {/*@once*/ dress(<label class="kit-field-label" for={id()}>{props.label}</label>, props, "label")}
-    {/*@once*/ dress(<div class="kit-field-box">{/*@once*/ inside(props, () => control(state))}</div>, props, "box")}
+    {/*@once*/ dress(<div class="kit-field-box">{/*@once*/ inside(props, () => untrack(() => control(state)))}</div>, props, "box")}
     {/*@once*/ when(fixed(props, "hint"), () => has(hint()), () => dress(<span class="kit-field-hint" id={id() + "-hint"}>{hint()}</span>, props, "hint"))}
     {/*@once*/ when(fixed(props, "error"), () => has(error()), () => dress(<span class="kit-field-hint" id={id() + "-error"} data-tone="down">{error()}</span>, props, "error"))}</>;
-  if (fixed(props, "rootClass")) { const name = cls(kind, props.rootClass); return dress(<div class={name}>{/*@once*/ parts()}</div>, props, "root"); }
+  if (fixed(props, "rootClass")) { const name = cls(kind, props.rootClass); return dress(<div class={name}>{/*@once*/ untrack(parts)}</div>, props, "root"); }
   const outer = part(kind, props, "root");
-  return <div {...outer} class={cls(outer.class as string, props.rootClass)}>{/*@once*/ parts()}</div>;
+  return <div {...outer} class={cls(outer.class as string, props.rootClass)}>{/*@once*/ untrack(parts)}</div>;
 }
 
 export type TextFieldProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "type" | "children"> & CommonField & {

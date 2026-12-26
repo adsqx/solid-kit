@@ -2,7 +2,7 @@ import { createMemo, isServer, mapArray, mergeProps, splitProps, untrack, watchD
 import { Table, type TableProps } from "./data";
 import { keyed, type EachProps } from "./each";
 import { reconcileRows } from "./order";
-import { give, part } from "./presentation";
+import { give, part, passed } from "./presentation";
 
 export type RankedTableProps<T> = Omit<TableProps, "children"> & EachProps<T>;
 
@@ -18,7 +18,7 @@ export function RankedTable<T>(props: RankedTableProps<T>) {
     return value;
   }
   const map = mapArray(keys, (key, index) => row(render(key, index)),
-    "fallback" in list ? { fallback: () => {
+    passed(list, "fallback") ? { fallback: () => {
       const fallback = list.fallback;
       return fallback == null ? undefined : row(fallback);
     } } : {});
