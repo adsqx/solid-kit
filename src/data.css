@@ -42,5 +42,5 @@
 .kit-facts {display:grid;margin:0;font-size:.82rem;font-variant-numeric:tabular-nums;}
 .kit-facts > div {display:flex;justify-content:space-between;gap:.8rem;padding:.42rem 0;border-top:1px solid var(--border);}
 .kit-facts dt {color:var(--muted);} .kit-facts dd {margin:0;color:var(--ink);font-weight:600;text-align:right;}
-.kit-table:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+.kit-table:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;mask-image:none;}
 :is(.kit-table :is(td,b),.kit-row :is(small,b),.kit-facts :is(dt,dd))[data-tone=up] {color:var(--positive);} :is(.kit-table :is(td,b),.kit-row :is(small,b),.kit-facts :is(dt,dd))[data-tone=down] {color:var(--negative);}

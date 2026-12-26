@@ -38,4 +38,4 @@
 .kit-spinner {display:inline-block;flex:none;width:1em;height:1em;box-sizing:border-box;border:.14em solid color-mix(in srgb,currentColor 22%,transparent);border-top-color:currentColor;border-radius:50%;animation:kit-spin .8s linear infinite;} @keyframes kit-spin {to {transform:rotate(1turn);}}
 .kit-skeleton {min-height:1rem;border-radius:var(--kit-skeleton-radius,.5rem);background:color-mix(in srgb,var(--ink) 10%,transparent);animation:kit-pulse 1.8s ease-in-out infinite;}
 .kit-skeleton[data-lines] {height:calc(var(--lines) * 1.4rem - .6rem);border-radius:0;background:repeating-linear-gradient(color-mix(in srgb,var(--ink) 12%,transparent) 0 .8rem,transparent .8rem 1.4rem);}
-@media (prefers-reduced-motion:reduce) {.kit-dot,.kit-dots::after,.kit-skeleton {animation:none;transition:none;} .kit-spinner {animation-duration:2.4s;}}
+@media (prefers-reduced-motion:reduce) {.kit-dot[data-status],.kit-dots::after,.kit-skeleton {animation:none;transition:none;} .kit-spinner {animation-duration:2.4s;}}

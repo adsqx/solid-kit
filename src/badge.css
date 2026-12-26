@@ -1,5 +1,5 @@
 /* Its own sheet: tables, selects and tags use a badge or a wait and none of the other values. */
 .kit-badge {display:inline-flex;align-items:center;gap:.3rem;padding:var(--kit-badge-pad,.12rem .55rem);border-radius:var(--kit-badge-radius,1rem);corner-shape:var(--kit-corner,round);background:var(--kit-badge-fill,color-mix(in srgb,currentColor 8%,transparent));box-shadow:var(--kit-badge-shadow,none);rotate:var(--kit-badge-turn,none);-webkit-mask:var(--kit-badge-mask,none);mask:var(--kit-badge-mask,none);color:var(--muted);font-size:.72rem;font-weight:560;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.kit-badge[data-tone=accent] {color:var(--accent);}
+.kit-badge[data-tone=accent] {color:var(--kit-badge-accent,var(--accent));}
 .kit-badge[data-tone=up] {color:var(--positive);} .kit-badge[data-tone=down] {color:var(--negative);}
 .kit-badge > svg {width:.9em;height:.9em;}
