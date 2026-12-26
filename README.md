@@ -66,6 +66,8 @@ The package ships its TSX source, so the page compiles it with its own `vite-plu
 On Solid 2 it is the same source: install `solid-js@2 @solidjs/web@2 @solidjs/vite-plugin` and name the condition `solid-2`, in Vite as
 `resolve: { conditions: ["solid-2", ...defaultClientConditions] }` (for a server also `ssr.resolve.conditions` with `defaultServerConditions`)
 and in `tsconfig.json` as `"customConditions": ["solid-2"]`. There `classList` is an object in `class`, and `aria-` attributes take `"true"` and `"false"`.
+Data may come from an async memo: put the block under `<Loading>` and give a `DataTable` `loading={isPending(rows)}`. A write in an `action` waits for its end, so a
+`Dialog` opened there comes late: open it with `createOptimistic` or before the action. `toast()` speaks at once anywhere.
 With Vite or Rollup an import from the root costs what you use, styles included. esbuild keeps every style sheet the root reaches,
 so there import by module: `@adsq/solid-kit/components/card`, `@adsq/solid-kit/react/card`.
 

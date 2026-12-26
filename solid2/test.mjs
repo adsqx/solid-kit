@@ -21,6 +21,7 @@ for (const name of ["vite-plugin-solid", "solid-page"]) {
   cpSync(join(home, "tools", name + ".mjs"), join(modules, name, "index.js"));
 }
 cpSync(join(home, "tools/solid-jsx.mjs"), join(work, "test/solid-jsx.mjs"));
+cpSync(join(home, "test"), join(work, "test"), { recursive: true });
 // What the pages, not the kit, have to say in another way.
 for (const folder of ["test", "demo", "templates"]) for (const name of readdirSync(join(work, folder))) if (/\.(tsx|mjs)$/.test(name) && name !== "solid-jsx.mjs") {
   const file = join(work, folder, name), code = readFileSync(file, "utf8");
@@ -32,7 +33,8 @@ writeFileSync(join(work, "tsconfig.json"), readFileSync(join(root, "tsconfig.jso
 
 const { scripts } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const commands = [["node", "--conditions=solid-2", "--experimental-strip-types", "--test", ...readdirSync(join(work, "test")).filter(name => name.endsWith(".test.mjs")).map(name => "test/" + name)], ["npx", "vite", "build", "demo"],
-  ...[...scripts["test:browser"].matchAll(/test\/\S+\.mjs/g)].map(([file]) => ["node", "--conditions=solid-2", file])].filter(line => !wanted.length || wanted.some(part => line.join(" ").includes(part)));
+  ...[...scripts["test:browser"].matchAll(/test\/\S+\.mjs/g)].map(([file]) => ["node", "--conditions=solid-2", file]),
+  ...readdirSync(join(home, "test")).filter(name => name.endsWith(".mjs")).map(name => ["node", "--conditions=solid-2", "test/" + name])].filter(line => !wanted.length || wanted.some(part => line.join(" ").includes(part)));
 const failed = [];
 for (const [command, ...args] of commands) { const code = run(command, args, work); console.log(`[solid 2] exit ${code}: ${[command, ...args].join(" ")}`); if (code) failed.push(args.join(" ")); }
 if (!process.env.KEEP) rmSync(work, { recursive: true, force: true });
