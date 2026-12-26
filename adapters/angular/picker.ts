@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, TemplateRef, ViewChild, booleanAttribute } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { Icon, SearchIcon } from "./icons.js";
-import { Field, FieldState } from "./forms.js";
-import { Dialog, Popup } from "./overlays.js";
+import { Field, FieldState } from "./field.js";
+import { Dialog } from "./dialog.js";
+import { Popup } from "./popup.js";
 import { uid } from "./shared.js";
 
 export type ListOption = {value:string; label:string; group?:string; disabled?:boolean};

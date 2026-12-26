@@ -24,8 +24,8 @@ Add the two imports to a global stylesheet. A skin is one more sheet: `@import "
 @import "@adsq/angular-kit/styles/window.css";  /* DataTable and VirtualList */
 ```
 
-A sheet is named after the module of the part: `select` has `Select` and `Combobox`, `calendar` has `DatePicker`, `data` has `Table` and `Rows`, `choice` the boxes and switches,
-`values` the values. The list is [`styles/`](styles). Script needs nothing: the Angular compiler drops what a template does not use.
+A sheet is named after the group of the part: `select` has `Select` and `Combobox`, `calendar` has `DatePicker`, `data` has `Table` and `Rows`, `choice` the boxes and switches,
+`values` the values. The list is [`styles/`](styles). Script needs nothing: the Angular compiler drops what a template does not use, and each part is a module of its own, so what only a lazy page uses stays out of the first one.
 From the Git package the same sheets are `@adsq/solid-kit/angular/styles/*.css`. [Weight against Angular Material](../../bench/sizes/README.md).
 
 ```ts

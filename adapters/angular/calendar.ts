@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, TemplateRef, ViewChild, booleanAttribute, numberAttribute } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { BackIcon, CalendarIcon, Icon, NextIcon } from "./icons.js";
-import { Field } from "./forms.js";
-import { Popup } from "./overlays.js";
+import { Field } from "./field.js";
+import { Popup } from "./popup.js";
 import { KitButton } from "./primitives.js";
 import { hostElement, rtl, uid } from "./shared.js";
 

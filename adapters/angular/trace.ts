@@ -3,7 +3,8 @@ import { NgTemplateOutlet, isPlatformBrowser } from "@angular/common";
 import { allSources, duration, opens, safeLink, shown, summary, traceTitle, word, type StepState, type TraceItem, type TraceLabels, traceWords } from "../../src/trace-model.js";
 import { CodeBlock } from "./chat.js";
 import { CheckIcon, CloseIcon, Icon } from "./icons.js";
-import { Fold, KitButton, Spinner } from "./primitives.js";
+import { Fold } from "./fold.js";
+import { KitButton, Spinner } from "./primitives.js";
 
 export type { StepState, TraceItem, TraceKind, TraceLabels, TraceStatus } from "../../src/trace-model.js";
 

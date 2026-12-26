@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, EventEmitter, Input, Output, ViewChild, booleanAttribute, inject } from "@angular/core";
-import { Popup } from "./overlays.js";
+import { Popup } from "./popup.js";
 import { Icon, NextIcon } from "./icons.js";
 import { hostElement, navigate, rtl, uid } from "./shared.js";
 

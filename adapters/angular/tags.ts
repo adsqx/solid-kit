@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, ElementRef, booleanAttribute, numberAttribute } from "@angular/core";
 import { addTags } from "../../src/tags-model.js";
-import { Field, FieldState } from "./forms.js";
+import { Field, FieldState } from "./field.js";
 
 @Component({selector:"kit-tags-input",imports:[Field],changeDetection:ChangeDetectionStrategy.OnPush,host:{class:"kit-tags"},
   template:`<kit-field [label]="label" [controlId]="controlId" [hint]="hint" [error]="error" [bare]="bare">

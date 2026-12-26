@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, Input, Output, ViewChild, afterNextRender, booleanAttribute, inject } from "@angular/core";
 import { Icon, CheckIcon, CloseIcon, CopyIcon, DownIcon, SendIcon } from "./icons.js";
 import { KitButton, CardHeader, type CardTone } from "./primitives.js";
-import { Checkbox, RadioGroup, TextField, type RadioOption } from "./forms.js";
+import { Checkbox, RadioGroup, type RadioOption } from "./controls.js";
+import { TextField } from "./text-fields.js";
 import { hostElement } from "./shared.js";
 
 @Component({selector:"kit-chat-log",imports:[KitButton,Icon],changeDetection:ChangeDetectionStrategy.OnPush,
