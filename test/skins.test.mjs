@@ -46,3 +46,11 @@ test("words of every skin can be read in both themes (4.5:1)", () => {
   }
   assert.ok(asked > 120, `only ${asked} pairs were compared`);
 });
+
+test("a field of vintage-cinema has an outline that can be seen in both themes (3:1)", () => {
+  const vars = new Map([...bare(read("skins/vintage-cinema.css")).matchAll(/(--[\w-]+):([^;}]*)/g)].map(match => [match[1], match[2]]));
+  for (const dark of [true, false]) for (const under of ["--field-bg", "--sheet"]) {
+    const [edge, ground] = ["--kit-edge", under].map(key => resolve(vars, vars.get(key), dark));
+    assert.ok(contrast(edge, ground) >= 3, `${dark ? "dark" : "light"}: on ${under} it is ${contrast(edge, ground).toFixed(2)}`);
+  }
+});
